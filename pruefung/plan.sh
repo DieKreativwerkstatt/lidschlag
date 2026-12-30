@@ -2,7 +2,7 @@
 # Problem oder Wunsch "aus": Sendepause. Regelmäßige Prüfung ohne Problem: nichts anfassen, sonst ginge eine ausgeschaltete Seite wieder an.
 set -e
 rm -rf _seite; mkdir _seite
-if [ "$PRUEFUNG" != success ] || [ "$WUNSCH" = aus ]; then tun=pause; cp pruefung/pause.html _seite/index.html; cp pruefung/pause-sw.js _seite/sw.js
+if [ "$PRUEFUNG" != success ] || [ "$WUNSCH" = aus ]; then tun=pause; cp pruefung/pause.html _seite/index.html; cp pruefung/pause-sw.js _seite/sw.js; mkdir _seite/volle-roehre; cp _seite/*.* _seite/volle-roehre/
 elif [ "$ANLASS" = schedule ]; then tun=nichts
-else tun=spiel; cp -r *.html *.js *.png *.webmanifest gesicht schriften lizenzen _seite/; fi
+else tun=spiel; cp -r *.html *.js *.png *.webmanifest gesicht schriften lizenzen volle-roehre _seite/; fi
 echo "tun=$tun" | tee -a "${GITHUB_OUTPUT:-/dev/null}"

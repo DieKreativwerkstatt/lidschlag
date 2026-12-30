@@ -2,9 +2,33 @@
 
 Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich gucken, nicht blinzeln, spucken. Ganz ohne Hände.
 
+## Volle Röhre (Version 6.0)
+
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Trailer ansehen, 15 Sekunden](medien/trailer-volle-roehre.mp4)
+
+Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird.
+
+| | |
+|---|---|
+| ![Runde 7 mit Sonderregel](medien/volle-roehre-1-sonderregel.jpg) | ![Die Kuh fliegt ins große Auge](medien/volle-roehre-2-kuh.jpg) |
+| ![Das Auge trägt einen Schnurrbart](medien/volle-roehre-3-das-klebt.jpg) | ![Blick gegen Blick im Finale](medien/volle-roehre-4-finale.jpg) |
+
+## Falscher Kanal (Version 5.0)
+
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/)** · [Trailer ansehen, 15 Sekunden](medien/trailer-falscher-kanal.mp4)
+
+Mitten im Kampf wird umgeschaltet, und du steckst im falschen Programm.
+
+| | |
+|---|---|
+| ![Frau Krall kocht](medien/falscher-kanal-1-krall-kocht.jpg) | ![Rost will dich küssen](medien/falscher-kanal-2-biss-der-liebe.jpg) |
+| ![Onkel Knister](medien/falscher-kanal-3-knister.jpg) | ![Das große Auge](medien/falscher-kanal-4-auge.jpg) |
+
+## Gut zu wissen
+
 Auf dem iPhone in Safari öffnen, „Teilen“, „Zum Home-Bildschirm“. Danach startet das Spiel wie eine App, auch ohne Internet.
 
-Das Kamerabild wird nur auf deinem Gerät ausgewertet, nicht gespeichert und nicht verschickt.
+Das Kamerabild wird nur auf deinem Gerät ausgewertet, nicht gespeichert und nicht verschickt. In den Bildern und Trailern spielt ein simuliertes Gesicht, kein Mensch.
 
 Achtung: Das Spiel enthält Flackern und Bildrauschen. Hinweise, Datenschutz und Lizenzen stehen in `hinweise.html`.
 

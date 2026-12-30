@@ -13,11 +13,12 @@ for f in spiel:
     elif summe(f)!=soll[f]:fehler.append(f'verändert: {f}')
 fehler+=[f'fehlt: {f}' for f in soll if f not in spiel]
 for f in spiel+['README.md','pruefung/pause.html']:
-    if f.endswith(('.js','.html','.md','.webmanifest')) and not f.startswith('gesicht/'):
+    if f.endswith(('.js','.html','.md','.webmanifest')) and 'gesicht/' not in f:
         t=open(f,encoding='utf-8').read();t=re.sub(r'data:[\w/+.-]+;base64,[\w+/=]+','',t)
         for n,m in MUSTER.items():
             if re.search(m,t):fehler.append(f'{n} in {f}')
         for h in set(re.findall(r'(?:src\s*=|<link[^>]*href\s*=|\bfetch\()\s*["\'`](?:https?:)?//([^/"\'`]+)',t)):fehler.append(f'lädt fremde Adresse {h} in {f}')
-if 'odml.pa' in open('gesicht/vision_bundle.js').read():fehler.append('Statistik von Google ist wieder drin')
-if "connect-src 'self';" not in open('index.html').read():fehler.append('Netzsperre fehlt')
+for o in('','volle-roehre/'):
+    if 'odml.pa' in open(o+'gesicht/vision_bundle.js').read():fehler.append('Statistik von Google ist wieder drin: '+o)
+    if "connect-src 'self';" not in open(o+'index.html').read():fehler.append('Netzsperre fehlt: '+o)
 print('\n'.join('PROBLEM '+f for f in fehler) or f'Alles in Ordnung, {len(spiel)} Dateien geprüft');sys.exit(bool(fehler))
