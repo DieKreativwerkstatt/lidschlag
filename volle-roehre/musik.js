@@ -1,6 +1,6 @@
 /* Ton: eigener kleiner Synthesizer. Flächen, Bass, Arpeggio, Melodie, Glocken, Schlagzeug, Echo und Hall. */
 const Musik=(()=>{
-let ac,aus,mu,fx,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null;
+let ac,aus,mu,fx,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null,mi=null; // mi: Mienen für die freiwillige Zusatzstimme, sonst null
 const hz=n=>440*2**((n-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 /* Melodie: "Note Länge", Länge in Sechzehnteln, | trennt Takte, - ist Pause */
@@ -59,6 +59,13 @@ function schritt(s,t,p){
   spiel(s.quak,(n,d)=>stimme(t,d*.8,hz(n),'puls',.13,[mu,echo],{vib:20,cut:2500,cut2:1200,q:6}));
   if(s.schlag){if(i%8===0||(i===14&&takt%2))stimme(t,.24,160,'sine',.62*s.schlag,[mu],{nach:40,in:.12});if(i%8===4){zisch(t,.16,.24*s.schlag,1700,'highpass',[mu,hall]);stimme(t,.1,210,'triangle',.2,[mu],{nach:120})}}
   if(s.hut&&i%2===0)zisch(t,i%4===2?.07:.025,.055*s.hut,7500);
+  if(mi){ // leise Zusatzstimme zum Gesicht, immer im laufenden Akkord. Ausgeschaltet bleibt alles, wie es war
+    if(mi.boese>.5&&[0,3,8,11].includes(i))stimme(t,S*2.4,hz(root+12),'sawtooth',.12,[mu],{cut:520,cut2:110,q:9,det:-14});
+    if(mi.freundlich>.5&&i%4===0)glocke(t,hz(root+48+iv[(p>>2)%3]),.075);
+    if(mi.staunen>.5&&i%2===0)stimme(t,S*1.2,hz(root+60+iv[(p>>1)%4]),'puls',.04,[mu,echo],{cut:4200,q:2});
+    if((mi.mund>.5||mi.spuck>.5)&&i%8===0)stimme(t,S*8,hz(root+36),'sawtooth',.06,[mu,hall],{cut:620,cut2:1050,q:8,vib:18,at:.08});
+    if(mi.zu>.6&&i%8===0)stimme(t,S*7,hz(root+12),'sine',.17,[mu],{at:.12});
+  }
 }
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const t=ac.currentTime;
@@ -68,7 +75,7 @@ setInterval(()=>{
 },35);
 const F=(f1,f2,d,typ='triangle',v=.16,w=0)=>{if(!ac)return;const t=ac.currentTime+.01+w;stimme(t,d,f1,typ,v,[fx],{nach:f2})};
 const lauf=(n,d,typ='puls',v=.1)=>n.forEach((k,i)=>F(hz(k),hz(k),d*1.7,typ,v,i*d));
-return{wecke,laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,
+return{wecke,laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,mimik:v=>mi=v,
  /* Sekunden bis zum ersten Viertelschlag, der frühestens in min Sekunden kommt */
  schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},ton:v=>{an=v;if(ac)aus.gain.setTargetAtTime(v?.9:0,ac.currentTime,.05)},
  spiele(n){if(n===spur)return;spur=n;pos=0;druck=0;eile=1;if(ac&&STUECK[n]){echo.delayTime.value=60/STUECK[n].bpm*.75;mu.gain.setTargetAtTime(0,ac.currentTime,.08);due=0}},

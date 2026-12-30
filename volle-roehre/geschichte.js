@@ -183,6 +183,18 @@ const KAPITEL=[
   if(k.held.krall)await k.sag('','Auf der Brücke steht Frau Krall und gibt Leuten ihr Lächeln zurück. Sie irrt sich oft. Keiner beschwert sich.');
   await k.sag('Mina','Und du? Zurück auf die Halde? Oder kommst du mit nach Hause?');
   await k.sag('','Mina schaut dich an. Und du schaust zurück.');
+  k.szene('foto');k.musik('morgen');
+  await k.sag('Oma Edda','Halt! Erst ein Foto. Alle hinstellen. Rost, der Auslöser ist kein Knochen.');
+  const m=await k.foto(),bild=k.p.foto;
+  await k.sag('Mina',{boese:'Du guckst ja böse! Super. Das hängen wir genau so auf.',freundlich:'Du lächelst ja. Das hat gar keiner verlangt.',quatsch:'Was ist das denn für ein Gesicht? Das behalten wir!',ruhig:'Ganz normal geguckt. Das kann auch nicht jeder.'}[m]);
+  k.szene('spiegel');k.musik('oma');
+  await k.sag('','Bei Oma Edda im Flur hängt ein Spiegel. Mina schiebt den Bollerwagen davor.');
+  await k.sag('Mina','Du hast heute alle angeguckt. Rost, Frau Krall, sogar das Auge. Einen hast du ausgelassen.');
+  const s=await k.wahl('Wen siehst du da?','Einen alten Fernseher','Einen, der hinguckt');k.p.glanz=1;
+  await k.sag('Mina',s===0?'Stimmt. Aber einen, der an ist.':'Den seh ich auch. Schon die ganze Zeit.');
+  await k.spiegel();
+  k.szene('foto',{foto:bild});k.musik('morgen');
+  await k.sag('Mina','Mach es gut. War ja nur ein Lidschlag.');
   await k.abspann();
 }}];
 

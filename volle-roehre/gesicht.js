@@ -84,15 +84,19 @@ async function lade(fort){
   lm=await Vision.FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('gesicht/vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:new URL('gesicht/vision_wasm_internal.wasm',document.baseURI).href},o);
   fort(1);
 }
-async function kamera(){
+/* Immer nur eine Kamera-Anfrage zugleich. Wurde inzwischen gestoppt, geht ein spät eintreffendes Kamerabild sofort wieder aus */
+let anfrage=null,runde=0;
+function kamera(){if(anfrage?.runde===runde)return anfrage;const a=oeffne(runde);a.runde=runde;anfrage=a;const f=()=>{if(anfrage===a)anfrage=null};a.then(f,f);return a}
+async function oeffne(nr){
   if(strom?.active&&strom.getVideoTracks()[0]?.readyState==='live'){if(video.paused)await video.play();return}
   strom?.getTracks().forEach(t=>t.stop());stumm=0;
   if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('keine Kamera'),{name:'NotAllowedError'});
-  strom=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}}});
-  video=document.getElementById('kamera');video.srcObject=strom;await video.play();
+  const neu=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}}});
+  if(nr!==runde){neu.getTracks().forEach(t=>t.stop());throw Object.assign(Error('abgebrochen'),{name:'AbortError'})}
+  strom=neu;video=document.getElementById('kamera');video.srcObject=strom;await video.play();
 }
-function ruh(){strom?.getTracks().forEach(t=>t.stop());strom=null} // Kamera aus, Steuerung bleibt auf Gesicht
-function stopp(){strom?.getTracks().forEach(t=>t.stop());strom=null;Z.modus='tasten';Z.taste=null;Z.da=true}
+function ruh(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null} // Kamera aus, Steuerung bleibt auf Gesicht
+function stopp(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null;Z.modus='tasten';Z.taste=null;Z.da=true}
 /* Einmessen: Proben sammeln, daraus Ruhewert oder persönliches Muster ableiten */
 const messen={
  start(){proben=[]},anzahl:()=>proben?.length||0,
@@ -114,7 +118,7 @@ const messen={
   if(M.some(q=>q!==was&&mass.fest[q].some((v,i)=>v!==STD[q][i])&&aehnlich(m,mass.fest[q])>.93))return false;
   if(laenge(m)<.09||streng&&M.some(q=>q!==was&&aehnlich(m,STD[q])>Math.max(.5,aehnlich(m,STD[was]))))return false;mass.fest[was]=mass.muster[was]=m.map(v=>v*.85);return true;
  },
- sichere(){try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
+ sichere(){if(window.geloescht)return;try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
  /* Für das Duell zu zweit: neutrale Vorlagen für jede Person, danach zurück zum eigenen Gesicht */
  leihe(){geliehen=true;const alt=mass;mass=festige({ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}});return alt},setze(m){mass=m;geliehen=false}};
 let emp=1;
