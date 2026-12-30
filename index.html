@@ -117,12 +117,14 @@ h1 small{display:block;font:400 clamp(24px,6vw,36px)/1 "Jersey 15",monospace;col
 @media(min-aspect-ratio:3/2) and (min-height:621px){#kapitel small{font-size:32px}#signal{font-size:24px}#auftrag b{font-size:34px}}
 @media(min-aspect-ratio:3/2){.frei #oben{flex-direction:column-reverse;justify-content:flex-end;gap:2.6vh}.frei #text{flex:0 1 auto;min-height:24vh}.frei #tv{width:100%}.frei #tv canvas{width:min(100%,55vh);height:auto}.frei #punkte{font-size:clamp(24px,6vh,46px)}.frei #satz{font-size:clamp(21px,4.6vh,34px)}.frei #wer{font-size:clamp(23px,5vh,36px)}.frei #feld:has(#wahl:not([hidden])) #tv canvas{width:min(100%,31vh)}}
 body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#version{position:absolute;left:10px;bottom:8px;z-index:2;font:400 18px/1 "Jersey 15",monospace;color:#fff3cf;text-shadow:0 0 3px #0b0712,0 2px 0 #0b0712;pointer-events:none}#titel[hidden]~#version{display:none}
 </style>
 </head>
 <body>
 <main id="spiel">
 <div id="bild"><canvas id="szene" width="256" height="192" role="img" aria-label="Szenenbild"></canvas>
 <h1 id="titel">Lidschlag<small>Falscher Kanal</small></h1>
+<div id="version">Version 5.0, 2026</div>
 <div id="pop" aria-hidden="true"></div><div id="kombo" hidden></div>
 <div id="marken"></div><div id="stufen" hidden></div>
 <div id="kapitel" hidden></div>
