@@ -73,12 +73,15 @@ function packe(teile){ // unkomprimiertes Paket, Daten auf 4 Byte ausgerichtet
   const z0=at;zentral.forEach(w);const v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);v.setUint16(8,teile.length,true);v.setUint16(10,teile.length,true);v.setUint32(12,at-z0,true);v.setUint32(16,z0,true);w(new Uint8Array(v.buffer));
   const o=new Uint8Array(at);let i=0;for(const b of out){o.set(b,i);i+=b.length}return o;
 }
+/* Echtheitsprüfung: Jede Datei muss genau der Prüfsumme aus echt.js entsprechen, sonst wird sie nicht benutzt und auch nicht behalten */
+const weg2=async u=>{try{for(const n of await caches.keys())await(await caches.open(n)).delete(new URL(u,document.baseURI).href)}catch{}};
+async function pruefe(u,b){if(!crypto.subtle)return b;const h=new Uint8Array(await crypto.subtle.digest('SHA-256',b));if('sha256-'+btoa(String.fromCharCode(...h))===ECHT[u])return b;await weg2(u);throw Error('Nicht echt: '+u)}
 async function lade(fort){
   if(lm)return;const ges=19.8e6;let n=0;const mehr=k=>{n+=k;fort(Math.min(.98,n/ges))};
-  const skript=(n,gross=0)=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=`gesicht/${n}.js`;s.onload=()=>{mehr(gross);ok()};s.onerror=()=>nein(Error('Laden: '+n));document.head.append(s)});
+  const skript=(n,gross=0)=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=`gesicht/${n}.js`;s.integrity=ECHT[`gesicht/${n}.js`];s.onload=()=>{mehr(gross);ok()};s.onerror=()=>{weg2(`gesicht/${n}.js`);nein(Error('Laden: '+n))};document.head.append(s)});
   // Modellteile liegen als Base64 in Skriptdateien, damit sie auch über einen öffentlichen Link geladen werden
   const teil=async(n,gross)=>{if(!window.MODELL?.[n])await skript(n,gross);const t=atob(MODELL[n]),o=new Uint8Array(t.length);for(let i=0;i<t.length;i++)o[i]=t.charCodeAt(i);delete MODELL[n];return o};
-  const[a,b,c,d]=await Promise.all([teil('face_detector',.3e6),teil('face_landmarks_detector',3.4e6),teil('geometry_pipeline_metadata_landmarks',3e4),teil('face_blendshapes',1.27e6),skript('vision_bundle'),hole('gesicht/vision_wasm_internal.wasm',mehr)]);
+  const[a,b,c,d]=await Promise.all([teil('face_detector',.3e6),teil('face_landmarks_detector',3.4e6),teil('geometry_pipeline_metadata_landmarks',3e4),teil('face_blendshapes',1.27e6),skript('vision_bundle'),...['wasm','js'].map(e=>`gesicht/vision_wasm_internal.${e}`).map(async u=>pruefe(u,await hole(u,mehr)))]);
   const modell=packe([['face_detector.tflite',a],['face_landmarks_detector.tflite',b],['geometry_pipeline_metadata_landmarks.binarypb',c],['face_blendshapes.tflite',d]]);
   const o={baseOptions:{modelAssetBuffer:modell,delegate:'CPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true};
   lm=await Vision.FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('gesicht/vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:new URL('gesicht/vision_wasm_internal.wasm',document.baseURI).href},o);

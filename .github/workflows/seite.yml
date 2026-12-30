@@ -15,6 +15,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 concurrency: {group: seite, cancel-in-progress: false}
 jobs:
   seite:
@@ -25,9 +26,20 @@ jobs:
       - id: pruefung
         continue-on-error: true
         run: python3 pruefung/pruefen.py
+      # Unabhängiger Virenscanner auf dem Rechner von GitHub, mit der Virenliste von heute. Ein Fund schaltet die Seite auf Sendepause
+      - id: viren
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav clamav-freshclam >/dev/null
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet || sudo freshclam --quiet || true
+          set +e; clamscan -ri --max-filesize=400M --max-scansize=800M .; code=$?
+          if [ "$code" = 1 ]; then echo "fund=ja" >> "$GITHUB_OUTPUT"; exit 1; fi
+          if [ "$code" != 0 ]; then echo "::warning::Virenscanner lief nicht (Code $code)"; echo "fund=unbekannt" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "fund=nein" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
-          PRUEFUNG: ${{ steps.pruefung.outcome }}
+          PRUEFUNG: ${{ steps.viren.outputs.fund == 'ja' && 'failure' || steps.pruefung.outcome }}
           ANLASS: ${{ github.event_name }}
           WUNSCH: ${{ inputs.seite }}
         run: bash pruefung/plan.sh
@@ -36,5 +48,12 @@ jobs:
         with: {path: _seite}
       - if: steps.plan.outputs.tun != 'nichts'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
-      - if: steps.pruefung.outcome == 'failure'
-        run: echo "Problem gefunden, Seite zeigt jetzt Sendepause" && exit 1
+      # Warnung an die Besitzer: ein Eintrag unter "Issues", GitHub schickt dazu eine Nachricht
+      - if: always() && (steps.pruefung.outcome == 'failure' || steps.viren.outputs.fund == 'ja')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Achtung: Prüfung hat angeschlagen, Seite steht auf Sendepause"
+          offen=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$titel in:title" --json number -q length || echo 0)
+          [ "$offen" != 0 ] || gh issue create -R "$GITHUB_REPOSITORY" --title "$titel" --body "Eine Datei wurde verändert oder der Virenscanner hat etwas gefunden. Einzelheiten: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "Problem gefunden, Seite zeigt jetzt Sendepause" && exit 1
