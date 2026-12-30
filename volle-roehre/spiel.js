@@ -14,7 +14,7 @@ const G={speed:1,name:'titel',p:{hp:1,hit:0,talk:0},t:0,signal:100,pause:false,k
 const STUFEN=[{n:'Sanft',tempo:1.45,schaden:.3,fenster:1.6},{n:'Normal',tempo:1,schaden:1,fenster:1},{n:'Glotzer',tempo:.78,schaden:1.6,fenster:.75}],EMP=[['Fein',1.35],['Normal',1],['Grob',.78]];
 let stufe=+lese('stufe',1),emp=+lese('emp',1),kurz=lese('kurz','0')==='1',ruhe=lese('ruhe',ruhig?'1':'0')==='1',krit=lese('krit','0')==='1',S=STUFEN[stufe],sanft=stufe===0;
 let raenge={},erfolge=[],enden=[];try{raenge=JSON.parse(lese('raenge','{}'));erfolge=JSON.parse(lese('erfolge','[]'));enden=JSON.parse(lese('enden','[]'))}catch{}
-let tonAn=lese('ton','1')==='1',tipp=false,mundVor=false,lidVor=false;
+let tonAn=true,tipp=false,mundVor=false,lidVor=false;
 
 /* ---------- Zeit ---------- */
 const bis=fn=>new Promise(ok=>G.warte.push({fn,ok}));
@@ -586,7 +586,7 @@ async function verbinde(n,neu,blitz){
   try{await Eingabe.lade(k=>melde(`Lade die Gesichtserkennung: ${Math.round(k*100)} Prozent`))}catch(e){console.error(e);Eingabe.stopp();melde('Die Gesichtserkennung konnte nicht geladen werden. Prüf die Verbindung und versuch es noch mal.');return}
   while(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));
   try{await Eingabe.kamera()}catch{Eingabe.stopp();melde('Die Kamera ist nicht erreichbar. Tipp bitte noch mal.');return}
-  melde('');Z.modus='gesicht';wach();G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
+  melde('');Z.modus='gesicht';wach();Musik.wecke();G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
 }
 let sperre;async function wach(){try{sperre=await navigator.wakeLock?.request('screen')}catch{}}
 $('link').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$('link').textContent='Kopiert'}catch{melde(LINK)}};
@@ -606,8 +606,9 @@ $('voll').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled)
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('voll').setAttribute('aria-label',vollAn()?'Vollbild beenden':'Vollbild');$('voll2').textContent=vollAn()?'Vollbild beenden':'Vollbild';groesse()});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('voll').hidden)vollbild()});
 $('vollhinweis').hidden=!($('voll').hidden&&document.querySelector('link[rel=manifest]')&&/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone);
-const zeigeTon=()=>{$('ton').setAttribute('aria-pressed',tonAn);Musik.ton(tonAn)};
-$('ton').onclick=()=>{tonAn=!tonAn;merke('ton',tonAn?1:0);zeigeTon()};
+const zeigeTon=()=>{$('ton').setAttribute('aria-pressed',tonAn&&Musik.laeuft());Musik.ton(tonAn)};Musik.beiWechsel(()=>zeigeTon());
+/* Musik ist bei jedem Start an. Der Browser lässt sie oft erst nach dem ersten Antippen spielen: War sie bis dahin still, schaltet der Tonknopf sie ein, nicht aus */
+let warStill=true;$('ton').onclick=()=>{tonAn=warStill||!tonAn;warStill=false;zeigeTon()};
 $('stufe').onclick=()=>{stufe=(stufe+1)%3;merke('stufe',stufe);zeigeMenue()};
 $('emp').onclick=()=>{emp=(emp+1)%3;merke('emp',emp);zeigeMenue()};
 $('mienen').onclick=()=>{$('mienenwahl').hidden=!$('mienenwahl').hidden;zeigeMenue()};
@@ -636,7 +637,9 @@ function menue(dt){
   const t='Kopf zur Seite: wählen. '+(druck==='mund'?'Mund offen':name(druck))+' halten: drücken. Ich sehe gerade: '+sieht;if($('sehe').textContent!==t)$('sehe').textContent=t;
   if(druecke>.9){druecke=0;mundFrei=false;l[sel].click()}
 }
+for(const n of['pointerdown','keydown'])addEventListener(n,()=>warStill=!Musik.laeuft(),true);
 for(const n of['pointerdown','pointerup','click','keydown'])addEventListener(n,Musik.wecke,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Musik.laeuft()===false)Musik.wecke()});
 $('text').onclick=$('szene').onclick=()=>tipp=true;
 
 /* ---------- Tasten statt Gesicht ---------- */
@@ -656,6 +659,6 @@ function markiere(w){for(const b of $('tasten').children)b.classList.toggle('an'
 addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte('links');else if(e.key==='ArrowRight')halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{if(+e.key>=1&&+e.key<=9)halte(null,TASTEN[e.key-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
-zeigeTon();titel();requestAnimationFrame(rahmen);
+titel();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);
 window.lidschlag={zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
 }

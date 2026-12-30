@@ -1,6 +1,6 @@
 /* Ton: eigener kleiner Synthesizer. Flächen, Bass, Arpeggio, Melodie, Glocken, Schlagzeug, Echo und Hall. */
 const Musik=(()=>{
-let ac,aus,mu,fx,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1;
+let ac,aus,mu,fx,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null;
 const hz=n=>440*2**((n-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 /* Melodie: "Note Länge", Länge in Sechzehnteln, | trennt Takte, - ist Pause */
@@ -20,7 +20,7 @@ function wecke(){
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}
   try{
     if(!ac){
-      ac=new(window.AudioContext||window.webkitAudioContext)();
+      ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>wechsel?.();
       const k=ac.createDynamicsCompressor();k.threshold.value=-16;aus=ac.createGain();aus.gain.value=an?.9:0;aus.connect(k);k.connect(ac.destination);
       mu=ac.createGain();mu.gain.value=0;mu.connect(aus);fx=ac.createGain();fx.gain.value=.9;fx.connect(aus);
       noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -68,7 +68,7 @@ setInterval(()=>{
 },35);
 const F=(f1,f2,d,typ='triangle',v=.16,w=0)=>{if(!ac)return;const t=ac.currentTime+.01+w;stimme(t,d,f1,typ,v,[fx],{nach:f2})};
 const lauf=(n,d,typ='puls',v=.1)=>n.forEach((k,i)=>F(hz(k),hz(k),d*1.7,typ,v,i*d));
-return{wecke,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,
+return{wecke,laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,
  /* Sekunden bis zum ersten Viertelschlag, der frühestens in min Sekunden kommt */
  schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},ton:v=>{an=v;if(ac)aus.gain.setTargetAtTime(v?.9:0,ac.currentTime,.05)},
  spiele(n){if(n===spur)return;spur=n;pos=0;druck=0;eile=1;if(ac&&STUECK[n]){echo.delayTime.value=60/STUECK[n].bpm*.75;mu.gain.setTargetAtTime(0,ac.currentTime,.08);due=0}},
