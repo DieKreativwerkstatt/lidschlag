@@ -30,6 +30,14 @@ Mitten im Kampf wird umgeschaltet, und du steckst im falschen Programm.
 | ![Frau Krall kocht](medien/falscher-kanal-1-krall-kocht.jpg) | ![Rost will dich küssen](medien/falscher-kanal-2-biss-der-liebe.jpg) |
 | ![Der Mann im Radio](medien/falscher-kanal-3-radio.jpg) | ![Das große Auge](medien/falscher-kanal-4-auge.jpg) |
 
+## Offline-Fassungen
+
+Jede Datei enthält alles und braucht kein Internet. Am Computer herunterladen und mit Chrome, Edge oder Firefox öffnen.
+
+- <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Volle-Roehre-offline.html" download>Volle Röhre 6.9</a> (39 MB)
+- <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Falscher-Kanal-offline.html" download>Falscher Kanal 5.0</a> (11 MB)
+- <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Artbook-Soundtrack-offline.html" download>Artbook und Soundtrack</a> (63 MB)
+
 ## Gut zu wissen
 
 Auf dem iPhone in Safari öffnen, „Teilen“, „Zum Home-Bildschirm“. Danach startet das Spiel wie eine App, auch ohne Internet.
