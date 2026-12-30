@@ -1,6 +1,6 @@
 /* Ton: eigener kleiner Synthesizer. Flächen, Bass, Arpeggio, Melodie, Glocken, Schlagzeug, Echo und Hall. */
 const Musik=(()=>{
-let ac,aus,mu,fx,muTor,fxTor,gl,echoF,hallF,art=3,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null,mi=null; // mi: Mienen für die freiwillige Zusatzstimme, sonst null
+let ac,aus,mu,fx,muTor,fxTor,gl,echoF,hallF,art=3,syn,or,klang='synth',lautM=1,lautF=1,orLauf=null,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null,mi=null; // mi: Mienen für die freiwillige Zusatzstimme, sonst null
 const hz=n=>440*2**((n-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 /* Melodie: "Note Länge", Länge in Sechzehnteln, | trennt Takte, - ist Pause */
@@ -22,8 +22,8 @@ function wecke(){
     if(!ac){
       ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>wechsel?.();
       const k=ac.createDynamicsCompressor();k.threshold.value=-16;aus=ac.createGain();aus.gain.value=an?.9:0;aus.connect(k);k.connect(ac.destination);
-      muTor=ac.createGain();muTor.gain.value=art&1;muTor.connect(aus);fxTor=ac.createGain();fxTor.gain.value=art>>1;fxTor.connect(aus);
-      mu=ac.createGain();mu.gain.value=0;mu.connect(muTor);fx=ac.createGain();fx.gain.value=.9;fx.connect(fxTor);gl=ac.createGain();gl.gain.value=.62;gl.connect(fxTor); // gl: der Gong, gehört zu den Geräuschen
+      muTor=ac.createGain();muTor.gain.value=(art&1)*lautM;muTor.connect(aus);fxTor=ac.createGain();fxTor.gain.value=(art>>1)*lautF;fxTor.connect(aus);
+      mu=ac.createGain();mu.gain.value=0;syn=ac.createGain();mu.connect(syn);syn.connect(muTor);or=ac.createGain();or.connect(muTor);mische();fx=ac.createGain();fx.gain.value=.9;fx.connect(fxTor);gl=ac.createGain();gl.gain.value=.62;gl.connect(fxTor); // gl: der Gong, gehört zu den Geräuschen
       noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
       echo=ac.createDelay(1.5);echo.delayTime.value=.38;const r=ac.createGain(),f=ac.createBiquadFilter();r.gain.value=.42;f.type='lowpass';f.frequency.value=2200;echo.connect(f);f.connect(r);r.connect(echo);f.connect(mu);
       echoF=ac.createDelay(1.5);echoF.delayTime.value=.38;const rF=ac.createGain();rF.gain.value=.42;echoF.connect(rF);rF.connect(echoF);rF.connect(gl);
@@ -70,19 +70,44 @@ function schritt(s,t,p){
     if(mi.zu>.6&&i%8===0)stimme(t,S*7,hz(root+12),'sine',.17,[mu],{at:.12});
   }
 }
+/* Akustikfassung: ein eingespieltes Orchester (ton/*.mp3), lädt nur auf Wunsch. Es startet genau auf einem Schritt des Synthesizers und bleibt darum im Takt.
+   Bis es geladen ist und bei stark beschleunigter Musik spielt der Synthesizer allein */
+const TAKTE={titel:40,weg:48,kampf:64,knister:80,oma:36,auge:64,stille:32,morgen:44},orch=new Map(),holt=new Set(),gescheitert=new Map();
+const mische=()=>{if(!ac)return;const t=ac.currentTime;syn.gain.setTargetAtTime(klang==='beides'?.8:1,t,.1);or.gain.setTargetAtTime(klang==='beides'?.8:1,t,.1)};
+async function hole(n){
+  if(orch.has(n)||holt.has(n)||performance.now()-(gescheitert.get(n)??-1e9)<20000)return;holt.add(n);
+  try{const u=`ton/${n}.mp3`,a=await fetch(u);if(!a.ok)throw Error(u+' '+a.status);const b=await a.arrayBuffer();
+    if(window.crypto?.subtle&&'sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',b))))!==ECHT[u])throw Error('Nicht echt: '+u);
+    const p=await new Promise((ok,nein)=>{const v=ac.decodeAudioData(b,ok,nein);v?.catch?.(nein)}),d=p.getChannelData(0);
+    let m=0;for(let i=0,e=p.sampleRate*.095;i<e;i++)if(Math.abs(d[i])>Math.abs(d[m]))m=i; // die Marke liegt 70 ms vor dem ersten Ton
+    orch.set(n,{p,ab:m/p.sampleRate+.07});while(orch.size>2)orch.delete(orch.keys().next().value)
+  }catch(e){console.error(e);gescheitert.set(n,performance.now())}finally{holt.delete(n)}
+}
+function orStopp(){if(!orLauf)return;const{q,g}=orLauf,t=ac.currentTime;orLauf=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.05);try{q.stop(t+.35)}catch{}}
+function orTakt(s){ // vor jedem Schritt: starten, Tempo nachziehen oder anhalten
+  if(klang==='synth'||eile>1.4||eile!==1&&klang==='beides')return orStopp();
+  const S=60/s.bpm/4,lang=TAKTE[spur]*16*S;
+  if(!orLauf){const o=orch.get(spur);if(!o){hole(spur);return}orch.delete(spur);orch.set(spur,o);
+    const q=ac.createBufferSource(),g=ac.createGain();q.buffer=o.p;q.loop=true;q.loopStart=o.ab;q.loopEnd=o.ab+lang;q.playbackRate.value=eile;g.gain.setValueAtTime(0,due);g.gain.linearRampToValueAtTime(1,due+.04);q.connect(g);g.connect(or);q.start(due,o.ab+pos*S%lang);orLauf={q,g,eile}}
+  else if(orLauf.eile!==eile){orLauf.q.playbackRate.setValueAtTime(eile,due);orLauf.eile=eile}
+}
+const stelle=()=>{if(klang==='synth'||!TAKTE[spur])return pos;const p=pos%(TAKTE[spur]*16);return spur==='morgen'&&p>=64?p-64:p}; // gleiche Reihenfolge der Akkorde wie das Orchester
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const t=ac.currentTime;
-  if(!spur||document.hidden){mu.gain.setTargetAtTime(0,t,.05);due=0;return}
-  if(due<t){due=t+.08;mu.gain.setTargetAtTime(.62,t,.25)}
-  const s=STUECK[spur];while(due<t+.22){schritt(s,due,pos++);due+=60/s.bpm/4/eile}
+  if(!spur||document.hidden){mu.gain.setTargetAtTime(0,t,.05);due=0;orStopp();return}
+  if(due<t){due=t+.08;orStopp();mu.gain.setTargetAtTime(.62,t,.25)}
+  const s=STUECK[spur];while(due<t+.22){orTakt(s);schritt(klang==='akustik'&&orLauf?{bpm:s.bpm,ak:s.ak}:s,due,stelle());pos++;due+=60/s.bpm/4/eile}
 },35);
 const F=(f1,f2,d,typ='triangle',v=.16,w=0)=>{if(!ac)return;const t=ac.currentTime+.01+w;stimme(t,d,f1,typ,v,[fx],{nach:f2})};
 const lauf=(n,d,typ='puls',v=.1)=>n.forEach((k,i)=>F(hz(k),hz(k),d*1.7,typ,v,i*d));
 return{wecke,laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,mimik:v=>mi=v,
  /* Sekunden bis zum ersten Viertelschlag, der frühestens in min Sekunden kommt */
  schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},/* 0 aus, 1 nur Musik, 2 nur Geräusche, 3 beides */
- ton:v=>{art=v;an=v>0;if(!ac)return;const t=ac.currentTime;aus.gain.setTargetAtTime(an?.9:0,t,.05);if(an){muTor.gain.setTargetAtTime(v&1,t,.05);fxTor.gain.setTargetAtTime(v>>1,t,.05)}},
- spiele(n){if(n===spur)return;spur=n;pos=0;druck=0;eile=1;if(ac&&STUECK[n]){echo.delayTime.value=60/STUECK[n].bpm*.75;mu.gain.setTargetAtTime(0,ac.currentTime,.08);due=0}},
+ ton:v=>{art=v;an=v>0;if(!ac)return;const t=ac.currentTime;aus.gain.setTargetAtTime(an?.9:0,t,.05);if(an){muTor.gain.setTargetAtTime((v&1)*lautM,t,.05);fxTor.gain.setTargetAtTime((v>>1)*lautF,t,.05)}},
+ /* Fassung der Musik: 'synth', 'beides' oder 'akustik'. Lautstärken von 0 bis 1 */
+ klang(v){if(v&&v!==klang){klang=v;mische()}return klang},laut(m,f){lautM=m*m;lautF=f*f;if(ac){const t=ac.currentTime;muTor.gain.setTargetAtTime((art&1)*lautM,t,.05);fxTor.gain.setTargetAtTime((art>>1)*lautF,t,.05)}},orchester:()=>!!orLauf,
+ spiele(n){if(n===spur)return;if(ac)orStopp();spur=n;pos=klang!=='synth'&&['kampf','auge','knister'].includes(n)?128:0;druck=0;eile=1; // mit Orchester beginnen Kämpfe gleich beim kräftigen Teil
+ if(ac&&STUECK[n]){echo.delayTime.value=60/STUECK[n].bpm*.75;mu.gain.setTargetAtTime(0,ac.currentTime,.08);due=0}},
  fx:{spuck:()=>{F(700,180,.12,'triangle',.2);if(ac)zisch(ac.currentTime+.01,.09,.3,2600,'bandpass',[fx])},platsch:()=>{F(300,70,.16,'triangle',.25);if(ac)zisch(ac.currentTime+.01,.14,.3,900,'lowpass',[fx])},konter:()=>{F(180,1300,.16,'sawtooth',.1);if(ac)zisch(ac.currentTime+.01,.12,.2,2500,'highpass',[fx])},stufe:i=>lauf(i>2?[74,81,86,93]:[69,74,81],.06,'puls',.14),perfekt:k=>{const n=74+[0,3,5,7,10,12,15,17][Math.min(7,k)];lauf([n,n+12],.05,'puls',.13);if(ac)zisch(ac.currentTime+.01,.14,.2,1200,'highpass',[fx])},gut:()=>lauf([69],.08,'puls',.1),tick:k=>F(420+k*500,420+k*500,.04,'square',.035),rang:i=>lauf([[62,65,69],[62,65,69,74],[62,69,74,77],[62,69,74,77,81],[62,69,74,77,81,86]][i],.1,'puls',.13),note:i=>{if(ac)glocke(ac.currentTime+.01,hz([69,72,74,77,81][i%5]),.35)},tipp:h=>F(300+h*9,260+h*9,.03,'square',.022),weiter:()=>F(520,780,.07,'triangle',.12),ansage:()=>lauf([62,69],.09),treffer:()=>{lauf([62,69,74,81],.055,'puls',.12);if(ac)zisch(ac.currentTime+.01,.2,.18,900,'highpass',[fx])},
   autsch:()=>{F(220,55,.32,'sawtooth',.2);if(ac)zisch(ac.currentTime+.01,.25,.22,600,'bandpass',[fx])},klick:()=>F(900,500,.05,'square',.05),sieg:()=>lauf([62,65,69,74,77,81],.09,'puls',.12),gong:()=>{if(ac){const z=[gl,echoF,hallF];glocke(ac.currentTime+.01,hz(74),.4,z);glocke(ac.currentTime+.2,hz(81),.3,z)}},
   aus:()=>F(900,30,.7,'sawtooth',.16),an:()=>{F(40,1400,.5,'sawtooth',.09);if(ac)zisch(ac.currentTime,.5,.12,3000,'highpass',[fx])},faden:()=>lauf([69,74,76],.12,'triangle',.14),laden:k=>F(180+k*500,190+k*520,.09,'triangle',.07),knurr:()=>{F(90,60,.5,'sawtooth',.22);F(97,58,.5,'square',.08)}}};

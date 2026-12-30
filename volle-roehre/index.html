@@ -95,7 +95,7 @@ h1 small{width:max-content;margin:8px 18px 0 auto;padding:3px 9px 4px;background
 #kapitel .S{color:#fbd28a}#kapitel b{font:400 clamp(110px,calc(34vw/var(--z,1)),190px)/.85 "Jersey 15",monospace;display:block}
 #start button.sel{outline:4px solid var(--creme);outline-offset:2px;background-image:linear-gradient(90deg,#b04e5e var(--k,0%),transparent 0)}
 #kapitelwahl button{font-size:20px;padding:6px 10px}#kapitelwahl b{color:var(--glut);font-weight:400}
-#kapitelwahl:empty{display:none}#einstellungen{display:flex;flex-direction:column;gap:10px;align-items:flex-start}#erfolge{white-space:pre-line}
+#klang button[aria-pressed=true]{background:var(--glut);color:#241333}.regler{display:grid;grid-template-columns:1fr auto;width:100%;max-width:420px;font:400 22px/1 "Jersey 15",monospace}.regler output{color:var(--glut)}.regler input{grid-column:1/3;-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}.regler input:focus-visible{outline:3px solid var(--glut)}.regler input::-webkit-slider-runnable-track{height:10px;background:#5a2a5a}.regler input::-moz-range-track{height:10px;background:#5a2a5a}.regler input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:30px;margin-top:-10px;border:0;border-radius:0;background:var(--glut);box-shadow:inset -4px -4px 0 #0003}.regler input::-moz-range-thumb{width:24px;height:30px;border:0;border-radius:0;background:var(--glut)}#kapitelwahl:empty{display:none}#einstellungen{display:flex;flex-direction:column;gap:10px;align-items:flex-start}#erfolge{white-space:pre-line}
 #echt{position:absolute;z-index:2;background:#0b0712;overflow:hidden}main:has(#echt:not([hidden])) #leiste,main:has(#echt:not([hidden])) #signal{visibility:hidden}#echt::after{content:'';position:absolute;inset:0;background:linear-gradient(118deg,#fff0 22%,#fff3cf2e 22% 31%,#fff0 31% 36%,#fff3cf1f 36% 39%,#fff0 39%);box-shadow:inset 0 0 0 3px #170d2299;pointer-events:none}#echtbild{width:100%;height:100%;display:block;image-rendering:pixelated}#deckel{position:absolute;inset:0}#deckel::before,#deckel::after{content:"";position:absolute;left:0;right:0;height:0;background:#0b0712}#deckel::before{top:0}#deckel::after{bottom:0}#deckel.zu::before,#deckel.zu::after{height:51%;transition:none;animation:lid .7s steps(8)}@keyframes lid{0%{height:0}100%{height:51%}}
 #satz.lang{font-size:clamp(17px,4.9vw,22px)!important;line-height:1.08}#feld:not(.blick):has(#wahl:not([hidden])) #tasten{display:none}#tasten{counter-reset:t}#tasten button{counter-increment:t}@media(hover:hover) and (pointer:fine){#tasten button::before{content:counter(t) ' ';opacity:.55}}@media(max-height:340px){#satz.lang{font-size:14px!important;line-height:1.02}#tasten button{font-size:13px!important;min-height:34px}}#helfer{display:block;color:var(--glut);margin-top:6px}#tv.sitzt canvas{border-color:#9fd53a}
 #sprachen{gap:2px!important;flex-wrap:nowrap!important;max-width:420px}#sprachen button{background:none;box-shadow:none;padding:8px 3px;min-height:44px;opacity:.75;flex:1}#sprachen button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--glut)}#sprachen canvas{display:block;width:100%;max-width:36px;margin:auto;aspect-ratio:3/2;image-rendering:pixelated}
@@ -177,6 +177,10 @@ body{background:var(--pflaume)}
 <p id="arten" class="klein">Eine Minute: kurz und knackig. Dauerglotzen: bis das Bild weg ist. Tagesglotzen: jeden Tag neu, für alle gleich.</p>
 <button id="einst" class="haken" aria-pressed="false">Einstellungen zeigen</button>
 <div id="einstellungen" hidden>
+<div class="reihe" id="klang" role="group" aria-label="Welche Musik"><button data-k="synth">Synthesizer</button><button data-k="beides">Beides</button><button data-k="akustik">Akustik</button></div>
+<p class="klein" style="margin:0">Akustik lädt beim ersten Mal rund 3 MB je Stück.</p>
+<label class="regler" for="lautM"><span>Musik</span><output id="wertM"></output><input id="lautM" type="range" min="0" max="100" step="5"></label>
+<label class="regler" for="lautF"><span>Geräusche</span><output id="wertF"></output><input id="lautF" type="range" min="0" max="100" step="5"></label>
 <div class="reihe"><button id="stufe"></button><button id="emp"></button></div>
 <button id="mienen" class="haken" aria-pressed="false">Eine Miene geht bei mir nicht</button>
 <div class="reihe" id="mienenwahl" hidden></div>
@@ -191,14 +195,14 @@ body{background:var(--pflaume)}
 <video id="wachfilm" playsinline muted aria-hidden="true"></video>
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
-<script src="sprachen.js?v=9b95f1f1" integrity="sha256-m5Xx8aHsEkhzYnJ+IRhusvXFytqyhihKSbmlZreEH+w="></script>
+<script src="sprachen.js?v=2f92d891" integrity="sha256-L5LYkceFeMxIK7Sv6YccVq7m4iPVe6k0CnaUWqXQp6M="></script>
 <script src="bilder.js?v=58105bd6" integrity="sha256-WBBb1h0G/yFFv0EaITxhNa2x0xPiFk7NLla65YEDQ9s="></script>
-<script src="musik.js?v=e6aa507b" integrity="sha256-5qpQey60N+KiS22KJwmzAxWpb8MLW50w1JrSyKAeVw8="></script>
-<script src="echt.js?v=0d00e61b" integrity="sha256-DQDmG3X+7xVoVlPA1xkvKyNRzDHCWXm4C7V2CdNSev4="></script>
+<script src="musik.js?v=276b21dc" integrity="sha256-J2sh3HZXsu0fm+dvG9snhYBesQjezkDckm30o0RqVCc="></script>
+<script src="echt.js?v=ee5b3698" integrity="sha256-7ls2mGJehUJ2K0fmOKuQ9JZzAHdC6doWNQJCNrqRb0A="></script>
 <script src="gesicht.js?v=57a1771f" integrity="sha256-V6F3H5d31w/+mmB/c0oze/68qQW5I780+Efhxb+5ORM="></script>
-<script src="geschichte.js?v=ef8b5e1b" integrity="sha256-74teG7hMTGe2yTFMx3Fda9o6WUTLfpPXziBAO7Pj2YI="></script>
+<script src="geschichte.js?v=7ebc0037" integrity="sha256-frwAN6rBlqPg0n/0ZuK8B5glogzuQ0QQJ+l/hHTfKno="></script>
 <script src="hinweise.js?v=bcb3c223" integrity="sha256-vLPCI8pz7beRmQcs1WdtdY555tcPyPOCKLmP5jDlGj0="></script>
-<script src="spiel.js?v=d3c6d513" integrity="sha256-08bVE9RS+tNwZpaSMiQzUIRzzib9u4e1mwyHEFRyC1s="></script>
+<script src="spiel.js?v=c2c4b2d3" integrity="sha256-wsSy04CsyxrXyK/iSiWDahlA1dr24Q8ppNNrv3cGz/s="></script>
 <script src="start.js?v=f2f27318" integrity="sha256-8vJzGLsA42UuDuxAHyv1ZxhwjIPh3ustTI6ZYDE3bYw="></script>
 </body>
 </html>
