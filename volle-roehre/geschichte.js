@@ -190,7 +190,7 @@ const KAPITEL=[
 const PROBE=[
  ['ruhig','Guck ganz normal. Einfach nur schauen.'],
  ['zu','Augen zu, bis es klingelt.'],
- ['boese','Jetzt böse. Richtig böse!'],
+ ['boese','Jetzt leicht böse. Klein reicht!'],
  ['freundlich','Und jetzt freundlich.'],
  ['staunen','Brauen hoch! Als käme ein Wal den Fluss rauf.'],
  ['mund','Mund auf!'],
