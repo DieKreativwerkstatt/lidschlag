@@ -76,6 +76,7 @@ async function kamera(){
   strom=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}}});
   video=document.getElementById('kamera');video.srcObject=strom;await video.play();
 }
+function ruh(){strom?.getTracks().forEach(t=>t.stop());strom=null} // Kamera aus, Steuerung bleibt auf Gesicht
 function stopp(){strom?.getTracks().forEach(t=>t.stop());strom=null;Z.modus='tasten';Z.taste=null;Z.da=true}
 /* Einmessen: Proben sammeln, daraus Ruhewert oder persönliches Muster ableiten */
 const messen={
@@ -109,5 +110,5 @@ function pruef(w,F){
    case'zu':return lid()>.6;case'starr':return lid()<.55;case'links':return F.steer<-.55;case'rechts':return F.steer>.55;
    case'ruhig':return!re&&F.freundlich<.45&&F.staunen<.6&&F.mund<.45&&F.spuck<.6&&Math.abs(F.steer)<.6}
 }
-return{F,Z,emp:v=>emp=v,an:()=>!!strom?.active&&!!lm,takt,lade,kamera,stopp,messen,ist,lid,mass:()=>mass};
+return{F,Z,emp:v=>emp=v,an:()=>!!strom?.active&&!!lm,takt,lade,kamera,ruh,stopp,messen,ist,lid,mass:()=>mass};
 })();

@@ -522,6 +522,8 @@ async function verbinde(n,neu){
     melde(nein?'Die Kamera ist gesperrt. Schließ die App ganz, öffne sie neu und tipp auf Erlauben.':e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');
     $('link').hidden=!nein||!LINK;return}
   try{await Eingabe.lade(k=>melde(`Lade die Gesichtserkennung: ${Math.round(k*100)} Prozent`))}catch(e){console.error(e);Eingabe.stopp();melde('Die Gesichtserkennung konnte nicht geladen werden. Prüf die Verbindung und versuch es noch mal.');return}
+  while(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));
+  try{await Eingabe.kamera()}catch{Eingabe.stopp();melde('Die Kamera ist nicht erreichbar. Tipp bitte noch mal.');return}
   melde('');Z.modus='gesicht';wach();if(typeof n==='string')dauer(n);else starte(n,neu);
 }
 let sperre;async function wach(){try{sperre=await navigator.wakeLock?.request('screen')}catch{}}
@@ -532,7 +534,7 @@ function pausiere(){
   const n=G.kap,neuN=G.dauer||n;$('mitTasten').hidden=true;$('kapitelwahl').hidden=true;zeigeMenue();
   $('mehr').replaceChildren(knopf(G.dauer?'Von vorn':'Kapitel neu',()=>{melde('');G.dauer?dauer(G.dauer):starte(n)}),mitGesicht()?knopf('Gesicht neu einmessen',()=>{melde('');if(G.dauer){G.messen=G.dauer!=='zwei';dauer(G.dauer)}else starte(n,true)}):knopf('Mit Gesicht spielen',()=>gesicht(neuN)),...(mitGesicht()?[knopf('Mit Tasten spielen',()=>{melde('');Eingabe.stopp();G.dauer?dauer(G.dauer):starte(n)})]:[]),knopf('Zum Titel',()=>{melde('');titel()}));
 }
-$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&Eingabe.an())Eingabe.stopp();pausiere()}});
+$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}});
 const zeigeTon=()=>{$('ton').setAttribute('aria-pressed',tonAn);Musik.ton(tonAn)};
 $('ton').onclick=()=>{tonAn=!tonAn;merke('ton',tonAn?1:0);zeigeTon()};
 $('stufe').onclick=()=>{stufe=(stufe+1)%3;merke('stufe',stufe);zeigeMenue()};

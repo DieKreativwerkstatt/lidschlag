@@ -9,7 +9,8 @@ on:
       seite:
         description: Seite an oder aus
         type: choice
-        options: [aus, an]
+        options: [an, aus]
+        default: an
 permissions:
   contents: read
   pages: write
