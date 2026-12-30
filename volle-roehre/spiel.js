@@ -160,7 +160,7 @@ async function parade(o,D){
   for(let j=0;j<o.n;j++){
     const w=zufall(m.length>1?m.filter(x=>x!==alt):m);alt=w;
     const zeig=o.gegen?GEGEN[w]:w,tausch=m.filter(x=>x!==w&&!x.includes('zu')),finte=!o.gegen&&tausch.length>0&&o.finte&&(j===fest||(fest<0||j>fest)&&wuerfel()<o.finte),falsch=finte?zufall(tausch):null; // nie „Augen zu“ antäuschen: Den Wechsel sähe dann keiner
-    const roh=(o.tempo||1.5)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.94**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
+    const roh=(o.tempo||1.5)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.92**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
     let weit=1,t=0,war=ist(w),seit=war?-9:0,tick=0,aus=null,gezeigt=null,pz=G.pausen,luecke=0,frech=false;const dir=w.includes('links')?1:w.includes('rechts')?-1:0;
     G.p.luege=!!o.gegen;G.p.gold=G.dauer?(D.ring=(D.ring||0)+1)%(L.gold?2:6)===0:wuerfel()<.16;if(D.d.name==='Motten')G.p.welle=dir;
     await bis(dt=>{
@@ -429,7 +429,7 @@ async function runden(D,{orte=ORTE,ende=Infinity,start=null,sammeln=true,sek=0})
   for(;runde<ende;runde++){
     if(start!==null)saat(start+runde*1000);
     const tief=Math.max(0,runde-5);if(tief&&runde%6===0){const zuvor=orte[5];orte=mische(orte);if(orte[0]===zuvor)orte.push(orte.shift())}
-    const boss=(runde+1)%10===0&&!sek,[ort,name]=boss?ORTE[5]:orte[runde%6],schnell=Math.max(.5,1-runde*.055),boden=Math.max(.45,1-tief*.03-Math.max(0,tief-6)*.01),neu=!runde&&start===null&&!sek&&lese('schon','')!=='1',vor=D.R.daneben;K.szene(ort);D.d.name=name;Musik.spiele(ort==='auge'?'auge':'kampf');Musik.eile(G.eile=1+Math.min(.35,runde*.03));Musik.druck(Math.min(1,runde/8));G.haerte=1+tief*.1+Math.max(0,tief-4)**2*.04;G.eng=Math.max(.45,1-tief*.02);G.enge=Math.min(.14,Math.max(0,tief-13)*.012); // Es wird immer enger, ohne Deckel
+    const boss=(runde+1)%10===0&&!sek,[ort,name]=boss?ORTE[5]:orte[runde%6],schnell=Math.max(.5,1-runde*.055),boden=Math.max(.45,1-tief*.03-Math.max(0,tief-6)*.01),neu=!runde&&start===null&&!sek&&lese('schon','')!=='1',vor=D.R.daneben;K.szene(ort);D.d.name=name;Musik.spiele(ort==='auge'?'auge':'kampf');Musik.eile(G.eile=1+Math.min(.35,runde*.03));Musik.druck(Math.min(1,runde/8));G.haerte=1+tief*.1+Math.max(0,tief-4)**2*.04;G.eng=Math.max(.3,1-tief*.02);G.enge=Math.min(.22,Math.max(0,tief-13)*.012); // Es wird immer enger, ohne Deckel
    
     L.boss=boss;regel=boss?'boss':tief?zufall(Object.keys(REGELN).filter(k=>k!=='boss'&&k!==regel&&!(k==='welt'&&['bruecke','auge'].includes(ort))&&!(['finte','doppel'].includes(k)&&['bruecke','auge'].includes(ort)))):null;G.regel=regel;const blindAlt=L.blind;if(regel==='blind')L.blind=true;
     const gegner=Ü(name)+(ort==='auge'?'. '+Ü('Achtung, Gegenteil'):!regel&&runde===2?'. '+Ü('Ab jetzt mit Finten'):'');await titelkarte(Ü('Runde {0}',runde+1),regel?`${gegner}\n${Ü(REGELN[regel][0])}: ${Ü(REGELN[regel][1])}`:gegner,regel?2:sek?.8:1.1);
@@ -668,12 +668,14 @@ async function starte(n,nurMessen){
 }
 function kapitelBau(){const w=+lese('weit',0);
   $('kapitelwahl').replaceChildren(...(w>0?KAPITEL.slice(0,Math.min(w,7)+1).map((x,i)=>{const b=knopf(`${i+1} `,()=>modus(i));b.setAttribute('aria-label',Ü('Kapitel {0}',i+1)+': '+Ü(x.t)+(raenge[rk(i)]?', '+raenge[rk(i)]:''));b.title=Ü(x.t);const r=document.createElement('b');r.textContent=raenge[rk(i)]||'';b.append(r);return b}):[]));}
+let artenAuf=false;
 function titel(){
   $('toast').hidden=true;
   raeume();document.body.classList.remove('frei');G.kap=-1;K.szene('titel');G.punkte=[];$('start').hidden=false;$('sprachen').hidden=false;$('titel').hidden=false;$('pause').hidden=true;$('tasten').hidden=true;$('worum').hidden=false;
   gewaehlt=false;G.blitz=false;$('mitGesicht').textContent=Ü('Sofort loslegen');$('mitStory').hidden=false;$('mitStory').onclick=()=>gesicht(0);$('mitTasten').hidden=false;$('mitTasten').textContent=Ü('Mit Tasten spielen');$('mitGesicht').onclick=()=>gesicht(1,false,true);$('mitTasten').onclick=()=>{melde('');Eingabe.stopp();wach();starte(0)};
   $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=+lese('weit',0);zeigeMenue();
-  $('mehr').replaceChildren(knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei')),...(w>0?[knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t)),()=>modus(Math.min(w,7)))]:[]),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
+  const alleArten=artenAuf||lese('schon','')==='1'||w>0;$('arten').hidden=!alleArten;
+  $('mehr').replaceChildren(knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),...(!alleArten?[knopf('Mehr Spielarten',()=>{artenAuf=true;const y=$('start').scrollTop;titel();$('start').scrollTop=y})]:[knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei'))]),...(w>0?[knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t)),()=>modus(Math.min(w,7)))]:[]),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
   kapitelBau();
   Eingabe.Z.da=true;
 }

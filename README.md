@@ -2,7 +2,7 @@
 
 Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich gucken, nicht blinzeln, spucken. Ganz ohne Hände.
 
-## Volle Röhre (Version 6.8)
+## Volle Röhre (Version 6.9)
 
 **[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4) · [Langer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4)
 
