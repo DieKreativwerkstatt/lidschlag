@@ -41,7 +41,7 @@ button.haupt{background:var(--glut);color:#241333;font-size:27px}
 #leiste{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:4}
 #leiste button{min-height:44px;width:44px;padding:0;background:#170d22cc;box-shadow:none}
 #leiste svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3}
-#ton[aria-pressed=false]{opacity:.45}
+#ton[aria-pressed=false]{opacity:.45}#ton{position:relative}#ton i,#leiste .note{display:none;position:absolute}#ton[data-art='2'] i{display:block;right:3px;bottom:2px;font:400 15px/1 "Jersey 15",monospace}#ton[data-art='1'] .note{display:block;width:9px;height:17px;right:3px;bottom:2px;stroke-width:1.7}
 #kapitel{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#0b0712cc;font:400 clamp(46px,calc(13vw/var(--z,1)),74px)/1 "Jersey 15",monospace;padding:12px;z-index:3;pointer-events:none}
 #kapitel small{font:22px/1.2 VT323,monospace;color:var(--glut)}
 #auftrag{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:10px;align-items:center;background:#0b0712e0;padding:6px 10px 6px 6px;z-index:2}
@@ -154,7 +154,7 @@ body{background:var(--pflaume)}
 <div id="auftrag" hidden><canvas id="pose" width="56" height="56" aria-hidden="true"></canvas><div><b id="soll" aria-live="polite"></b><span class="balken"><i id="fort"></i></span></div></div>
 <div id="echt" hidden><canvas id="echtbild"></canvas><div id="deckel" hidden></div></div>
 <div id="weg" role="alert" hidden>Ich sehe dein Gesicht nicht. Rück ins Bild oder mach Licht an.</div>
-<div id="leiste"><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg></button><button id="voll" aria-label="Vollbild" title="Vollbild (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="vor" aria-label="Überspringen bis zum nächsten Duell" title="Überspringen" hidden><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
+<div id="leiste"><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg><i aria-hidden="true">FX</i><svg class="note" viewBox="0 0 12 22" aria-hidden="true"><path d="M4 18.5q0 2.5 2 2.5t2-2.5L5.5 4Q5.500 1 7 1t1.500 3Q8 7 4 10T2 15q1 3 5 3t4-3.500-4-3-2 3 2 2"/></svg></button><button id="voll" aria-label="Vollbild" title="Vollbild (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="vor" aria-label="Überspringen bis zum nächsten Duell" title="Überspringen" hidden><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
 </div>
 <section id="feld">
 <div id="oben"><div id="tv"><canvas id="ich" width="72" height="60" role="img" aria-label="Dein Gesicht im Fernseher"></canvas><div id="signal"><span>Signal</span><span class="balken"><i></i></span><span id="helfer" hidden></span></div><div id="punkte"></div></div>
@@ -188,7 +188,7 @@ body{background:var(--pflaume)}
 </div>
 </section>
 <section id="hinweis" hidden><button id="hinZu" class="haupt">Zurück zum Spiel</button><div id="hinText"></div></section>
-<video id="wachfilm" playsinline muted loop  aria-hidden="true"></video>
+<video id="wachfilm" playsinline muted aria-hidden="true"></video>
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
 <script src="sprachen.js"></script>

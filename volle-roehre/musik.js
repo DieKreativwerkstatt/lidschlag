@@ -1,6 +1,6 @@
 /* Ton: eigener kleiner Synthesizer. Flächen, Bass, Arpeggio, Melodie, Glocken, Schlagzeug, Echo und Hall. */
 const Musik=(()=>{
-let ac,aus,mu,fx,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null,mi=null; // mi: Mienen für die freiwillige Zusatzstimme, sonst null
+let ac,aus,mu,fx,muTor,fxTor,gl,echoF,hallF,art=3,echo,hall,noise,welle,spur=null,pos=0,due=0,an=true,druck=0,eile=1,wechsel=null,mi=null; // mi: Mienen für die freiwillige Zusatzstimme, sonst null
 const hz=n=>440*2**((n-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 /* Melodie: "Note Länge", Länge in Sechzehnteln, | trennt Takte, - ist Pause */
@@ -22,11 +22,14 @@ function wecke(){
     if(!ac){
       ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>wechsel?.();
       const k=ac.createDynamicsCompressor();k.threshold.value=-16;aus=ac.createGain();aus.gain.value=an?.9:0;aus.connect(k);k.connect(ac.destination);
-      mu=ac.createGain();mu.gain.value=0;mu.connect(aus);fx=ac.createGain();fx.gain.value=.9;fx.connect(aus);
+      muTor=ac.createGain();muTor.gain.value=art&1;muTor.connect(aus);fxTor=ac.createGain();fxTor.gain.value=art>>1;fxTor.connect(aus);
+      mu=ac.createGain();mu.gain.value=0;mu.connect(muTor);fx=ac.createGain();fx.gain.value=.9;fx.connect(fxTor);gl=ac.createGain();gl.gain.value=.62;gl.connect(fxTor); // gl: der Gong, gehört zu den Geräuschen
       noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
       echo=ac.createDelay(1.5);echo.delayTime.value=.38;const r=ac.createGain(),f=ac.createBiquadFilter();r.gain.value=.42;f.type='lowpass';f.frequency.value=2200;echo.connect(f);f.connect(r);r.connect(echo);f.connect(mu);
+      echoF=ac.createDelay(1.5);echoF.delayTime.value=.38;const rF=ac.createGain();rF.gain.value=.42;echoF.connect(rF);rF.connect(echoF);rF.connect(gl);
       const ir=ac.createBuffer(2,ac.sampleRate*2.6,ac.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*(1-i/q.length)**2.6}
       hall=ac.createConvolver();hall.buffer=ir;const hg=ac.createGain();hg.gain.value=.5;hall.connect(hg);hg.connect(mu);
+      hallF=ac.createConvolver();hallF.buffer=ir;const hF=ac.createGain();hF.gain.value=.5;hallF.connect(hF);hF.connect(gl);
       const c=new Float32Array(32),z=new Float32Array(32);for(let n=1;n<32;n++)c[n]=Math.sin(n*Math.PI*.25)/n;welle=ac.createPeriodicWave(c,z);
     }
     if(ac.state!=='running')ac.resume()?.catch(()=>{});
@@ -42,7 +45,7 @@ function stimme(t,d,f,typ,v,ziel,o={}){
   s.connect(e);s.start(t);s.stop(t+d+.05);return s;
 }
 function zisch(t,d,v,cut,typ='highpass',ziel=[mu]){const b=ac.createBufferSource(),q=ac.createBiquadFilter();b.buffer=noise;q.type=typ;q.frequency.value=cut;b.connect(q);q.connect(huelle(t,d,v,ziel,.002));b.start(t,Math.random()*.5);b.stop(t+d+.02)}
-function glocke(t,f,v){const a=ac.createOscillator(),m=ac.createOscillator(),g=ac.createGain(),e=ac.createGain();a.frequency.value=f;m.frequency.value=f*3.01;g.gain.setValueAtTime(f*1.6,t);g.gain.exponentialRampToValueAtTime(1,t+.9);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+.004);e.gain.exponentialRampToValueAtTime(.0004,t+1.9);m.connect(g);g.connect(a.frequency);a.connect(e);e.connect(mu);e.connect(echo);e.connect(hall);for(const o of[a,m]){o.start(t);o.stop(t+2)}}
+function glocke(t,f,v,ziel=[mu,echo,hall]){const a=ac.createOscillator(),m=ac.createOscillator(),g=ac.createGain(),e=ac.createGain();a.frequency.value=f;m.frequency.value=f*3.01;g.gain.setValueAtTime(f*1.6,t);g.gain.exponentialRampToValueAtTime(1,t+.9);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+.004);e.gain.exponentialRampToValueAtTime(.0004,t+1.9);m.connect(g);g.connect(a.frequency);a.connect(e);for(const z of ziel)e.connect(z);for(const o of[a,m]){o.start(t);o.stop(t+2)}}
 function schritt(s,t,p){
   const S=60/s.bpm/4/eile,ak=s.ak.split(' '),i=p%16,takt=(p/16|0)%ak.length,[root,...iv]=A[ak[takt]],lauf=p%(ak.length*16);
   if(i===0&&s.flaeche)for(const [k,n]of iv.entries())for(const d of[-9,8])stimme(t,S*17,hz(root+24+n%12+(k===3?12:0)),'sawtooth',s.flaeche*.42,[mu,hall],{det:d,at:S*4,cut:420+druck*900,cut2:900+druck*1400,q:1});
@@ -77,9 +80,10 @@ const F=(f1,f2,d,typ='triangle',v=.16,w=0)=>{if(!ac)return;const t=ac.currentTim
 const lauf=(n,d,typ='puls',v=.1)=>n.forEach((k,i)=>F(hz(k),hz(k),d*1.7,typ,v,i*d));
 return{wecke,laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,mimik:v=>mi=v,
  /* Sekunden bis zum ersten Viertelschlag, der frühestens in min Sekunden kommt */
- schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},ton:v=>{an=v;if(ac)aus.gain.setTargetAtTime(v?.9:0,ac.currentTime,.05)},
+ schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},/* 0 aus, 1 nur Musik, 2 nur Geräusche, 3 beides */
+ ton:v=>{art=v;an=v>0;if(!ac)return;const t=ac.currentTime;aus.gain.setTargetAtTime(an?.9:0,t,.05);if(an){muTor.gain.setTargetAtTime(v&1,t,.05);fxTor.gain.setTargetAtTime(v>>1,t,.05)}},
  spiele(n){if(n===spur)return;spur=n;pos=0;druck=0;eile=1;if(ac&&STUECK[n]){echo.delayTime.value=60/STUECK[n].bpm*.75;mu.gain.setTargetAtTime(0,ac.currentTime,.08);due=0}},
  fx:{spuck:()=>{F(700,180,.12,'triangle',.2);if(ac)zisch(ac.currentTime+.01,.09,.3,2600,'bandpass',[fx])},platsch:()=>{F(300,70,.16,'triangle',.25);if(ac)zisch(ac.currentTime+.01,.14,.3,900,'lowpass',[fx])},konter:()=>{F(180,1300,.16,'sawtooth',.1);if(ac)zisch(ac.currentTime+.01,.12,.2,2500,'highpass',[fx])},stufe:i=>lauf(i>2?[74,81,86,93]:[69,74,81],.06,'puls',.14),perfekt:k=>{const n=74+[0,3,5,7,10,12,15,17][Math.min(7,k)];lauf([n,n+12],.05,'puls',.13);if(ac)zisch(ac.currentTime+.01,.14,.2,1200,'highpass',[fx])},gut:()=>lauf([69],.08,'puls',.1),tick:k=>F(420+k*500,420+k*500,.04,'square',.035),rang:i=>lauf([[62,65,69],[62,65,69,74],[62,69,74,77],[62,69,74,77,81],[62,69,74,77,81,86]][i],.1,'puls',.13),note:i=>{if(ac)glocke(ac.currentTime+.01,hz([69,72,74,77,81][i%5]),.35)},tipp:h=>F(300+h*9,260+h*9,.03,'square',.022),weiter:()=>F(520,780,.07,'triangle',.12),ansage:()=>lauf([62,69],.09),treffer:()=>{lauf([62,69,74,81],.055,'puls',.12);if(ac)zisch(ac.currentTime+.01,.2,.18,900,'highpass',[fx])},
-  autsch:()=>{F(220,55,.32,'sawtooth',.2);if(ac)zisch(ac.currentTime+.01,.25,.22,600,'bandpass',[fx])},klick:()=>F(900,500,.05,'square',.05),sieg:()=>lauf([62,65,69,74,77,81],.09,'puls',.12),gong:()=>{if(ac){glocke(ac.currentTime+.01,hz(74),.4);glocke(ac.currentTime+.2,hz(81),.3)}},
+  autsch:()=>{F(220,55,.32,'sawtooth',.2);if(ac)zisch(ac.currentTime+.01,.25,.22,600,'bandpass',[fx])},klick:()=>F(900,500,.05,'square',.05),sieg:()=>lauf([62,65,69,74,77,81],.09,'puls',.12),gong:()=>{if(ac){const z=[gl,echoF,hallF];glocke(ac.currentTime+.01,hz(74),.4,z);glocke(ac.currentTime+.2,hz(81),.3,z)}},
   aus:()=>F(900,30,.7,'sawtooth',.16),an:()=>{F(40,1400,.5,'sawtooth',.09);if(ac)zisch(ac.currentTime,.5,.12,3000,'highpass',[fx])},faden:()=>lauf([69,74,76],.12,'triangle',.14),laden:k=>F(180+k*500,190+k*520,.09,'triangle',.07),knurr:()=>{F(90,60,.5,'sawtooth',.22);F(97,58,.5,'square',.08)}}};
 })();

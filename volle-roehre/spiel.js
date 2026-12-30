@@ -20,7 +20,7 @@ const artG=()=>G.kap>=0?Z.modus==='gesicht':lese('art','')!=='tasten',brett=art=
 const liste=art=>{try{const l=JSON.parse(lese(brett(art),'[]'));return Array.isArray(l)?l:[]}catch{return[]}};
 const eintrag=(art,id,p,r)=>merke(brett(art),JSON.stringify([...liste(art).filter(e=>e.id!==id),{id,p,r}].sort((a,b)=>b.p-a.p).slice(0,5)));
 if(lese('umzug','')!=='1'){for(const art of['dauer','minute']){const p=+lese(art,0);if(p>0)eintrag(art,0,p,0)}merke('umzug','1')}
-let tonAn=true;try{tonAn=sessionStorage.getItem('stumm')!=='1';sessionStorage.removeItem('stumm')}catch{} // nur nach dem Selbst-Neuladen
+let tonArt=3;try{tonArt=sessionStorage.getItem('stumm')==='1'?0:+(sessionStorage.getItem('tonart')??3)&3;sessionStorage.removeItem('stumm');sessionStorage.removeItem('tonart')}catch{} // nur nach dem Selbst-Neuladen
 let tipp=false,lidVor=false;
 
 /* ---------- Zeit ---------- */
@@ -703,20 +703,21 @@ async function verbinde(n,neu,blitz){
   if(weg())return;
   melde('');Z.modus='gesicht';wach();Musik.wecke();G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
 }
-/* Bildschirm anlassen, solange gespielt wird. Wo der Browser das nicht kann (ältere iPhones, App vom Home-Bildschirm), läuft ein unsichtbares stummes Filmchen mit */
-let sperre=null,holt=false;const film=$('wachfilm');
+/* Bildschirm anlassen: beim Spielen mit Gesicht immer, sonst (auch in Menü und Pause) bis 10 Minuten nach dem letzten Tippen. Auf iPhones meldet die Sperre in fremden Apps und vom Home-Bildschirm oft Erfolg, ohne zu wirken. Darum läuft dort immer ein unsichtbares Filmchen mit stiller Tonspur mit. Stummgeschaltet oder mit loop zählt es für iOS nicht, also springt es selbst zurück */
+let sperre=null,holt=false;const film=$('wachfilm'),apfel=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+film.addEventListener('timeupdate',()=>{if(film.currentTime>4)film.currentTime=.1});
 fetch('wach.mp4').then(r=>r.blob()).then(b=>film.src=URL.createObjectURL(b)).catch(()=>{}); // als Blob, denn Safari spielt Filme aus dem Offline-Speicher sonst nicht
 async function wach(){
   if(document.hidden)return;
-  if(!navigator.wakeLock)film.muted=false; // nur mit (stiller) Tonspur hält der Film ältere iPhones wach
+  if(apfel||!navigator.wakeLock)film.muted=false;
   if(film.paused&&film.src)film.play().catch(()=>{});
   if(!navigator.wakeLock||holt||sperre&&!sperre.released)return;holt=true;
   try{sperre=await navigator.wakeLock.request('screen')}catch{film.muted=false}finally{holt=false}
 }
 function schlafe(){film.pause();sperre?.release?.().catch(()=>{});sperre=null}
 let letzte=0;for(const n of['pointerdown','keydown'])addEventListener(n,()=>letzte=performance.now(),true);
-setInterval(()=>{if(document.hidden)return;if(G.kap>=0&&!G.pause&&(mitGesicht()||performance.now()-letzte<240000))wach();else if(!laeuft&&(sperre||!film.paused))schlafe()},3000);
-for(const n of['pointerup','keydown'])addEventListener(n,()=>{if(G.kap>=0&&!G.pause||laeuft)wach()});
+setInterval(()=>{if(document.hidden)return;if(G.kap>=0&&!G.pause&&mitGesicht()||performance.now()-letzte<600000)wach();else if(!laeuft&&(sperre||!film.paused))schlafe()},3000);
+for(const n of['pointerup','keydown'])addEventListener(n,()=>wach());
 $('link').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$('link').textContent='Kopiert'}catch{melde(LINK)}};
 function pausiere(){
   if(G.kap<0||G.pause)return;G.pause=true;G.pausen=(G.pausen||0)+1;const spur=Musik.spur(),druck=Musik.druck();Musik.spiele('stille');$('start').hidden=false;$('worum').hidden=true;$('start').scrollTop=0;melde('Pause');
@@ -743,16 +744,17 @@ const flagge=k=>{const c=document.createElement('canvas');c.width=24;c.height=16
    es:()=>{quer('#aa151b','#f1bf00','#f1bf00','#aa151b');R('#aa151b',5,6,4,4);R('#fff',6,7,2,2)},pt:()=>{R('#060',0,0,10,16);R('#f00',10,0,14,16);R('#ff0',7,5,6,6);R('#f00',8,6,4,4);R('#fff',9,7,2,2)},
    en:()=>{R('#012169',0,0,24,16);for(let i=0;i<24;i++){const y=i*15/23|0;for(const q of[y,15-y]){R('#fff',i,q-1,1,3)}}for(let i=0;i<24;i++){const y=i*15/23|0;R('#c8102e',i,y,1,1);R('#c8102e',i,15-y,1,1)}R('#fff',9,0,6,16);R('#fff',0,5,24,6);R('#c8102e',10,0,4,16);R('#c8102e',0,6,24,4)}})[k]();return c};
 $('sprachen').replaceChildren(...Object.entries(SPRACHEN).map(([k,n])=>{const b=document.createElement('button');b.append(flagge(k));b.lang=k;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.onclick=()=>{if(laeuft)return;Sprache(k);fx.weiter();alles()};return b}));
-function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);if(G.pause)$('mitGesicht').textContent=Ü('Weiterspielen');else titel();zeigeMenue()}
+function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);zeigeTon();if(G.pause)$('mitGesicht').textContent=Ü('Weiterspielen');else titel();zeigeMenue()}
 const vollAn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const vollbild=async()=>{const d=document,e=d.documentElement;try{vollAn()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'})}catch{}};
 $('voll').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);$('voll2').hidden=$('voll').hidden;$('voll2').onclick=vollbild;$('voll').onclick=()=>{vollbild();$('voll').blur()};
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('voll').setAttribute('aria-label',Ü(vollAn()?'Vollbild beenden':'Vollbild'));$('voll2').textContent=Ü(vollAn()?'Vollbild beenden':'Vollbild');groesse()});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('voll').hidden)vollbild()});
 $('vollhinweis').hidden=!($('voll').hidden&&document.querySelector('link[rel=manifest]')&&/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone);
-const zeigeTon=()=>{$('ton').setAttribute('aria-pressed',tonAn&&Musik.laeuft());Musik.ton(tonAn)};Musik.beiWechsel(()=>zeigeTon());
+/* Der Tonknopf schaltet reihum: beides (ohne Zeichen), nur Musik (Notenschlüssel), nur Geräusche (FX), aus (blass) */
+const zeigeTon=()=>{const b=$('ton');b.setAttribute('aria-pressed',tonArt>0&&Musik.laeuft());b.dataset.art=tonArt;b.setAttribute('aria-label',Ü('Ton')+['','\u00a0♪',' FX',' ♪ + FX'][tonArt]);Musik.ton(tonArt)};Musik.beiWechsel(()=>zeigeTon());
 /* Musik ist bei jedem Start an. Der Browser lässt sie oft erst nach dem ersten Antippen spielen: War sie bis dahin still, schaltet der Tonknopf sie ein, nicht aus */
-let warStill=true;$('ton').onclick=()=>{tonAn=warStill||!tonAn;warStill=false;zeigeTon();$('ton').blur()};
+let warStill=true;$('ton').onclick=()=>{tonArt=warStill&&!tonArt?3:warStill?tonArt:[3,2,0,1][tonArt];warStill=false;zeigeTon();$('ton').blur()};
 $('stufe').onclick=()=>{if(G.kap>=0&&G.dauer&&G.dauer!=='kali'){melde('Mitten im Lauf geht das nicht. Wäre ja geschummelt.');return}stufe=(stufe+1)%3;merke('stufe',stufe);zeigeMenue();kapitelBau()};
 $('emp').onclick=()=>{emp=(emp+1)%3;merke('emp',emp);zeigeMenue()};
 $('einst').onclick=()=>{$('einstellungen').hidden=!$('einstellungen').hidden;zeigeMenue();if(!$('einstellungen').hidden)$('einstellungen').scrollIntoView({block:'nearest'})};
@@ -806,5 +808,5 @@ addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=9&&!e.repeat)halte(TAS
 addEventListener('keyup',e=>{if(+e.key>=1&&+e.key<=9)halte(null,TASTEN[e.key-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
 alles();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);
-window.lidschlag={tonAn:()=>tonAn,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
+window.lidschlag={tonArt:()=>tonArt,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
 }
