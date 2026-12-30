@@ -519,7 +519,7 @@ async function verbinde(n,neu){
   Musik.wecke();melde('Frage nach der Kamera ...');
   try{await Eingabe.kamera()}catch(e){
     const nein=e.name==='NotAllowedError'||e.name==='SecurityError';
-    melde(nein?'Die Kamera ist gesperrt. Schließ die App ganz, öffne sie neu und tipp auf Erlauben.':e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');
+    melde(nein?(/Android/.test(navigator.userAgent)?'Die Kamera ist gesperrt. Öffne diese Seite direkt in Chrome, nicht in einer anderen App. Tipp dort links neben der Adresse auf das Symbol, dann auf Berechtigungen, und erlaube die Kamera. Danach lade die Seite neu.':'Die Kamera ist gesperrt. Öffne diese Seite direkt in Safari, lade sie neu und tipp auf Erlauben. Hast du das Spiel auf dem Home-Bildschirm, schließ es ganz und öffne es neu.'):e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');
     $('link').hidden=!nein||!LINK;return}
   try{await Eingabe.lade(k=>melde(`Lade die Gesichtserkennung: ${Math.round(k*100)} Prozent`))}catch(e){console.error(e);Eingabe.stopp();melde('Die Gesichtserkennung konnte nicht geladen werden. Prüf die Verbindung und versuch es noch mal.');return}
   while(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));
@@ -534,7 +534,16 @@ function pausiere(){
   const n=G.kap,neuN=G.dauer||n;$('mitTasten').hidden=true;$('kapitelwahl').hidden=true;zeigeMenue();
   $('mehr').replaceChildren(knopf(G.dauer?'Von vorn':'Kapitel neu',()=>{melde('');G.dauer?dauer(G.dauer):starte(n)}),mitGesicht()?knopf('Gesicht neu einmessen',()=>{melde('');if(G.dauer){G.messen=G.dauer!=='zwei';dauer(G.dauer)}else starte(n,true)}):knopf('Mit Gesicht spielen',()=>gesicht(neuN)),...(mitGesicht()?[knopf('Mit Tasten spielen',()=>{melde('');Eingabe.stopp();G.dauer?dauer(G.dauer):starte(n)})]:[]),knopf('Zum Titel',()=>{melde('');titel()}));
 }
-$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}});
+$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&mitGesicht())Eingabe.kamera().then(wach).catch(()=>{})});
+/* Vollbild und Größe: Auf großen Bildschirmen wachsen Schrift und Knöpfe mit */
+const groesse=()=>{const w=innerWidth,h=innerHeight,z=Math.max(1,Math.min(3,w>h?Math.min(h/760,w/1250):Math.min(w/600,h/900)));document.documentElement.style.setProperty('--z',z);$('spiel').style.zoom=z};
+addEventListener('resize',groesse);groesse();
+const vollAn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const vollbild=async()=>{const d=document,e=d.documentElement;try{vollAn()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'})}catch{}};
+$('voll').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);$('voll2').hidden=$('voll').hidden;$('voll2').onclick=vollbild;$('voll').onclick=()=>{vollbild();$('voll').blur()};
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('voll').setAttribute('aria-label',vollAn()?'Vollbild beenden':'Vollbild');$('voll2').textContent=vollAn()?'Vollbild beenden':'Vollbild';groesse()});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('voll').hidden)vollbild()});
+$('vollhinweis').hidden=!($('voll').hidden&&document.querySelector('link[rel=manifest]')&&/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone);
 const zeigeTon=()=>{$('ton').setAttribute('aria-pressed',tonAn);Musik.ton(tonAn)};
 $('ton').onclick=()=>{tonAn=!tonAn;merke('ton',tonAn?1:0);zeigeTon()};
 $('stufe').onclick=()=>{stufe=(stufe+1)%3;merke('stufe',stufe);zeigeMenue()};
@@ -557,7 +566,7 @@ function menue(dt){
   offen=F.mund>.55&&mitGesicht()&&Z.da?offen+dt:0;
   const zu=$('start').hidden||!mitGesicht()||laeuft;$('sehe').hidden=zu;
   if(zu){if(document.querySelector('.sel'))for(const b of document.querySelectorAll('.sel'))b.classList.remove('sel');mundFrei=false;return}
-  const l=[...$('start').querySelectorAll('button')].filter(b=>b.offsetParent);sel=(sel+l.length)%l.length;
+  const l=[...$('start').querySelectorAll('button')].filter(b=>b.offsetParent&&b.id!=='voll2');sel=(sel+l.length)%l.length;
   if(Math.abs(F.steer)<.3)kopfFrei=true;else if(kopfFrei&&Math.abs(F.steer)>.6&&Z.da){kopfFrei=false;sel=(sel+Math.sign(F.steer)+l.length)%l.length;druecke=0;fx.klick();l[sel].scrollIntoView({block:'nearest'})}
   if(F.mund<.35)mundFrei=true;druecke=mundFrei&&F.mund>.55&&Z.da?druecke+dt:0;
   l.forEach((b,i)=>{b.classList.toggle('sel',i===sel);b.style.setProperty('--k',i===sel?Math.min(100,druecke/.9*100)+'%':'0%')});
