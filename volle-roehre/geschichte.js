@@ -6,7 +6,7 @@ const GEDANKEN={
  rost:{t:'Rost',x:.14,y:.6,zu:['mina'],c:'#756c76'},
  krall:{t:'Das Lächeln',x:.86,y:.54,zu:['iris'],c:'#b3202f'},
  lampe:{t:'Die Lampen',x:.52,y:.13,zu:['iris','mina'],c:'#fbd28a'},
- knister:{t:'Radio Funk',x:.7,y:.76,zu:['krall','ich'],c:'#d9735a'},
+ knister:{t:'Radio Grauwasser',x:.7,y:.76,zu:['krall','ich'],c:'#d9735a'},
  oma:{t:'Oma Edda',x:.3,y:.78,zu:['mina','rost','ich'],c:'#35908a'}};
 
 const KAPITEL=[
@@ -89,9 +89,9 @@ const KAPITEL=[
    ['Warum blinzelt man?','Damit die Welt kurz weg ist und danach wieder da. Wer nie blinzelt, merkt nicht, dass sie wiederkommt.'],
    ['Wer schaut da durch?','Alle Kabel laufen den Hang hinauf. Alle in dasselbe Auge.']);
 }},
-{t:'Radio Funk',async lauf(k){
+{t:'Radio Grauwasser',async lauf(k){
   k.szene('sender');k.musik('knister');
-  await k.sag('Onkel Funk','Willkommen, willkommen bei Radio Funk! Heute zu Gast: ein Fernseher! Die Konkurrenz!');
+  await k.sag('Onkel Funk','Willkommen, willkommen bei Radio Grauwasser! Heute zu Gast: ein Fernseher! Die Konkurrenz!');
   await k.sag('Mina','Der lacht die ganze Zeit. Wer mitlacht, kommt hier nicht mehr raus.');
   await k.sag('Mina','Verzieh keine Miene. Egal, wie schlecht der Witz ist.');
   await k.duell({name:'Onkel Funk',musik:'knister',schritte:[

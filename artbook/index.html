@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lidschlag Artbook und Soundtrack</title>
+<meta name="claude:search" content="Artbook und Soundtrack zum Pixel-Spiel Lidschlag: Volle Röhre. Bewegte Pixelbilder aus allen Kapiteln, Regler für die Laune der Figuren, ein Musikspieler mit nahtlosen Schleifen in drei Fassungen (Synthesizer, Akustik, beides) und ein verstecktes Bild. Dunkle Pflaumenfarben, Röhrenfernseher-Stil. Auch: Kunstbuch, OST, Game Art, Pixel Art.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../volle-roehre/icon-192.png"><link rel="stylesheet" href="schrift.css?v=e4e0aa88" integrity="sha256-5OCqiJ12v9sBn5f/bRTVGkss4889Zk/saGWDdvoCT2w="><link rel="stylesheet" href="stil.css?v=2fc2bb46" integrity="sha256-L8K7RoSfC2rn4BewS9jY1t0JOf0V95hgu91oc0vl6YU=">
+</head>
+<body>
+<header id="titel">
+<canvas id="logo" width="160" height="132" role="img" aria-label="Logo: ein Fernseher, der ein Auge ist"></canvas>
+<h1>Lidschlag</h1><b>Volle Röhre</b>
+<p>Artbook und Soundtrack</p>
+<button id="los" class="haupt">Musik an</button>
+<canvas data-s="titel" width="256" height="192" role="img" aria-label="Mina zieht den Fernseher im Bollerwagen am Fluss entlang, dahinter die Raffinerie und das Auge auf dem Schlot"></canvas>
+</header>
+
+<section class="band dunkel" id="musik">
+<div class="kopf"><h2>Der Soundtrack</h2><p>Acht Stücke, jedes eine Schleife ohne Naht. Schalte beim Hören zwischen Synthesizer, Orchester und beidem um: Die Musik läuft einfach weiter.</p></div>
+<div id="spieler">
+<div id="kiste"><canvas id="schirm" width="256" height="192" role="img" aria-label="Bild zum Stück"></canvas>
+<h3 id="stueck"></h3><p id="was" role="status"></p>
+<input id="stelle" type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"><div id="zeit"><span id="jetzt">0:00</span><span id="ganz">0:00</span></div>
+<div id="fassung" role="group" aria-label="Fassung"><button data-f="synth">Synthesizer</button><button data-f="beides">Beides</button><button data-f="akustik">Akustik</button></div>
+<div class="reihe"><button id="zurueck">Zurück</button><button id="spiel" class="haupt">Abspielen</button><button id="weiter">Weiter</button><button id="schleife" aria-pressed="true">Dauerschleife</button></div></div>
+<ol id="liste"></ol>
+</div>
+</section>
+
+<section class="band" id="orte"><div class="kopf"><h2>Grauwasser und seine Leute</h2><p>Alle Bilder leben, genau wie im Spiel. Zieh an den Reglern, dann kippt die Laune.</p></div></section>
+
+<section class="band dunkel" id="mienen"><div class="kopf"><h2>Ein Gesicht, sonst nichts</h2><p>Keine Arme, keine Beine. Der Fernseher spielt mit deinen Augen, deinem Mund und deinem Kopf.</p></div><div class="gitter"></div></section>
+
+<section class="band" id="kanal"><div class="kopf"><h2>Ups, falscher Kanal</h2><p>Mitten im Kampf schaltet jemand um. Dann stehen die Gegner plötzlich in fremden Sendungen.</p></div><div class="gitter"></div></section>
+
+<section class="band dunkel" id="machart"><div class="kopf"><h2>So entsteht ein Bild</h2><p>Kein Foto, keine gekaufte Grafik. Jede Szene wird Strich für Strich vom Programm gezeichnet, auf nur 256 mal 192 Punkten.</p></div>
+<div id="stufen"></div><h3>Die ganze Farbkiste: 32 Töne</h3><div id="farben"></div></section>
+
+<section class="band" id="augeband"><h2>Es wird spät in Grauwasser</h2>
+<button id="lid" aria-label="Das Auge zuhalten"><canvas width="160" height="132" aria-hidden="true"></canvas></button>
+<p id="flues" role="status">Das Auge kann nicht einschlafen. Hältst du es kurz zu?</p></section>
+
+<section class="dunkel" id="nacht" hidden><canvas data-s="nacht" width="256" height="192" role="img" aria-label="Nacht am Fluss: Oma Edda, Mina, der Fernseher und Rost sitzen am Feuer, das Auge schläft, eine Kuh fliegt am Mond vorbei"></canvas>
+<div><h2>Für dich. Weil du hingeguckt hast.</h2><p>Das Auge schläft, das Feuer knistert, alle sind da. Nur die Kuh hat noch was vor.</p><p>Du hörst das neunte Stück: „Schlaflied für ein Auge“. Es ist die Melodie vom Anfang, nur dass sie diesmal gut ausgeht.</p></div></section>
+
+<footer class="band dunkel" id="lizenz"><p><a href="https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/">Das Spiel spielen</a> · <a href="../volle-roehre/hinweise.html">Hinweise und Datenschutz</a></p>
+<p>Lidschlag: Volle Röhre, 2026, DieKreativwerkstatt. Bilder, Melodien und Orchestersätze sind für dieses Spiel mit Hilfe von KI (Claude) entstanden. Das Orchester spielt der Computer mit freien Instrumentenklängen.</p>
+<details><summary>Freie Bausteine und Lizenzen</summary>
+<p>Schriften: Sixtyfour, Copyright 2021 The Sixtyfour Project Authors. Jersey 15, Copyright 2023 The Soft Type Project Authors. VT323, Copyright 2011 The VT323 Project Authors. Alle unter der SIL Open Font License 1.1 (openfontlicense.org).</p>
+<p>Instrumentenklänge: FluidR3 GM, Copyright © 2000-2002, 2008 Frank Wen, Copyright © 2008 Toby Smithe, MIT-Lizenz:</p>
+<p lang="en">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></details></footer>
+
+<div id="leiste" hidden><button id="kurz" aria-label="Pause">II</button><span id="laeuft"></span><button id="um">Beides</button></div>
+<div id="dunkel"></div>
+<script src="werkstatt.js?v=c2e86212" integrity="sha256-wuhiEqY8tTAlMcvDu8kyX3tMHMIfrUDajR/ObOqjIzE="></script>
+<script src="buch.js?v=716691d2" integrity="sha256-cWaR0jnQEiSzG9bll8pDdGbd0FfEiRUnj19DNMc8mks="></script>
+</body>
+</html>

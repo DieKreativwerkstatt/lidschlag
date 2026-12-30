@@ -13,6 +13,12 @@ Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gem
 | ![Beim Lachen erwischt](medien/volle-roehre-1-erwischt.jpg) | ![Die Kuh fliegt ins große Auge](medien/volle-roehre-2-kuh.jpg) |
 | ![Das Auge trägt einen Schnurrbart](medien/volle-roehre-3-das-klebt.jpg) | ![Blick gegen Blick im Finale](medien/volle-roehre-4-finale.jpg) |
 
+## Artbook und Soundtrack
+
+**[Ansehen und anhören](https://diekreativwerkstatt.github.io/lidschlag/artbook/)**
+
+Bewegte Bilder aus Grauwasser und neun Musikstücke als nahtlose Schleifen, jeweils als Synthesizer, Orchester oder beides. Ganz unten kann jemand nicht einschlafen.
+
 ## Falscher Kanal (Version 5.0)
 
 **[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/)** · [Trailer ansehen, 15 Sekunden](medien/trailer-falscher-kanal.mp4)
@@ -32,4 +38,4 @@ Das Kamerabild wird nur auf deinem Gerät ausgewertet, nicht gespeichert und nic
 
 Achtung: Das Spiel enthält Flackern und Bildrauschen. Hinweise, Datenschutz und Lizenzen stehen in `hinweise.html`.
 
-Gesichtserkennung: MediaPipe von Google (Apache-2.0, geändert: Nutzungsstatistik entfernt). Schriften: SIL Open Font License, siehe `schriften/`.
+Gesichtserkennung: MediaPipe von Google (Apache-2.0, geändert: Nutzungsstatistik entfernt). Schriften: SIL Open Font License, siehe `schriften/`. Instrumentenklänge: FluidR3 GM (MIT), siehe `volle-roehre/ton/LICENSE.txt`.
