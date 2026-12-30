@@ -1,1 +1,7 @@
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* Offline spielen und von selbst aktuell bleiben. Ist eine neue Fassung da, lädt der Startbildschirm einmal neu, nie mitten im Spiel und nie bei laufender Kamera */
+if("serviceWorker"in navigator){
+  const s=navigator.serviceWorker;let neu=false;const hatte=!!s.controller;
+  s.addEventListener("controllerchange",()=>{if(hatte)neu=true});
+  s.register("sw.js").then(r=>{const guck=()=>{if(!document.hidden)r.update().catch(()=>{})};document.addEventListener("visibilitychange",guck);setInterval(guck,600000)}).catch(()=>{});
+  setInterval(()=>{const l=window.lidschlag;if(neu&&l&&l.G.kap<0&&!l.Eingabe.an()&&document.getElementById("meldung").hidden){neu=false;location.reload()}},500);
+}
