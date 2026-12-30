@@ -2,15 +2,15 @@
 
 Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich gucken, nicht blinzeln, spucken. Ganz ohne Hände.
 
-## Volle Röhre (Version 6.5)
+## Volle Röhre (Version 6.6)
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Trailer ansehen, 15 Sekunden](medien/trailer-volle-roehre.mp4)
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Trailer ansehen, 30 Sekunden](medien/trailer-volle-roehre.mp4)
 
-Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Mit „Gesicht einrichten“ geht Mina alle Mienen einzeln mit dir durch, bis jede sitzt.
+Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Mit „Gesicht einrichten“ geht Mina alle Mienen einzeln mit dir durch, bis jede sitzt. Für zwischendurch gibt es „Eine Minute“. Und wer lacht, wird erwischt.
 
 | | |
 |---|---|
-| ![Runde 7 mit Sonderregel](medien/volle-roehre-1-sonderregel.jpg) | ![Die Kuh fliegt ins große Auge](medien/volle-roehre-2-kuh.jpg) |
+| ![Beim Lachen erwischt](medien/volle-roehre-1-erwischt.jpg) | ![Die Kuh fliegt ins große Auge](medien/volle-roehre-2-kuh.jpg) |
 | ![Das Auge trägt einen Schnurrbart](medien/volle-roehre-3-das-klebt.jpg) | ![Blick gegen Blick im Finale](medien/volle-roehre-4-finale.jpg) |
 
 ## Falscher Kanal (Version 5.0)

@@ -146,22 +146,23 @@ body{background:var(--pflaume)}
 <main id="spiel">
 <div id="bild"><canvas id="szene" width="256" height="192" role="img" aria-label="Szenenbild"></canvas>
 <h1 id="titel">Lidschlag<small>Volle Röhre</small></h1>
-<div id="version">Version 6.5, 2026</div>
+<div id="version">Version 6.6, 2026</div>
 <div id="pop" aria-hidden="true"></div><div id="kombo" hidden></div>
 <div id="marken"></div><div id="stufen" hidden></div>
 <div id="kapitel" hidden></div>
 <div id="auftrag" hidden><canvas id="pose" width="56" height="56" aria-hidden="true"></canvas><div><b id="soll" aria-live="polite"></b><span class="balken"><i id="fort"></i></span></div></div>
-<div id="weg" hidden>Ich sehe dein Gesicht nicht. Rück ins Bild oder mach Licht an.</div>
+<div id="weg" role="alert" hidden>Ich sehe dein Gesicht nicht. Rück ins Bild oder mach Licht an.</div>
 <div id="leiste"><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg></button><button id="voll" aria-label="Vollbild" title="Vollbild (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="vor" aria-label="Überspringen bis zum nächsten Duell" title="Überspringen" hidden><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
 </div>
 <section id="feld">
 <div id="oben"><div id="tv"><canvas id="ich" width="72" height="60" role="img" aria-label="Dein Gesicht im Fernseher"></canvas><div id="signal">Signal<span class="balken"><i></i></span></div><div id="punkte"></div></div>
-<div id="text"><p id="wer"></p><p id="satz" aria-live="polite"></p><p id="wink"></p></div><div id="toast" role="status" hidden></div></div>
+<div id="text"><p id="wer"></p><p id="satz" aria-hidden="true"></p><p id="ansage" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p><p id="wink"></p></div><div id="toast" role="status" hidden></div></div>
 <div id="wahl" hidden><button><span></span></button><button><span></span></button></div>
 <div id="tasten" hidden></div>
 <div id="start">
 <p id="worum">Du bist ein alter Fernseher. Keine Arme, keine Beine, nur ein Gesicht. Gespielt wird mit deinem: böse gucken, freundlich gucken, nicht blinzeln.</p>
 <p class="klein" style="margin:0">Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen. <a href="hinweise.html" style="color:#b4e6c6">Hinweise und Datenschutz</a></p>
+<button id="ruhe" class="haken" aria-pressed="false">Ohne Wackeln und Blitze</button>
 <p id="meldung" role="status" hidden></p>
 <div class="reihe"><button id="mitGesicht" class="haupt">Sofort loslegen</button><button id="mitStory">Geschichte spielen</button><button id="mitTasten">Mit Tasten spielen</button><button id="voll2" hidden>Vollbild</button><button id="link" hidden>Link kopieren</button></div>
 <p id="vollhinweis" class="klein" style="margin:0" hidden>Für Vollbild: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.</p>
@@ -172,7 +173,6 @@ body{background:var(--pflaume)}
 <button id="mienen" class="haken" aria-pressed="false">Eine Miene geht bei mir nicht</button>
 <div class="reihe" id="mienenwahl" hidden></div>
 <button id="kurz" class="haken" aria-pressed="false">Nur Duelle, ohne Story</button>
-<button id="ruhe" class="haken" aria-pressed="false">Ohne Wackeln und Blitze</button>
 <button id="krit" class="haken" aria-pressed="false">Volltreffer: Übertreiben gibt Extrapunkte</button>
 <p class="klein" style="margin:0">Kleine Mienen reichen immer. Entspann dein Gesicht zwischendurch.</p>
 <p id="erfolge" class="klein"></p>

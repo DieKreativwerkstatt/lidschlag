@@ -110,6 +110,8 @@ const messen={
   const kraft=v=>nur?nur.reduce((s,i)=>s+Math.max(0,v[i]),0):Math.sqrt(dot(v,v));
   d.sort((a,b)=>kraft(b)-kraft(a));const m=mittel(d.slice(0,Math.max(3,d.length/3|0))).map((v,i)=>nur&&!nur.includes(i)?v*.25:v);
   // Streng heißt nur: Es darf nicht eher eine andere Miene sein. Böse gucken darf jeder auf seine Art
+  // Dieselbe Miene gilt nicht für zwei Befehle, sonst reicht am Ende ein Lächeln für alles
+  if(M.some(q=>q!==was&&mass.fest[q].some((v,i)=>v!==STD[q][i])&&aehnlich(m,mass.fest[q])>.93))return false;
   if(laenge(m)<.09||streng&&M.some(q=>q!==was&&aehnlich(m,STD[q])>Math.max(.5,aehnlich(m,STD[was]))))return false;mass.fest[was]=mass.muster[was]=m.map(v=>v*.85);return true;
  },
  sichere(){try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
@@ -123,7 +125,7 @@ let bildNr=0,sammeln=[],fuer='',speichern=0,spitze=0,still=0,lang=MERK.map(()=>0
 const aehnlich=(a,b)=>dot(a,b)/(laenge(a)*laenge(b)||1);
 const passt=(d,k)=>{const c=q=>Math.max(aehnlich(d,STD[q]),aehnlich(d,mass.muster[q])),e=c(k);return e>.55&&M.every(q=>q===k||c(q)<e-.05)};
 /* Wie kräftig die Miene gerade ist, 1 = so wie gelernt. Nur für die freiwilligen Volltreffer */
-const staerke=w=>{const l=String(w).split('+').filter(k=>M.includes(k));if(!l.length||!Z.roh||!mass.ruhe||Z.modus!=='gesicht')return 0;const d=regt(Z.roh);return Math.min(...l.map(k=>dot(d,mass.muster[k])/dot(mass.muster[k],mass.muster[k])))};
+const staerke=w=>{const l=String(w).split('+').filter(k=>M.includes(k));if(!l.length||!Z.roh||!mass.ruhe||Z.modus!=='gesicht')return 0;const d=regt(Z.roh);return Math.min(...l.map(k=>{const t=mass.muster[k],n=laenge(t);return dot(d,t)/(n*Math.max(n,.2))}))};
 const regung=()=>Z.roh&&mass.ruhe?laenge(regt(Z.roh)):0;
 /* Der Ruhewert darf wandern, aber nie so weit, dass eine eingemessene Miene verschwindet. Sonst wird aus einem ernsten Blick „normal“ und Böse geht nicht mehr */
 function ruheNach(d,g){const neu=mass.ruhe.map((v,i)=>v+d[i]*g),weg=neu.map((v,i)=>v-mass.ruhe0[i]),alt=mass.ruhe.map((v,i)=>v-mass.ruhe0[i]);
