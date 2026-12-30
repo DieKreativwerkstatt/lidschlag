@@ -6,7 +6,7 @@ const GEDANKEN={
  rost:{t:'Rost',x:.14,y:.6,zu:['mina'],c:'#756c76'},
  krall:{t:'Das Lächeln',x:.86,y:.54,zu:['iris'],c:'#b3202f'},
  lampe:{t:'Die Lampen',x:.52,y:.13,zu:['iris','mina'],c:'#fbd28a'},
- knister:{t:'Radio Knister',x:.7,y:.76,zu:['krall','ich'],c:'#d9735a'},
+ knister:{t:'Radio Funk',x:.7,y:.76,zu:['krall','ich'],c:'#d9735a'},
  oma:{t:'Oma Edda',x:.3,y:.78,zu:['mina','rost','ich'],c:'#35908a'}};
 
 const KAPITEL=[
@@ -46,7 +46,7 @@ const KAPITEL=[
   await k.sag('Mina','Den hat bestimmt seit Jahren keiner angeguckt.');
   await k.gedanke(['rost'],'rost',
    ['Hatte er Angst?','Ja. Wer am lautesten bellt, wartet am längsten darauf, dass einer hinschaut.'],
-   ['Wem gehört er?','Auf dem Halsband steht ein Name, halb weggerostet: E D D A. Mina sagt nichts dazu.']);
+   ['Wem gehört er?','Auf dem Halsband steht hinten ein Name, halb weggerostet: E D D A. Und vorne einer, blank wie am ersten Tag: BUSTER.']);
 }},
 {t:'Die Brücke',async lauf(k){
   k.szene('bruecke');k.musik('weg');
@@ -89,12 +89,12 @@ const KAPITEL=[
    ['Warum blinzelt man?','Damit die Welt kurz weg ist und danach wieder da. Wer nie blinzelt, merkt nicht, dass sie wiederkommt.'],
    ['Wer schaut da durch?','Alle Kabel laufen den Hang hinauf. Alle in dasselbe Auge.']);
 }},
-{t:'Radio Knister',async lauf(k){
+{t:'Radio Funk',async lauf(k){
   k.szene('sender');k.musik('knister');
-  await k.sag('Onkel Knister','Willkommen, willkommen bei Radio Knister! Heute zu Gast: ein Fernseher! Die Konkurrenz!');
+  await k.sag('Onkel Funk','Willkommen, willkommen bei Radio Funk! Heute zu Gast: ein Fernseher! Die Konkurrenz!');
   await k.sag('Mina','Der lacht die ganze Zeit. Wer mitlacht, kommt hier nicht mehr raus.');
   await k.sag('Mina','Verzieh keine Miene. Egal, wie schlecht der Witz ist.');
-  await k.duell({name:'Onkel Knister',musik:'knister',schritte:[
+  await k.duell({name:'Onkel Funk',musik:'knister',schritte:[
    ['ruhig',6,['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!']],
    ['parade','Musik! Und alle machen mit!',{n:4,m:['mund','staunen','boese'],tempo:1.5,finte:.3}],
    ['echo','Jetzt das Publikum! Sing mir nach!',{n:3}],
@@ -102,11 +102,11 @@ const KAPITEL=[
    ['parade','Und jetzt ganz großes Theater! Alles auf einmal!',{n:3,m:['mund+staunen','links+mund','rechts+mund'],tempo:2}],
    ['spucken','Mina: Spuck ihm die Töne aus der Luft!',{n:3}]
   ]});
-  await k.sag('Onkel Knister','Tja. Das war dann wohl die letzte Sendung.');
-  await k.sag('Onkel Knister','Unter uns: Mir hört seit elf Jahren keiner zu. Ich lache, damit es nicht so still ist.');
+  await k.sag('Onkel Funk','Tja. Das war dann wohl die letzte Sendung.');
+  await k.sag('Onkel Funk','Unter uns: Mir hört seit elf Jahren keiner zu. Ich lache, damit es nicht so still ist.');
   const w=await k.wahl('Das Rauschen wird leiser.','Lach mit ihm','Bleib bei ihm sitzen');
-  if(w===0){await k.auftrag('freundlich',2.5,'Der mit den Magneten war gar nicht so schlecht.');await k.sag('Onkel Knister','Ha. Haha. Das klingt ja ganz anders, wenn man es zu zweit macht.')}
-  else{await k.auftrag('starr',4,'Einfach da sein. Hinschauen.');await k.sag('Onkel Knister','...'); await k.sag('Onkel Knister','Danke. So still war es noch nie schön.')}
+  if(w===0){await k.auftrag('freundlich',2.5,'Der mit den Magneten war gar nicht so schlecht.');await k.sag('Onkel Funk','Ha. Haha. Das klingt ja ganz anders, wenn man es zu zweit macht.')}
+  else{await k.auftrag('starr',4,'Einfach da sein. Hinschauen.');await k.sag('Onkel Funk','...'); await k.sag('Onkel Funk','Danke. So still war es noch nie schön.')}
   k.held.knister=1;
   await k.gedanke(['knister'],'knister',
    ['Elf Jahre','Elf Jahre Lampen. Elf Jahre Radio ohne Hörer. Elf Jahre Halde. Damals ist etwas passiert.'],
@@ -131,7 +131,7 @@ const KAPITEL=[
   await k.sag('Oma Edda','Das Auge da oben. Ich habe die Linse geschliffen, vor elf Jahren. Es sollte auf euch aufpassen.');
   await k.sag('Oma Edda','Wir haben ihm alles beigebracht. Suchen, zählen, nicht blinzeln. Nur angeschaut hat es nie einer.');
   await k.gedanke(['oma'],'oma',
-   ['Rost war ihr Hund','Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
+   ['Rost war ihr Hund','Früher hieß er Buster. Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
    ['Nie angeschaut','Ein Auge, das alles sieht und das keiner sieht. Vielleicht frisst es deshalb.']);
 }},
 {t:'Der Schlot',async lauf(k){
@@ -208,7 +208,7 @@ const KANAELE={
  kochen:{nr:12,t:'Krall kocht',s:'Mund auf für den Kloß! Aber nicht für den Stempel.',art:'folge',folge:['mund','mund','!mund'],misch:1,T:1.35,d:'muetze'},
  huhn:{nr:3,t:'Natur hautnah',s:'Das Huhn starrt. Starr zurück!',w:'starr',tun:'Nicht blinzeln!',art:'still',sek:4,d:'ei'},
  shop:{nr:99,t:'Glotzshop',s:'Ein gebrauchtes Gebiss! Tu begeistert!',w:'staunen',tun:'Brauen hoch! Wahnsinn!',art:'halten',sek:1.4,d:'preis'},
- news:{nr:1,t:'Nachrichten mit Onkel Knister',s:'Sein Bart rutscht. Bleib ernst!',w:'ruhig',tun:'Keine Miene verziehen!',art:'still',sek:4,d:'bart'},
+ news:{nr:1,t:'Nachrichten mit Onkel Funk',s:'Sein Bart rutscht. Bleib ernst!',w:'ruhig',tun:'Keine Miene verziehen!',art:'still',sek:4,d:'bart'},
  fit:{nr:24,t:'Fit mit Edda',s:'Und links! Und rechts! Mitmachen!',art:'folge',folge:['links','rechts','links','rechts'],T:1.05,d:'band'},
  grusel:{nr:13,t:'Schloss Schauder',s:'Gleich kommt was. Augen zu, wenn die Tür aufgeht!',art:'folge',folge:['zu'],T:2.6,d:'schleife'},
  werbung:{nr:5,t:'Werbung',s:'Guck sie böse weg!',w:'boese',tun:'Böse gucken: überspringen',art:'halten',sek:1.6,d:'dose'},
@@ -218,5 +218,5 @@ const KANAELE={
 const KLEBT={wolke:'Warum regnet es nur bei mir?',muetze:'Bin ich jetzt der Nachtisch?',ei:'Ist das Frühstück oder ein Hut?',preis:'9,99? Ich war mal zehn wert!',bart:'Steht mir. Leider.',band:'Ich hatte ein Attest!',schleife:'Mach das weg. Nein. Lass es.',dose:'Ich bin kein Getränkehalter!',kuss:'Wer war das?'};
 const PLEITE={wetter:'Alles nass!',huhn:'Huhn gewinnt!',kochen:'Schmeckt nach Amt!',shop:'Gebiss beleidigt!',news:'Bart ab!',fit:'Muskelkater!',grusel:'Buh!',werbung:'Abo abgeschlossen!',liebe:'Schmatz!',auge:'Gesehen!'};
 const ERFOLGE={
- wimper:['Ohne Wimpernzucken','Argus 7 ohne Treffer besiegt'],poker:['Pokerface','Onkel Knister ohne Treffer besiegt'],kombo:['Dreifacher Blick','Verstärker x3 gezündet'],spuck:['Volltreffer','Dem großen Auge ins Auge gespuckt'],
+ wimper:['Ohne Wimpernzucken','Argus 7 ohne Treffer besiegt'],poker:['Pokerface','Onkel Funk ohne Treffer besiegt'],kombo:['Dreifacher Blick','Verstärker x3 gezündet'],spuck:['Volltreffer','Dem großen Auge ins Auge gespuckt'],
  rangs:['Klarer Blick','Ein Duell mit Rang S beendet'],alles:['Weitblick','In allen sieben Duellen Rang S'],enden:['Drei Blickwinkel','Alle drei Enden gesehen'],seele:['Gute Seele','Frau Krall ein Lächeln geschenkt'],dauer:['Dauerglotzer','10 000 Punkte im Dauerglotzen'],roehre:['Röhrensammler','Vier Röhren in einem Lauf'],tag:['Stammglotzer','Ein Tagesglotzen ganz geschafft'],zwei:['Blickkontakt','Ein Duell zu zweit gespielt'],kuh:['Muh','Die Kuh wirklich gesehen'],zapp:['Zapper','Alle zehn falschen Kanäle gesehen']};

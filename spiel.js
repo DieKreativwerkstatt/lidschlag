@@ -292,7 +292,7 @@ async function zapp(D,wunsch){
   if(gut){D.R.punkte+=500*mal(D.R);if(c.d){alt.p.deko=[...(alt.p.deko||[]).filter(x=>x!==c.d),c.d].slice(-4)}}
   fx.aus();p.rausch=1.1;await warte(.24);
   G.name=alt.n;G.p=K.p=alt.p;G.p.rausch=ruhe?.2:.7;$('stufen').hidden=stand;setze(alt.wer,alt.satz);Musik.spiele(alt.spur);Musik.eile(G.eile||1);Musik.druck(alt.druck);fx.an();anzeige(D.R);
-  if(gut){const klebt=c.d&&['tor','bruecke','laterne','sender','auge'].includes(alt.n);pop(id==='auge'?'Puh!':klebt?'Das klebt!':'Gut gezappt!','#fbd28a');if(klebt){const s=KLEBT[c.d];setze(...{tor:['Rost','Wuff! Mina übersetzt: '+s],bruecke:['Frau Krall',s],laterne:['Argus 7',s.toUpperCase()],sender:['Onkel Knister',s],auge:['Das Auge',s.toUpperCase()]}[alt.n]);await warte(1)};signal(G.signal+10);G.p.hit=1;funken('#fff3cf',40)}else{pop(PLEITE[id],'#f0a062');signal(Math.max(8,G.signal-6))}
+  if(gut){const klebt=c.d&&['tor','bruecke','laterne','sender','auge'].includes(alt.n);pop(id==='auge'?'Puh!':klebt?'Das klebt!':'Gut gezappt!','#fbd28a');if(klebt){const s=KLEBT[c.d];setze(...{tor:['Rost','Wuff! Mina übersetzt: '+s],bruecke:['Frau Krall',s],laterne:['Argus 7',s.toUpperCase()],sender:['Onkel Funk',s],auge:['Das Auge',s.toUpperCase()]}[alt.n]);await warte(1)};signal(G.signal+10);G.p.hit=1;funken('#fff3cf',40)}else{pop(PLEITE[id],'#f0a062');signal(Math.max(8,G.signal-6))}
   await warte(.7);setze(alt.wer,alt.satz);
 }
 /* Die Kuh gibt es wirklich */
@@ -337,13 +337,13 @@ async function duell(d){
   fx.rang(r);await rangkarte(RANG[r],`${zahl(R.punkte)} Punkte\nPerfekt ${R.perfekt}, Gut ${R.gut}, Daneben ${R.daneben}\nBester Verstärker x${Math.max(1,R.max)}`,2.8,D.fr);
   if(k>0&&RANG.indexOf(raenge[k])<r){raenge[k]=RANG[r];merke('raenge',JSON.stringify(raenge))}
   if(r===4)erfolg('rangs');if([1,2,3,4,5,6,7].every(i=>raenge[i]==='S'))erfolg('alles');
-  if(!R.daneben&&!nieder){if(d.name==='Argus 7')erfolg('wimper');if(d.name==='Onkel Knister')erfolg('poker')}
+  if(!R.daneben&&!nieder){if(d.name==='Argus 7')erfolg('wimper');if(d.name==='Onkel Funk')erfolg('poker')}
   $('vor').hidden=false;$('punkte').textContent='';Musik.spiele(d.musik==='oma'?'oma':'weg');
 }
 async function rangkarte(r,text,s=2.8,fr=null){const k=$('kapitel'),b=document.createElement('b'),m=document.createElement('small');b.textContent=r;b.className=r;if(r.length>2)b.style.fontSize='clamp(64px,20vw,110px)';m.textContent=text;m.style.whiteSpace='pre-line';const c=streifen(fr);k.replaceChildren(...[b,m,c].filter(Boolean));if(c)s+=1.6;k.hidden=false;setze('','');await warte(s);k.hidden=true}
 
 /* ---------- Dauerglotzen, Tagesglotzen, Duell zu zweit ---------- */
-const ORTE=[['tor','Rost'],['bruecke','Frau Krall'],['treppe','Motten'],['sender','Onkel Knister'],['laterne','Argus 7'],['auge','Das Auge']];
+const ORTE=[['tor','Rost'],['bruecke','Frau Krall'],['treppe','Motten'],['sender','Onkel Funk'],['laterne','Argus 7'],['auge','Das Auge']];
 const heute=()=>{const d=new Date();return{nr:d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),text:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`}};
 const heutiges=()=>{try{const t=JSON.parse(lese('tag','null'));return t?.nr===heute().nr?t:null}catch{return null}};
 function mische(l){l=[...l];for(let i=l.length-1;i>0;i--){const j=wuerfel()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l}

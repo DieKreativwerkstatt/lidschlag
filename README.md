@@ -22,7 +22,7 @@ Mitten im Kampf wird umgeschaltet, und du steckst im falschen Programm.
 | | |
 |---|---|
 | ![Frau Krall kocht](medien/falscher-kanal-1-krall-kocht.jpg) | ![Rost will dich küssen](medien/falscher-kanal-2-biss-der-liebe.jpg) |
-| ![Der Mann im Radio](medien/falscher-kanal-3-knister.jpg) | ![Das große Auge](medien/falscher-kanal-4-auge.jpg) |
+| ![Der Mann im Radio](medien/falscher-kanal-3-radio.jpg) | ![Das große Auge](medien/falscher-kanal-4-auge.jpg) |
 
 ## Gut zu wissen
 

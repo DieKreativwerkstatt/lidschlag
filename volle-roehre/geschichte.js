@@ -46,7 +46,7 @@ const KAPITEL=[
   await k.sag('Mina','Den hat bestimmt seit Jahren keiner angeguckt.');
   await k.gedanke(['rost'],'rost',
    ['Hatte er Angst?','Ja. Wer am lautesten bellt, wartet am längsten darauf, dass einer hinschaut.'],
-   ['Wem gehört er?','Auf dem Halsband steht ein Name, halb weggerostet: E D D A. Mina sagt nichts dazu.']);
+   ['Wem gehört er?','Auf dem Halsband steht hinten ein Name, halb weggerostet: E D D A. Und vorne einer, blank wie am ersten Tag: BUSTER.']);
 }},
 {t:'Die Brücke',async lauf(k){
   k.szene('bruecke');k.musik('weg');
@@ -131,7 +131,7 @@ const KAPITEL=[
   await k.sag('Oma Edda','Das Auge da oben. Ich habe die Linse geschliffen, vor elf Jahren. Es sollte auf euch aufpassen.');
   await k.sag('Oma Edda','Wir haben ihm alles beigebracht. Suchen, zählen, nicht blinzeln. Nur angeschaut hat es nie einer.');
   await k.gedanke(['oma'],'oma',
-   ['Rost war ihr Hund','Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
+   ['Rost war ihr Hund','Früher hieß er Buster. Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
    ['Nie angeschaut','Ein Auge, das alles sieht und das keiner sieht. Vielleicht frisst es deshalb.']);
 }},
 {t:'Der Schlot',async lauf(k){
