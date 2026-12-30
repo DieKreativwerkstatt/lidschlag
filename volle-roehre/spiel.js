@@ -12,9 +12,11 @@ const leer=()=>({boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,ste
 const szene=$('szene').getContext('2d',{willReadFrequently:true}),ich=$('ich').getContext('2d',{willReadFrequently:true}),pose=$('pose').getContext('2d',{willReadFrequently:true});
 const G={speed:1,name:'titel',p:{hp:1,hit:0,talk:0},t:0,signal:100,pause:false,kap:-1,reden:null,warte:[],lauf:0,geblinzelt:0,zeit:0,starr:0,rekord:0,aus:0,held:{}};
 const STUFEN=[{n:'Sanft',tempo:1.45,schaden:.3,fenster:1.6},{n:'Normal',tempo:1,schaden:1,fenster:1},{n:'Glotzer',tempo:.78,schaden:1.6,fenster:.75}],EMP=[['Fein',1.35],['Normal',1],['Grob',.78]];
-let stufe=+lese('stufe',1),emp=+lese('emp',1),kurz=lese('kurz','0')==='1',ruhe=lese('ruhe',ruhig?'1':'0')==='1',krit=lese('krit','0')==='1',mimik=lese('mimik','0')==='1',S=STUFEN[stufe],sanft=stufe===0;
-let raenge={},erfolge=[],enden=[];try{raenge=JSON.parse(lese('raenge','{}'));erfolge=JSON.parse(lese('erfolge','[]'));enden=JSON.parse(lese('enden','[]'))}catch{}
-let ohneMiene=[];try{ohneMiene=JSON.parse(lese('ohne','[]'))}catch{}
+/* Kaputte oder manipulierte Spielstände werden durch die Grundeinstellung ersetzt, damit das Spiel immer startet */
+const drei=k=>{const v=+lese(k,1);return v===0||v===2?v:1},texte=k=>{try{const l=JSON.parse(lese(k,'[]'));return Array.isArray(l)?l.filter(x=>typeof x==='string'):[]}catch{return[]}};
+let stufe=drei('stufe'),emp=drei('emp'),kurz=lese('kurz','0')==='1',ruhe=lese('ruhe',ruhig?'1':'0')==='1',krit=lese('krit','0')==='1',mimik=lese('mimik','0')==='1',S=STUFEN[stufe],sanft=stufe===0;
+let raenge={},erfolge=texte('erfolge').filter(x=>ERFOLGE[x]),enden=texte('enden');try{const r=JSON.parse(lese('raenge','{}'));if(r&&typeof r==='object'&&!Array.isArray(r))raenge=r}catch{}
+let ohneMiene=texte('ohne').filter(x=>WAS[x]);
 /* Bestenlisten: je Spielart, Schwierigkeit und Steuerung eine eigene. Alte Rekorde ziehen einmal um */
 const artG=()=>G.kap>=0?Z.modus==='gesicht':lese('art','')!=='tasten',brett=art=>`liste-${art}-${stufe}${artG()?'':'t'}${ohneMiene.length?'o':''}`;
 const liste=art=>{try{const l=JSON.parse(lese(brett(art),'[]'));return Array.isArray(l)?l:[]}catch{return[]}};
@@ -306,7 +308,7 @@ async function finale(o,D){
 }
 const aufraeumen=()=>Object.assign(G.p,{ring:null,wurf:null,ziel:null,kreuz:null,spucke:[],kraft:null,stoss:0,welle:0,gold:false,kuh:null,dunkel:false});
 /* ---------- Falscher Kanal: Mitten im Kampf wird umgeschaltet ---------- */
-let kanaele=[];try{kanaele=JSON.parse(lese('kanaele','[]'))}catch{}
+let kanaele=texte('kanaele').filter(x=>KANAELE[x]);
 async function zapp(D,wunsch){
   const alle=Object.keys(KANAELE);D.gesehen??=G.dauer?[]:G.gesehen??=[];
   if(alle.every(k=>D.gesehen.includes(k)))D.gesehen.length=0;
