@@ -2,11 +2,11 @@
 
 Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich gucken, nicht blinzeln, spucken. Ganz ohne Hände.
 
-## Volle Röhre (Version 6.1)
+## Volle Röhre (Version 6.2)
 
 **[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Trailer ansehen, 15 Sekunden](medien/trailer-volle-roehre.mp4)
 
-Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Kleine Mienen reichen, das Spiel lernt dein Gesicht beim Spielen dazu.
+Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Mit „Gesicht einrichten“ geht Mina alle Mienen einzeln mit dir durch, bis jede sitzt.
 
 | | |
 |---|---|

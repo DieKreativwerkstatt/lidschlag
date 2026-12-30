@@ -1,7 +1,7 @@
 /* Eingabe: Kamera-Gesicht oder Tasten. Beides liefert dieselben Werte:
    boese, freundlich, staunen, mund (0 bis 1), lidL und lidR (1 = zu), steer (-1 links bis 1 rechts, aus Sicht des Spielers) */
 const Eingabe=(()=>{
-const F={boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0};
+const F={boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0},FG={...F}; // FG: nur nach dem Eingemessenen, wie in Version 5
 const Z={modus:'tasten',da:true,taste:null,roh:null,bilder:0};
 const M=['boese','freundlich','staunen','mund','spuck'];
 /* Merkmale eines Gesichts, aus den Mimikwerten von MediaPipe */
@@ -11,11 +11,14 @@ const STD={boese:[.45,-.05,-.05,0,0,.1,.12,.2,.05,.1,.02],freundlich:[0,0,0,.02,
 let mass={ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}},proben=null;
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),kl=(v,a=0,b=1)=>v<a?a:v>b?b:v,laenge=v=>Math.sqrt(dot(v,v));
 const klein=(v,k)=>{const l=laenge(v),u={mund:.22,spuck:.25}[k]||.15;return l>0&&l<u?v.map(x=>x*u/l):v};
-/* Gut Gelerntes bleibt: erst die eigene Messung, sonst die aus Version 5. Die kurze Messung aus 6.0 war zu ungenau und zählt nicht mehr */
-for(const k of['lidschlag6-gesicht2','lidschlag5-gesicht'])try{const m=JSON.parse(localStorage.getItem(k)||'null');if(m?.ruhe?.length===MERK.length&&m.ruhe.every(Number.isFinite)){
+/* fest: so wie eingemessen, daran ändert das Dazulernen nie etwas. ruhe0: der eingemessene Ruhewert */
+const festige=m=>{m.fest={...m.muster};m.ruhe0=m.ruhe;return m};festige(mass);
+const gut=v=>v?.length===MERK.length&&v.every(Number.isFinite),brauchbar=v=>gut(v)&&laenge(v)>.05;
+/* Gut Gelerntes bleibt: erst die eigene Messung, sonst die aus Version 5. Was 6.0 und 6.1 gelernt haben, war zu ungenau und zählt nicht mehr */
+for(const k of['lidschlag6-gesicht3','lidschlag5-gesicht'])try{const m=JSON.parse(localStorage.getItem(k)||'null');if(gut(m?.ruhe)){
   for(const[l,v]of[['lidAuf',.1],['lidZu',.6]]){const a=Array.isArray(m[l])?m[l]:[m[l],m[l]];m[l]=[0,1].map(i=>a[i]>0?a[i]:v)}
   for(const l of['drehL','drehR'])if(!(m[l]>0))m[l]=.22;if(!Number.isFinite(m.kopf))m.kopf=0;if(m.auge!==0&&m.auge!==1)m.auge=null;
-  const u=m.muster||{};m.muster=Object.fromEntries(M.map(q=>[q,u[q]?.length===MERK.length&&u[q].every(Number.isFinite)&&u[q].some(x=>x)?klein(u[q],q):STD[q]]));mass=m;break}}catch{}
+  const u=m.muster||{},e=m.fest||u;m.muster=Object.fromEntries(M.map(q=>[q,brauchbar(u[q])?u[q]:STD[q]]));m.fest=Object.fromEntries(M.map(q=>[q,brauchbar(e[q])?e[q]:STD[q]]));if(!gut(m.ruhe0))m.ruhe0=m.ruhe;mass=m;break}}catch{}
 const mittel=l=>l[0].map((_,i)=>l.reduce((s,r)=>s+r[i],0)/l.length);
 function lies(res){
   const b=res.faceBlendshapes?.[0]?.categories,p=res.faceLandmarks?.[0];if(!b||!p)return null;
@@ -25,9 +28,9 @@ function lies(res){
   const neig=Math.atan2((p[263].y-p[33].y)*Z.hoch,(p[263].x-p[33].x)*Z.breit);
   return{m:MERK.map(k=>k.reduce((s,n)=>s+(w[n]||0),0)/k.length),lidL:w.eyeBlinkLeft||0,lidR:w.eyeBlinkRight||0,kopf:-(dreh*1.5+neig*.9)};
 }
-function werte(r){
-  const ruhe=mass.ruhe||r.m.map(()=>0),d=r.m.map((v,i)=>v-ruhe[i]),z={};
-  for(const k of M){if(!mass.ruhe){z[k]=0;continue}const t=mass.muster[k];z[k]=kl(dot(d,t)/dot(t,t),0,1.3)}
+function werte(r,muster=mass.muster,ruh=mass.ruhe){
+  const ruhe=ruh||r.m.map(()=>0),d=r.m.map((v,i)=>v-ruhe[i]),z={};
+  for(const k of M){if(!mass.ruhe){z[k]=0;continue}const t=muster[k];z[k]=kl(dot(d,t)/dot(t,t),0,1.3)}
   const lid=(v,i)=>kl((v-mass.lidAuf[i])/Math.max(.15,mass.lidZu[i]-mass.lidAuf[i]));
   z.lidL=lid(r.lidL,0);z.lidR=lid(r.lidR,1); // Left ist das linke Auge des Spielers
   const h=r.kopf-mass.kopf;z.steer=kl(h/(h<0?mass.drehL:mass.drehR),-1,1);return z;
@@ -50,7 +53,7 @@ function takt(dt){
   Z.bilder++;const ende=performance.now();naechste=ende+(ende-start)*.4;
   if(!r){if(++weg>6){Z.da=false;Z.roh=null}return}
   weg=0;Z.da=true;Z.roh=r;if(proben)proben.push(r);
-  const z=werte(r);for(const k in F)F[k]+=(z[k]-F[k])*(k.startsWith('lid')?.85:.5);
+  for(const[f,z]of[[F,werte(r)],[FG,werte(r,mass.fest,mass.ruhe0)]])for(const k in f)f[k]+=(z[k]-f[k])*(k.startsWith('lid')?.85:.5);
 }
 /* Laden mit Fortschritt. Die Modelldatei besteht aus vier Teilen und wird im Speicher zusammengesetzt. */
 async function hole(url,mehr){const a=await fetch(url);if(!a.ok)throw Error('Laden: '+url+' '+a.status);if(!a.body)return new Uint8Array(await a.arrayBuffer());const l=a.body.getReader(),t=[];let n=0;for(;;){const{done,value}=await l.read();if(done)break;t.push(value);n+=value.length;mehr(value.length)}const o=new Uint8Array(n);let i=0;for(const x of t){o.set(x,i);i+=x.length}return o}
@@ -89,7 +92,7 @@ const messen={
  ende(was,streng){
   const p=proben||[];proben=null;if(p.length<4||was!=='ruhig'&&!mass.ruhe)return false;
   const lider=[p.map(r=>r.lidL),p.map(r=>r.lidR)].map(l=>l.sort((a,b)=>a-b)),q=(l,k)=>l[Math.min(l.length-1,l.length*k|0)];
-  if(was==='ruhig'){mass.ruhe=mittel(p.map(r=>r.m));mass.lidAuf=lider.map(l=>q(l,.5));mass.lidZu=mass.lidAuf.map(v=>Math.max(.6,Math.min(.9,v+.3)));const[l,r]=mass.lidAuf;mass.auge=l>.5&&r<.35?1:r>.5&&l<.35?0:null;mass.kopf=p.map(r=>r.kopf).sort((a,b)=>a-b)[p.length>>1];return true}
+  if(was==='ruhig'){mass.ruhe=mass.ruhe0=mittel(p.map(r=>r.m));mass.lidAuf=lider.map(l=>q(l,.5));mass.lidZu=mass.lidAuf.map(v=>Math.max(.6,Math.min(.9,v+.3)));const[l,r]=mass.lidAuf;mass.auge=l>.5&&r<.35?1:r>.5&&l<.35?0:null;mass.kopf=p.map(r=>r.kopf).sort((a,b)=>a-b)[p.length>>1];return true}
   if(was==='zu'){ // Schließt nur ein Auge, zählt ab jetzt nur dieses
    const z=lider.map(l=>q(l,.8)),d=z.map((v,i)=>v-mass.lidAuf[i]);if(Math.max(...d)<.12)return false;
    mass.auge=d[0]<.12||d[0]<d[1]*.35?1:d[1]<.12||d[1]<d[0]*.35?0:null;mass.lidZu=z.map((v,i)=>d[i]<.12?mass.lidZu[i]:v);return true}
@@ -98,11 +101,12 @@ const messen={
   const d=p.map(r=>r.m.map((v,i)=>v-mass.ruhe[i])),nur={mund:[3],staunen:[1,2],freundlich:[4,7,3],spuck:[8]}[was];
   const kraft=v=>nur?nur.reduce((s,i)=>s+Math.max(0,v[i]),0):Math.sqrt(dot(v,v));
   d.sort((a,b)=>kraft(b)-kraft(a));const m=mittel(d.slice(0,Math.max(3,d.length/3|0))).map((v,i)=>nur&&!nur.includes(i)?v*.25:v);
-  if(Math.sqrt(dot(m,m))<.09||streng&&!passt(m,was))return false;mass.muster[was]=klein(m.map(v=>v*.85),was);return true;
+  // Streng heißt nur: Es darf nicht eher eine andere Miene sein. Böse gucken darf jeder auf seine Art
+  if(laenge(m)<.09||streng&&M.some(q=>q!==was&&aehnlich(m,STD[q])>Math.max(.5,aehnlich(m,STD[was]))))return false;mass.fest[was]=mass.muster[was]=m.map(v=>v*.85);return true;
  },
- fertig(){try{localStorage.setItem('lidschlag6-gesicht2',JSON.stringify(mass))}catch{}},hat:()=>!!mass.ruhe,
+ sichere(){try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
  /* Für das Duell zu zweit: neutrale Vorlagen für jede Person, danach zurück zum eigenen Gesicht */
- leihe(){geliehen=true;const alt=mass;mass={ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}};return alt},setze(m){mass=m;geliehen=false}};
+ leihe(){geliehen=true;const alt=mass;mass=festige({ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}});return alt},setze(m){mass=m;geliehen=false}};
 let emp=1;
 /* Ohne Üben lernt das Spiel nebenbei: Bleibt bei „Augen zu“ ein Auge offen und das andere länger geschlossen, gilt nur noch dieses */
 let einseitig=0,geliehen=false;
@@ -113,7 +117,10 @@ const passt=(d,k)=>{const c=q=>Math.max(aehnlich(d,STD[q]),aehnlich(d,mass.muste
 /* Wie kräftig die Miene gerade ist, 1 = so wie gelernt. Nur für die freiwilligen Volltreffer */
 const staerke=w=>{const l=String(w).split('+').filter(k=>M.includes(k));if(!l.length||!Z.roh||!mass.ruhe||Z.modus!=='gesicht')return 0;const d=Z.roh.m.map((v,i)=>v-mass.ruhe[i]);return Math.min(...l.map(k=>dot(d,mass.muster[k])/dot(mass.muster[k],mass.muster[k])))};
 const regung=()=>Z.roh&&mass.ruhe?laenge(Z.roh.m.map((v,i)=>v-mass.ruhe[i])):0;
-function lerne(dt,w,fest){ // fest: Messlatte steigt nicht, sonst müsste man für Volltreffer immer stärker übertreiben
+/* Der Ruhewert darf wandern, aber nie so weit, dass eine eingemessene Miene verschwindet. Sonst wird aus einem ernsten Blick „normal“ und Böse geht nicht mehr */
+function ruheNach(d,g){const neu=mass.ruhe.map((v,i)=>v+d[i]*g),weg=neu.map((v,i)=>v-mass.ruhe0[i]),alt=mass.ruhe.map((v,i)=>v-mass.ruhe0[i]);
+  if(M.every(k=>{const t=mass.fest[k],n=dot(t,t);return dot(weg,t)/n<=Math.max(.15,dot(alt,t)/n)}))mass.ruhe=neu}
+function lerne(dt,w){ // Die Messlatte sinkt nur, sie steigt nie
   if(Z.modus!=='gesicht'||!Z.da||!Z.roh||!mass.ruhe){einseitig=0;return}
   if(w==='zu'&&mass.auge==null){einseitig=Math.max(0,einseitig+(Math.abs(F.lidL-F.lidR)>.55&&Math.max(F.lidL,F.lidR)>.75?dt:-dt*.1));if(einseitig>.5){mass.auge=F.lidL>F.lidR?0:1;einseitig=0;merken()}}
   if(bildNr===Z.bilder)return;bildNr=Z.bilder;
@@ -122,26 +129,30 @@ function lerne(dt,w,fest){ // fest: Messlatte steigt nicht, sonst müsste man f�
   // Hält jemand still, obwohl eine Miene anschlägt (Licht, Brille, Haltung), ist das nach 2,5 Sekunden Pause der neue Ruhewert
   if(!w&&laenge(d)<.25&&lid()<.6){
     still=laenge(d.map((v,i)=>v-lang[i]))<.09?still+dt:Math.max(0,still-dt*4);lang=lang.map((v,i)=>v+(d[i]-v)*.1);
-    if(M.every(k=>F[k]<.3)||still>2.5){mass.ruhe=mass.ruhe.map((v,i)=>v+d[i]*.012);if(Math.abs(F.steer)<.6)mass.kopf+=(Z.roh.kopf-mass.kopf)*.012}
+    if(M.every(k=>F[k]<.3)||still>2.5){ruheNach(d,.012);if(Math.abs(F.steer)<.6)mass.kopf+=(Z.roh.kopf-mass.kopf)*.012}
   }
   if(w!==fuer){fuer=w;sammeln=[];spitze=0}
-  if(!M.includes(w)||lid()>.85||laenge(d)<.11||!passt(d,w)){if(sammeln.length)sammeln.pop();return}
+  if(!M.includes(w)||laenge(d)<.11||!passt(d,w)){if(sammeln.length)sammeln.pop();return}
   // Nur die gehaltene Miene zählt, nicht der Weg dorthin oder zurück
   sammeln.push(d);if(sammeln.length<6)return;
   const a=laenge(mittel(sammeln.slice(0,3))),b=laenge(mittel(sammeln.slice(3)));spitze=Math.max(spitze,b);
   if(Math.abs(b-a)>Math.max(.025,b*.1)||b<spitze*.85){sammeln.shift();return}
-  const m=mittel(sammeln),t=mass.muster[w],k=dot(m,t)/dot(t,t),g=k<.95?.6:k>1.3&&!fest?.15:0;sammeln=[];
-  if(g){mass.muster[w]=klein(t.map((v,i)=>v*(1-g)+m[i]*.85*g),w);merken()}
+  const m=mittel(sammeln),t=mass.muster[w],k=dot(m,t)/dot(t,t),g=k<.95?.6:0;sammeln=[];
+  if(g){let n=klein(t.map((v,i)=>v*(1-g)+m[i]*.85*g),w);
+    // Eigens Eingemessenes sitzt schon: höchstens ein Fünftel leichter, sonst reicht irgendwann ein ernster Blick
+    const e=mass.fest[w],u=laenge(e)*.8,l=laenge(n);if(e.some((v,i)=>v!==STD[w][i])&&l<u)n=n.map(v=>v*u/l);mass.muster[w]=n;merken()}
 }
-function merken(){if(!geliehen&&performance.now()-speichern>1500){speichern=performance.now();messen.fertig()}}
+function merken(){if(!geliehen&&performance.now()-speichern>1500){speichern=performance.now();messen.sichere()}}
 const lid=()=>Z.modus==='gesicht'&&mass.auge!=null?[F.lidL,F.lidR][mass.auge]:(F.lidL+F.lidR)/2;
 function ist(w){
   if(!Z.da)return false;
   // Zwei Dinge gleichzeitig sind schwerer zu erkennen, darum reicht dort weniger
-  const teile=w.split('+'),e=emp*(teile.length>1?1.25:1),F2={...F};for(const k of M)F2[k]=F[k]*e;F2.steer=F.steer*e;return teile.every(k=>pruef(k,F2));
+  const teile=w.split('+'),e=emp*(teile.length>1?1.25:1),F2={...F};for(const k of M)F2[k]=F[k]*e;F2.steer=F.steer*e;if(Z.modus!=='gesicht')return teile.every(k=>pruef(k,F2));
+  // Was Version 5 erkannt hätte, gilt immer. Das Dazugelernte kommt nur obendrauf
+  const G2={...F2};for(const k of M)G2[k]=FG[k]*e;return teile.every(k=>pruef(k,G2)||pruef(k,F2));
 }
 function pruef(w,F){
-  const re=(Z.modus!=='gesicht'||lid()<.85)&&F.boese>.5&&F.boese>F.freundlich&&F.boese>F.staunen*.9;
+  const re=F.boese>.5&&F.boese>F.freundlich&&F.boese>F.staunen*.9;
   switch(w){
    case'boese':return re;case'freundlich':return F.freundlich>.5&&F.freundlich>F.boese*.8;case'staunen':return F.staunen>.5;case'mund':return F.mund>.55;case'spuck':return F.spuck>.5&&F.mund<.8;
    case'zu':return lid()>.6;case'starr':return lid()<.55;case'links':return F.steer<-.55;case'rechts':return F.steer>.55;

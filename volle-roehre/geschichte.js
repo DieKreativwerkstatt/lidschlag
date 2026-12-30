@@ -187,10 +187,18 @@ const KAPITEL=[
 }}];
 
 /* Womit Mina das Einmessen begleitet: Miene und Aufforderung */
+/* Zum Beibringen, falls eine Miene nicht gleich klappt */
+const TIPPS={
+ boese:['Zieh die Augenbrauen runter und zusammen, als ob dich die Sonne blendet.','Kneif die Augen ein bisschen zu und press die Lippen zusammen.','Stell dir vor, jemand klaut dir gerade dein Eis.'],
+ freundlich:['Zieh beide Mundwinkel hoch. Zähne zeigen ist erlaubt.','Sag mal ganz lang „Spaghettiii“.'],
+ staunen:['Zieh die Augenbrauen hoch, bis die Stirn Falten kriegt.','Mach ein Gesicht wie bei einer riesigen Überraschung.'],
+ mund:['Lass den Unterkiefer fallen, wie beim Zahnarzt.','Sag ganz lang „Aaah“.'],
+ spuck:['Mach einen Kussmund.','Tu so, als pustest du eine Kerze aus.'],
+ zu:['Mach die Augen richtig zu, bis es klingelt.','Geht nur ein Auge? Dann nimm nur das eine.']};
 const PROBE=[
  ['ruhig','Guck ganz normal. Einfach nur schauen.'],
  ['zu','Augen zu, bis es klingelt.'],
- ['boese','Jetzt leicht böse. Klein reicht!'],
+ ['boese','Jetzt böse. So, wie es dir leichtfällt.'],
  ['freundlich','Und jetzt freundlich.'],
  ['staunen','Brauen hoch! Als käme ein Wal den Fluss rauf.'],
  ['mund','Mund auf!'],
