@@ -27,7 +27,7 @@ function rahmen(jetzt){
   G.stopp=Math.max(0,(G.stopp||0)-roh);const dt=G.stopp>0?0:roh*G.speed;G.t+=dt;
   $('weg').hidden=Z.da||!mitGesicht()||G.pause||G.kap<0;
   const zu=lid()>.6;if(G.kap>=0&&!G.pause){if(!Z.da||zu)G.starr=0;else G.starr+=dt;if(zu&&!lidVor&&Z.da&&!($('auftrag').dataset.w==='zu'&&!$('auftrag').hidden))G.geblinzelt++;G.rekord=Math.max(G.rekord,G.starr)}lidVor=zu;
-  Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?null:G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;menue(roh);
+  Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;menue(roh);
   if(!G.pause){
     wucht(roh);
     if(G.kap>=0)G.zeit+=dt;

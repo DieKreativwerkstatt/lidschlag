@@ -203,8 +203,8 @@ const PROBE=[
  ['staunen','Brauen hoch! Als käme ein Wal den Fluss rauf.'],
  ['mund','Mund auf!'],
  ['spuck','Mund spitz, als würdest du spucken!'],
- ['links','Dreh oder neig den Kopf nach links.'],
- ['rechts','Und nach rechts.']];
+ ['links','Guck ganz normal und dreh den Kopf nach links.'],
+ ['rechts','Und nach rechts, wieder ohne Miene.']];
 
 /* Röhren: Verstärkungen, von denen man nach jeder Runde eine wählt */
 const ROEHREN={

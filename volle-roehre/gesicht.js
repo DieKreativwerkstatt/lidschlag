@@ -18,7 +18,7 @@ const gut=v=>v?.length===MERK.length&&v.every(Number.isFinite),brauchbar=v=>gut(
 for(const k of['lidschlag6-gesicht3','lidschlag5-gesicht'])try{const m=JSON.parse(localStorage.getItem(k)||'null');if(gut(m?.ruhe)){
   for(const[l,v]of[['lidAuf',.1],['lidZu',.6]]){const a=Array.isArray(m[l])?m[l]:[m[l],m[l]];m[l]=[0,1].map(i=>a[i]>0?a[i]:v)}
   for(const l of['drehL','drehR'])if(!(m[l]>0))m[l]=.22;if(!Number.isFinite(m.kopf))m.kopf=0;if(m.auge!==0&&m.auge!==1)m.auge=null;
-  const u=m.muster||{},e=m.fest||u;m.muster=Object.fromEntries(M.map(q=>[q,brauchbar(u[q])?u[q]:STD[q]]));m.fest=Object.fromEntries(M.map(q=>[q,brauchbar(e[q])?e[q]:STD[q]]));if(!gut(m.ruhe0))m.ruhe0=m.ruhe;mass=m;break}}catch{}
+  const u=m.muster||{},e=m.fest||u;m.muster=Object.fromEntries(M.map(q=>[q,brauchbar(u[q])?u[q]:STD[q]]));m.fest=Object.fromEntries(M.map(q=>[q,brauchbar(e[q])?e[q]:STD[q]]));if(!gut(m.ruhe0))m.ruhe0=m.ruhe;m.seite=[0,1].map(i=>{const q=m.seite?.[i];return q&&gut(q.d)&&q.h>.05?q:null});mass=m;break}}catch{}
 const mittel=l=>l[0].map((_,i)=>l.reduce((s,r)=>s+r[i],0)/l.length);
 function lies(res){
   const b=res.faceBlendshapes?.[0]?.categories,p=res.faceLandmarks?.[0];if(!b||!p)return null;
@@ -28,8 +28,15 @@ function lies(res){
   const neig=Math.atan2((p[263].y-p[33].y)*Z.hoch,(p[263].x-p[33].x)*Z.breit);
   return{m:MERK.map(k=>k.reduce((s,n)=>s+(w[n]||0),0)/k.length),lidL:w.eyeBlinkLeft||0,lidR:w.eyeBlinkRight||0,kopf:-(dreh*1.5+neig*.9)};
 }
+/* Beim Kopfdrehen sieht die Kamera Brauen und Mund anders, auch ohne Miene. seite merkt sich das für links und rechts, hier wird es herausgerechnet */
+function regt(r,ruh=mass.ruhe){
+  const h=r.kopf-mass.kopf,q=mass.seite?.[h<0?0:1],k=q?kl(Math.abs(h)/q.h):0;return r.m.map((v,i)=>v-(ruh?ruh[i]:0)-(k?q.d[i]*k:0));
+}
+// Höchstens so viel abziehen, dass eine echte Miene zur Seite sicher übrig bleibt
+const kappe=(d,g)=>{let f=1;for(const k of M){const t=mass.fest[k],p=dot(d,t)/dot(t,t);if(p>g)f=Math.min(f,g/p);if(p<-.25)f=Math.min(f,-.25/p)}return d.map(v=>v*f)};
+function merkSeite(i,h,d,g){(mass.seite??=[null,null])[i]={h,d:kappe(d,g),fest:g>.3}}
 function werte(r,muster=mass.muster,ruh=mass.ruhe){
-  const ruhe=ruh||r.m.map(()=>0),d=r.m.map((v,i)=>v-ruhe[i]),z={};
+  const d=regt(r,ruh),z={};
   for(const k of M){if(!mass.ruhe){z[k]=0;continue}const t=muster[k];z[k]=kl(dot(d,t)/dot(t,t),0,1.3)}
   const lid=(v,i)=>kl((v-mass.lidAuf[i])/Math.max(.15,mass.lidZu[i]-mass.lidAuf[i]));
   z.lidL=lid(r.lidL,0);z.lidR=lid(r.lidR,1); // Left ist das linke Auge des Spielers
@@ -96,9 +103,10 @@ const messen={
   if(was==='zu'){ // Schließt nur ein Auge, zählt ab jetzt nur dieses
    const z=lider.map(l=>q(l,.8)),d=z.map((v,i)=>v-mass.lidAuf[i]);if(Math.max(...d)<.12)return false;
    mass.auge=d[0]<.12||d[0]<d[1]*.35?1:d[1]<.12||d[1]<d[0]*.35?0:null;mass.lidZu=z.map((v,i)=>d[i]<.12?mass.lidZu[i]:v);return true}
-  if(was==='links'||was==='rechts'){const k=p.map(r=>(r.kopf-mass.kopf)*(was==='links'?-1:1)).sort((a,b)=>a-b),z=q(k,.8);if(z<.08)return false;mass[was==='links'?'drehL':'drehR']=kl(z*.8,.07,.5);return true}
+  if(was==='links'||was==='rechts'){const k=p.map(r=>(r.kopf-mass.kopf)*(was==='links'?-1:1)).sort((a,b)=>a-b),z=q(k,.8);if(z<.08)return false;
+   const w=p.filter(r=>(r.kopf-mass.kopf)*(was==='links'?-1:1)>=z*.8);merkSeite(was==='links'?0:1,z,mittel(w.map(r=>r.m)).map((v,i)=>v-mass.ruhe[i]),.5);mass[was==='links'?'drehL':'drehR']=kl(z*.8,.07,.5);return true}
   // Miene: das stärkste Drittel zählt. Jede deutliche Regung gilt, auch eine kleine oder einseitige.
-  const d=p.map(r=>r.m.map((v,i)=>v-mass.ruhe[i])),nur={mund:[3],staunen:[1,2],freundlich:[4,7,3],spuck:[8]}[was];
+  const d=p.map(r=>regt(r)),nur={mund:[3],staunen:[1,2],freundlich:[4,7,3],spuck:[8]}[was];
   const kraft=v=>nur?nur.reduce((s,i)=>s+Math.max(0,v[i]),0):Math.sqrt(dot(v,v));
   d.sort((a,b)=>kraft(b)-kraft(a));const m=mittel(d.slice(0,Math.max(3,d.length/3|0))).map((v,i)=>nur&&!nur.includes(i)?v*.25:v);
   // Streng heißt nur: Es darf nicht eher eine andere Miene sein. Böse gucken darf jeder auf seine Art
@@ -115,8 +123,8 @@ let bildNr=0,sammeln=[],fuer='',speichern=0,spitze=0,still=0,lang=MERK.map(()=>0
 const aehnlich=(a,b)=>dot(a,b)/(laenge(a)*laenge(b)||1);
 const passt=(d,k)=>{const c=q=>Math.max(aehnlich(d,STD[q]),aehnlich(d,mass.muster[q])),e=c(k);return e>.55&&M.every(q=>q===k||c(q)<e-.05)};
 /* Wie kräftig die Miene gerade ist, 1 = so wie gelernt. Nur für die freiwilligen Volltreffer */
-const staerke=w=>{const l=String(w).split('+').filter(k=>M.includes(k));if(!l.length||!Z.roh||!mass.ruhe||Z.modus!=='gesicht')return 0;const d=Z.roh.m.map((v,i)=>v-mass.ruhe[i]);return Math.min(...l.map(k=>dot(d,mass.muster[k])/dot(mass.muster[k],mass.muster[k])))};
-const regung=()=>Z.roh&&mass.ruhe?laenge(Z.roh.m.map((v,i)=>v-mass.ruhe[i])):0;
+const staerke=w=>{const l=String(w).split('+').filter(k=>M.includes(k));if(!l.length||!Z.roh||!mass.ruhe||Z.modus!=='gesicht')return 0;const d=regt(Z.roh);return Math.min(...l.map(k=>dot(d,mass.muster[k])/dot(mass.muster[k],mass.muster[k])))};
+const regung=()=>Z.roh&&mass.ruhe?laenge(regt(Z.roh)):0;
 /* Der Ruhewert darf wandern, aber nie so weit, dass eine eingemessene Miene verschwindet. Sonst wird aus einem ernsten Blick „normal“ und Böse geht nicht mehr */
 function ruheNach(d,g){const neu=mass.ruhe.map((v,i)=>v+d[i]*g),weg=neu.map((v,i)=>v-mass.ruhe0[i]),alt=mass.ruhe.map((v,i)=>v-mass.ruhe0[i]);
   if(M.every(k=>{const t=mass.fest[k],n=dot(t,t);return dot(weg,t)/n<=Math.max(.15,dot(alt,t)/n)}))mass.ruhe=neu}
@@ -124,7 +132,15 @@ function lerne(dt,w){ // Die Messlatte sinkt nur, sie steigt nie
   if(Z.modus!=='gesicht'||!Z.da||!Z.roh||!mass.ruhe){einseitig=0;return}
   if(w==='zu'&&mass.auge==null){einseitig=Math.max(0,einseitig+(Math.abs(F.lidL-F.lidR)>.55&&Math.max(F.lidL,F.lidR)>.75?dt:-dt*.1));if(einseitig>.5){mass.auge=F.lidL>F.lidR?0:1;einseitig=0;merken()}}
   if(bildNr===Z.bilder)return;bildNr=Z.bilder;
-  const d=Z.roh.m.map((v,i)=>v-mass.ruhe[i]);
+  // Nur Kopf drehen verlangt, keine Miene: nebenbei merken, wie das Gesicht dabei aussieht. Vorsichtiger als beim Einrichten
+  if(w==='links'||w==='rechts'||w==='wahl'){
+    const h=Z.roh.kopf-mass.kopf,i=h<0?0:1;if(Math.abs(F.steer)<.7||w!=='wahl'&&i!==(w==='links'?0:1))return;
+    const alt=mass.seite?.[i];if(alt?.fest)return;const a=Math.abs(h),roh=Z.roh.m.map((v,j)=>v-mass.ruhe[j]);
+    merkSeite(i,alt?alt.h+(a-alt.h)*.05:a,roh.map((v,j)=>alt?alt.d[j]+(v-alt.d[j])*.05:v*.3),.3);merken();return}
+  // War beim Drehen doch eine Miene im Gesicht, wurde zu viel gemerkt: Kommt eine klar gezeigte Miene zur Seite nicht an, wird weniger abgezogen
+  const teile=String(w).split('+'),zur=teile.find(k=>k==='links'||k==='rechts'),q=zur&&mass.seite?.[zur==='links'?0:1];
+  if(q)for(const k of teile)if(M.includes(k)&&!ist(k)){const t=mass.fest[k],voll=Z.roh.m.map((v,i)=>v-mass.ruhe0[i]);if(dot(voll,t)/dot(t,t)>.65&&passt(voll,k)){q.d=q.d.map(v=>v*.88);merken()}}
+  const d=regt(Z.roh);
   // Ruhewert langsam nachführen, solange nichts verlangt ist und das Gesicht ruhig bleibt
   // Hält jemand still, obwohl eine Miene anschlägt (Licht, Brille, Haltung), ist das nach 2,5 Sekunden Pause der neue Ruhewert
   if(!w&&laenge(d)<.25&&lid()<.6){
