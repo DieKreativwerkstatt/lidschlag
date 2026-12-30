@@ -1,0 +1,39 @@
+name: Seite
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      seite:
+        description: Seite an oder aus
+        type: choice
+        options: [aus, an]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: {group: seite, cancel-in-progress: false}
+jobs:
+  seite:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: pruefung
+        continue-on-error: true
+        run: python3 pruefung/pruefen.py
+      - id: plan
+        env:
+          PRUEFUNG: ${{ steps.pruefung.outcome }}
+          ANLASS: ${{ github.event_name }}
+          WUNSCH: ${{ inputs.seite }}
+        run: bash pruefung/plan.sh
+      - if: steps.plan.outputs.tun != 'nichts'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with: {path: _seite}
+      - if: steps.plan.outputs.tun != 'nichts'
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - if: steps.pruefung.outcome == 'failure'
+        run: echo "Problem gefunden, Seite zeigt jetzt Sendepause" && exit 1

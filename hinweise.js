@@ -1,0 +1,2 @@
+document.getElementById('weg').onclick=()=>{let n=0;try{for(const k of Object.keys(localStorage))if(k.startsWith('lidschlag')){localStorage.removeItem(k);n++}document.getElementById('ok').textContent=n?'Gelöscht.':'Es war nichts gespeichert.'}catch{document.getElementById('ok').textContent='Das hat nicht geklappt. Lösch die Daten bitte in den Browser-Einstellungen.'}};
+if(location.hostname.endsWith('.github.io'))document.getElementById('kontakt').href='https://github.com/'+location.hostname.split('.')[0]+location.pathname.replace(/[^/]*$/,'')+'issues';

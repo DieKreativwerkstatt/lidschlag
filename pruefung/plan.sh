@@ -1,0 +1,8 @@
+#!/bin/bash
+# Problem oder Wunsch "aus": Sendepause. Regelmäßige Prüfung ohne Problem: nichts anfassen, sonst ginge eine ausgeschaltete Seite wieder an.
+set -e
+rm -rf _seite; mkdir _seite
+if [ "$PRUEFUNG" != success ] || [ "$WUNSCH" = aus ]; then tun=pause; cp pruefung/pause.html _seite/index.html
+elif [ "$ANLASS" = schedule ]; then tun=nichts
+else tun=spiel; cp -r *.html *.js *.png *.webmanifest gesicht schriften _seite/; fi
+echo "tun=$tun" | tee -a "${GITHUB_OUTPUT:-/dev/null}"
