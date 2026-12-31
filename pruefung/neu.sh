@@ -10,10 +10,13 @@ t=open(o+'index.html',encoding='utf-8').read()
 t=re.sub(r'<script src="([\w-]+\.js)[^>]*></script>',lambda m:f'<script src="{m[1]}?v={hashlib.sha256(open(o+m[1],"rb").read()).hexdigest()[:8]}" integrity="{s(m[1])}"></script>',t)
 open(o+'index.html','w',encoding='utf-8').write(t)
 if os.path.exists('artbook/index.html'):
-    o='artbook/';t=open(o+'index.html',encoding='utf-8').read()
-    t=re.sub(r'<script src="([\w-]+\.js)[^>]*></script>',lambda m:f'<script src="{m[1]}?v={hashlib.sha256(open(o+m[1],"rb").read()).hexdigest()[:8]}" integrity="{s(m[1])}"></script>',t)
-    t=re.sub(r'(<link rel="stylesheet" href=")(\w+\.css)[^>]*>',lambda m:f'{m[1]}{m[2]}?v={hashlib.sha256(open(o+m[2],"rb").read()).hexdigest()[:8]}" integrity="{s(m[2])}">',t)
-    open(o+'index.html','w',encoding='utf-8').write(t)
+    o='artbook/'
+    for seite in('index.html','hinweise.html'):
+        if not os.path.exists(o+seite):continue
+        t=open(o+seite,encoding='utf-8').read()
+        t=re.sub(r'<script src="([\w-]+\.js)[^>]*></script>',lambda m:f'<script src="{m[1]}?v={hashlib.sha256(open(o+m[1],"rb").read()).hexdigest()[:8]}" integrity="{s(m[1])}"></script>',t)
+        t=re.sub(r'(<link rel="stylesheet" href=")(\w+\.css)[^>]*>',lambda m:f'{m[1]}{m[2]}?v={hashlib.sha256(open(o+m[2],"rb").read()).hexdigest()[:8]}" integrity="{s(m[2])}">',t)
+        open(o+seite,'w',encoding='utf-8').write(t)
 P
 python3 - <<'P'
 import re,json,hashlib,os
