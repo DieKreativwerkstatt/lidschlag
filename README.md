@@ -4,7 +4,7 @@ Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich
 
 ## Volle Röhre (Version 6.9)
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4) · [Langer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4)
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4) · [Fürs Handy im Hochformat](medien/trailer-volle-roehre-hoch.mp4) · [Älterer kurzer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4)
 
 Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Mit „Gesicht einrichten“ geht Mina alle Mienen einzeln mit dir durch, bis jede sitzt. Für zwischendurch gibt es „Eine Minute“. Und wer lacht, wird erwischt. Es gibt neun Sprachen, Bestenlisten je Schwierigkeit und am Ende der Geschichte einen Spiegel.
 
