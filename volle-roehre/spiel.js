@@ -16,7 +16,7 @@ const STUFEN=[{n:'Sanft',tempo:1.45,schaden:.3,fenster:1.6},{n:'Normal',tempo:1,
 const drei=k=>{const v=+lese(k,1);return v===0||v===2?v:1},texte=k=>{try{const l=JSON.parse(lese(k,'[]'));return Array.isArray(l)?l.filter(x=>typeof x==='string'):[]}catch{return[]}};
 let stufe=drei('stufe'),emp=drei('emp'),kurz=lese('kurz','0')==='1',ruhe=lese('ruhe',ruhig?'1':'0')==='1',krit=lese('krit','0')==='1',mimik=lese('mimik','0')==='1',S=STUFEN[stufe],sanft=stufe===0;
 let raenge={},erfolge=texte('erfolge').filter(x=>ERFOLGE[x]),enden=texte('enden');try{const r=JSON.parse(lese('raenge','{}'));if(r&&typeof r==='object'&&!Array.isArray(r))raenge=r}catch{}
-let ohneMiene=texte('ohne').filter(x=>WAS[x]);
+let ohneMiene=texte('ohne').filter(x=>WAS[x]);if(['boese','freundlich','staunen','mund'].every(k=>ohneMiene.includes(k)))ohneMiene=[]; // eine Miene muss bleiben
 /* Bestenlisten: je Spielart, Schwierigkeit und Steuerung eine eigene. Alte Rekorde ziehen einmal um */
 const artG=()=>G.kap>=0?Z.modus==='gesicht':lese('art','')!=='tasten',brett=art=>`liste-${art}-${stufe}${artG()?'':'t'}${ohneMiene.length?'o':''}`;
 const liste=art=>{try{const l=JSON.parse(lese(brett(art),'[]'));return Array.isArray(l)?l:[]}catch{return[]}};
@@ -230,6 +230,7 @@ async function echo(o,D){
     }
     if(ok){if(hilfen<reihe.length)urteil(v||hilfen?'gut':'perfekt','freundlich',D);banner();return}
     if(i>0)D.tatS=(D.tatS||0)+1;
+    if(v>=3&&D.d.sanft&&!D.tatS&&!G.dauer){banner();if(await wahl(Ü('Das hat noch nicht geklappt: {0}',name(reihe[0])),'Noch mal','Weiter')===1){D.R.hilfe++;D.fort(1);return}}
     if(v>=3&&(stufe===0||D.d.sanft)&&D.tatS&&!G.dauer){D.R.daneben++;D.R.hilfe+=2;banner();await tippe('Mina','Macht nichts. Die Reihe mache ich!',true);await warte(.8);D.fort(1);return}
     if(D.d.sanft){D.R.daneben++;D.R.kombo=0;anzeige(D.R);fx.klick();pop('Fast!','#f0a062')}else urteil('daneben','boese',D,'Falsche Reihe!');
     if(G.signal<=0)return'tot';banner();await warte(1);
@@ -239,7 +240,7 @@ async function echo(o,D){
 async function halten(w,sek0,D){
   w=ersatz(w);
   const d=D.d,sek=sek0*(sanft?.8:stufe===2?1.15:1)*(1-Math.min(.45,D.patzer*.15));
-  let k=0,falsch=0,ton=0,zuvor=true,pausiert=0,n=0,fehler=0,tot=false,hilfe=false;
+  let k=0,falsch=0,ton=0,zuvor=true,pausiert=0,n=0,fehler=0,tot=false,hilfe=false,frag=false;
   await bis(dt=>{
     if(!Z.da)return false;
     const g=ist(w);n+=dt;pausiert-=dt;D.zeile?.(n/sek);
@@ -251,10 +252,13 @@ async function halten(w,sek0,D){
       if(falsch>.9&&!d.sanft&&!hilft(D))signal(G.signal-dt*9*S.schaden);
     }
     zuvor=!g;k=Math.max(0,Math.min(1,k));G.p.prog=k;G.p.want=w;D.fort(k);banner(w,k,true,g);
-    hilfe=n>sek+25&&(hilft(D)||!!d.sanft&&!!D.tatS);tot=G.signal<=0;return tot||hilfe||k>=1;
+    hilfe=n>sek+25&&(hilft(D)||!!d.sanft&&!!D.tatS);tot=G.signal<=0;
+    frag=!!d.sanft&&!hilfe&&n>sek+40; // hier verliert man nie. Klappt die Miene gar nicht, darf man weiter, statt ewig zu warten
+    return tot||hilfe||frag||k>=1;
   });
   G.p.prog=0;G.p.want='';
   if(tot)return'tot';
+  if(frag&&k<1&&(banner(),await wahl(Ü('Das hat noch nicht geklappt: {0}',name(w)),'Noch mal','Weiter')===0))return halten(w,sek0,D);
   if(k<1){D.R.hilfe++;await tippe('Mina','Macht nichts. Den Teil übernehme ich!');await warte(.9);return}
   urteil(fehler||n>sek+1.2?'gut':'perfekt',w,D);
   if(w==='zu'){banner();fx.gong();setze('','Augen wieder auf!');await augenAuf()}
@@ -824,8 +828,9 @@ function halte(w,nur){
   setz();
 }
 function markiere(w){for(const b of $('tasten').children)b.classList.toggle('an',(w||'').split('+').includes(b.dataset.w))}
-addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte('links');else if(e.key==='ArrowRight')halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
-addEventListener('keyup',e=>{if(+e.key>=1&&+e.key<=9)halte(null,TASTEN[e.key-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
+const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach der Lage der Taste, sonst fehlen auf französischen Tastaturen die Ziffern
+addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte('links');else if(e.key==='ArrowRight')halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
+addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
 alles();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);
 window.lidschlag={tonArt:()=>tonArt,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
