@@ -57,7 +57,7 @@ const pegel=()=>(laut/100)**2;
 try{const v=Math.round(+(localStorage.getItem('lidschlag-artbook-laut')??100));if(v>=0&&v<=100)laut=v}catch{}
 function wecke(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const k=ac.createDynamicsCompressor();k.threshold.value=-6;k.ratio.value=8;k.attack.value=.004;k.release.value=.2;gl=ac.createGain();gl.gain.value=pegel();k.connect(gl);gl.connect(ac.destination);gs=ac.createGain();ga=ac.createGain();gs.gain.value=LAUT[art][0];ga.gain.value=LAUT[art][1];gs.connect(k);ga.connect(k)}
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const k=ac.createDynamicsCompressor();k.threshold.value=-6;k.ratio.value=8;k.attack.value=.004;k.release.value=.2;gl=ac.createGain();gl.gain.value=pegel();k.connect(gl);gl.connect(ac.destination);gs=ac.createGain();ga=ac.createGain();gs.gain.value=LAUT[art][0];ga.gain.value=LAUT[art][1];gs.connect(k);ga.connect(k);const dieser=ac;ac.onstatechange=()=>{if(dieser===ac&&ac.state==='interrupted')gestoert=true}}
   if(ac.state!=='running')ac.resume()?.catch(()=>{});
 }
 function halt(weich=.12){for(const[q,g]of quellen){g.gain.setTargetAtTime(0,ac.currentTime,weich/3);q.stop(ac.currentTime+weich*2)}quellen=[]}
@@ -69,7 +69,21 @@ async function spiele(i,ab=0){
     try{const zahl=String(i+1).padStart(2,'0'),b=await Promise.all(['s','a'].map(async k=>{const r=await fetch(`ton/${zahl}${k}.mp3`);if(!r.ok)throw r.status;const d=await r.arrayBuffer();return new Promise((ok,nein)=>{const v=ac.decodeAudioData(d,ok,nein);v?.catch?.(nein)})}));if(id!==lade)return;puffer=b}catch(e){console.error(e);if(id===lade)zeige('Das Stück lädt gerade nicht. Tipp noch mal.');return}}
   start(ab);
 }
-const pause=()=>{if(!an){lade++;return}pos=wo();halt();an=false;zeige()},klick=()=>an?pause():spiele(nr,pos),zahl=()=>frei?9:8;
+/* Nimmt eine andere App das Mikrofon oder den Ton (Diktieren, Anruf), bleibt der Ton auf dem iPhone manchmal stumm, obwohl alles zu laufen scheint.
+   Dann wird die Tonanlage beim nächsten Antippen neu gebaut, und das Stück geht an derselben Stelle weiter. Läuft der Ton, passiert hier nichts */
+let gestoert=false,geheilt=-9e9;
+const haengt=()=>an&&!!ac&&(gestoert||ac.state!=='running');
+function heile(){
+  if(!haengt()||!puffer)return false;const ab=wo(),alt=ac;for(const[q]of quellen)try{q.stop()}catch{}quellen=[];alt.onstatechange=null;alt.close?.()?.catch?.(()=>{});
+  ac=null;gestoert=false;geheilt=performance.now();wecke();start(ab);return true;
+}
+/* Zurück auf der Seite: erst sanft wecken und nachsehen, ob die Uhr des Tons wirklich läuft */
+async function zurueckgekehrt(){
+  if(document.hidden||!an||!ac)return;const dieser=ac;if(ac.state!=='running')try{await Promise.race([ac.resume(),new Promise(ok=>setTimeout(ok,500))])}catch{}
+  const t=dieser.currentTime;await new Promise(ok=>setTimeout(ok,400));if(dieser===ac&&an&&!document.hidden&&dieser.currentTime<=t)gestoert=true;
+}
+for(const e of['pointerup','touchend','keydown'])addEventListener(e,heile,{capture:true,passive:true});
+const pause=()=>{if(!an){lade++;return}pos=wo();halt();an=false;zeige()},klick=()=>{if(performance.now()-geheilt<700)return;if(!heile())an?pause():spiele(nr,pos)},zahl=()=>frei?9:8;
 function fasse(f){art=f;if(ac)[gs,ga].forEach((g,i)=>g.gain.setTargetAtTime(LAUT[f][i],ac.currentTime,.12));zeige()}
 function zeige(text=''){
   meldung=text;const s=STUECKE[nr],name=Ü(s[0]);$('stueck').textContent=name;$('was').textContent=Ü(text||s[2]);$('ganz').textContent=uhr(lang(nr));$('spiel').textContent=Ü(an?'Pause':'Abspielen');$('los').textContent=Ü(an?'Musik aus':'Musik an');
@@ -83,7 +97,7 @@ $('los').onclick=$('spiel').onclick=$('kurz').onclick=klick;$('weiter').onclick=
 $('fassung').onclick=e=>{const f=e.target.dataset.f;if(f)fasse(f)};$('um').onclick=()=>{const k=Object.keys(NAME);fasse(k[(k.indexOf(art)+1)%3])};
 $('schleife').onclick=()=>{schleife=!schleife;$('schleife').setAttribute('aria-pressed',schleife);if(an)t0=ac.currentTime-wo()};
 let zieht=false;$('stelle').oninput=()=>{zieht=true;$('jetzt').textContent=uhr($('stelle').value/1000*lang(nr))};$('stelle').onchange=()=>{zieht=false;pos=$('stelle').value/1000*lang(nr);if(an)start(pos)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&an&&ac.state!=='running')ac.resume()?.catch(()=>{})});
+document.addEventListener('visibilitychange',zurueckgekehrt);addEventListener('pageshow',zurueckgekehrt);addEventListener('focus',zurueckgekehrt);
 szene($('schirm'),()=>STUECKE[nr][1],stand({hp:.75,prog:.6}));
 
 /* ---------- Das Auge zuhalten ---------- */

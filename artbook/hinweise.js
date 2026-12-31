@@ -221,6 +221,23 @@ Object.assign(TEXTE,{
 "Para o projeto no GitHub"
 ]
 });
-document.documentElement.lang=Sprache();document.title=Ü(document.title);uebersetze(document.body);
-document.getElementById('loeschen').onclick=()=>{const ok=document.getElementById('ok');try{const l=Object.keys(localStorage).filter(k=>k.startsWith('lidschlag-artbook-'));l.forEach(k=>localStorage.removeItem(k));ok.textContent=Ü(l.length?'Gelöscht.':'Es war nichts gespeichert.')}catch{ok.textContent=Ü('Das hat nicht geklappt. Lösch die Daten bitte in den Browser-Einstellungen.')}};
-if(location.hostname.endsWith('.github.io'))document.getElementById('kontakt').href='https://github.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/issues';else document.getElementById('kontakt').parentNode.remove();
+/* Knöpfe der Hinweise, auf der eigenen Seite und im Artbook */
+function HinweisKnoepfe(wo){
+  const ok=wo.querySelector('#ok'),k=wo.querySelector('#kontakt');
+  wo.querySelector('#loeschen').onclick=()=>{try{const l=Object.keys(localStorage).filter(k=>k.startsWith('lidschlag-artbook-'));l.forEach(k=>localStorage.removeItem(k));ok.textContent=Ü(l.length?'Gelöscht.':'Es war nichts gespeichert.')}catch{ok.textContent=Ü('Das hat nicht geklappt. Lösch die Daten bitte in den Browser-Einstellungen.')}};
+  if(location.hostname.endsWith('.github.io'))k.href='https://github.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/issues';else k.parentNode.remove();
+}
+if(!document.getElementById('spieler')){document.documentElement.lang=Sprache();document.title=Ü(document.title);uebersetze(document.body);HinweisKnoepfe(document)}
+else{ // Im Artbook legen sich die Hinweise über die Seite, dann spielt die Musik einfach weiter. Klappt das nicht, öffnet sich die eigene Seite
+  const l=document.querySelector('#lizenz a[href="hinweise.html"]');let d=null,holt=false;
+  const zu=()=>{d.close();l.focus({preventScroll:true})};
+  if(l&&window.HTMLDialogElement?.prototype.showModal)l.onclick=async e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(holt)return;holt=true;
+    try{if(!d){const r=await fetch('hinweise.html');if(!r.ok)throw r.status;const m=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('main');if(!m)throw 0;
+        const neu=document.createElement('dialog');neu.id='hinweise';neu.append(document.importNode(m,true));document.body.append(neu);HinweisKnoepfe(neu);uebersetze(neu);
+        for(const a of neu.querySelectorAll('a'))if(a.classList.contains('knopf'))a.onclick=e=>{e.preventDefault();history.state?.hinweise?history.back():zu()};else{a.target='_blank';a.rel='noopener noreferrer'}
+        neu.setAttribute('aria-label',neu.querySelector('h1').textContent);neu.oncancel=e=>{e.preventDefault();history.state?.hinweise?history.back():zu()};d=neu}
+      d.querySelector('#ok').textContent='';d.showModal();d.scrollTop=0;history.pushState({hinweise:1},'')}
+    catch{location.href='hinweise.html'}finally{holt=false}};
+  addEventListener('popstate',()=>{if(d?.open)zu()});
+}
