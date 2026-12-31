@@ -26,7 +26,7 @@ function lies(res){
   // Kopf: Drehen und Neigen zählen beide. Das Kamerabild ist ungespiegelt, links vom Spieler liegt im Bild rechts.
   const l=p[234],r=p[454],br=r.x-l.x||.01,dreh=(p[1].x-(l.x+r.x)/2)/Math.abs(br);
   const neig=Math.atan2((p[263].y-p[33].y)*Z.hoch,(p[263].x-p[33].x)*Z.breit);
-  return{m:MERK.map(k=>k.reduce((s,n)=>s+(w[n]||0),0)/k.length),lidL:w.eyeBlinkLeft||0,lidR:w.eyeBlinkRight||0,kopf:-(dreh*1.5+neig*.9)};
+  return{m:MERK.map(k=>k.reduce((s,n)=>s+(w[n]||0),0)/k.length),lidL:w.eyeBlinkLeft||0,lidR:w.eyeBlinkRight||0,kopf:-(dreh*1.5+neig*.9),x:p[1].x,y:p[1].y,g:Math.abs(br)};
 }
 /* Beim Kopfdrehen sieht die Kamera Brauen und Mund anders, auch ohne Miene. seite merkt sich das für links und rechts, hier wird es herausgerechnet */
 function regt(r,ruh=mass.ruhe){

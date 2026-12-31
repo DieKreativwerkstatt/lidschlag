@@ -2,13 +2,16 @@
    suchen in Kacheln, dann je Person ein Ausschnitt, alle Ausschnitte als Mosaik in einem Durchlauf.
    Gerechnet wird möglichst in einem Worker (dieselbe Datei), damit Bild und Musik nicht stocken. Sonst hier auf der Seite */
 const VielePunkte=[1,234,454,33,263,10,152];
-function VieleRechner(){let such,folg;return{
-  async lade(L,fort){such=await L.lade(4,k=>fort(k*.6),'IMAGE');folg=await L.lade(8,k=>fort(.6+k*.4),'VIDEO')},
+function VieleRechner(){let such,folg,H,mal=0;return{
+  async lade(L,fort){H=L.restlicht;such=await L.lade(4,k=>fort(k*.6),'IMAGE');folg=await L.lade(8,k=>fort(.6+k*.4),'VIDEO')},
   async rechne(a){ // a.such: Kacheln, a.folge: Mosaik, a.zahl: so viele Gesichter sind es ab jetzt
     if(a.zahl){await folg.setOptions({numFaces:a.zahl});return{}}
     const aus=(e,z)=>e.faceLandmarks.map((l,i)=>({k:z,p:VielePunkte.map(n=>[l[n].x,l[n].y]),b:(e.faceBlendshapes[i]?.categories||[]).map(c=>[c.categoryName,c.score])}));
+    /* Zu dunkel? Dann jede Kachel und jede Person für sich aufhellen */
+    if(a.such){mal++;for(const im of a.such)H(im,[],mal)}
     if(a.such)return{such:a.such.flatMap((im,i)=>aus(such.detect(im),i))};
-    return{folge:aus(folg.detectForVideo(a.folge,performance.now()),0)}}}}
+    let licht=1;for(const[x,y,z]of a.fach)licht=Math.max(licht,H(a.folge,[{x:.5,y:.5,g:1/2.8}],0,[x,y,z,z]));
+    return{licht,folge:aus(folg.detectForVideo(a.folge,performance.now()),0)}}}}
 if(typeof document==='undefined'){ // im Worker. Auch hier muss jede Datei ihrer Prüfsumme entsprechen
   const R=VieleRechner();let kette=Promise.resolve();
   onmessage=e=>{const a=e.data;kette=kette.then(async()=>{try{
@@ -24,7 +27,7 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),kl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mit
 const leer=()=>({boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0}),fern=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const flaeche=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';return g};
 const V={P:[],fest:false,an:false,hell:255,dunkel:false,ms:0,rate:4,durchgang:0,worker:null,fehler:null,seite:'user',beiWerten:null,beiEnde:null};
-let video,strom,lauf=0,rahmen,mosaik,kachel,letzte=-1,naechste=0,busy=false,leute=[],raus=[],raster=[],rast=0,dran=0,lose=0,plan=null,uhr=0,arbeiter,rechner,antwort,bereit=null,fertig=false,nr=0,messe=false;
+let video,strom,lauf=0,rahmen,mosaik,kachel,letzte=-1,naechste=0,busy=false,leute=[],raus=[],raster=[],rast=0,dran=0,lose=0,plan=null,uhr=0,arbeiter,rechner,antwort,bereit=null,fertig=false,nr=0,messe=false,zahl=MAX;
 /* ---------- Laden ---------- */
 function lade(fort=()=>{}){return bereit??=(async()=>{
   const skript=[...document.scripts].find(s=>/(^|\/)lader\.js/.test(s.getAttribute('src')||''));
@@ -109,7 +112,7 @@ function takt(dt){
   const frisch=video.currentTime!==letzte;if(!frisch)return;const jetzt=performance.now();if((busy||jetzt<naechste)&&!V.dunkel)return;letzte=video.currentTime;bildHolen();if(busy||jetzt<naechste)return;schritt(jetzt)}
 async function schritt(t0){
   busy=true;const ich=lauf;try{
-    if(plan){const n=plan;plan=null;await rechne({zahl:n});return}
+    if(plan){const n=zahl=plan;plan=null;await rechne({zahl:n});return}
     const fehlt=leute.filter(p=>p.weg>.4),suche=!leute.length||(V.fest?fehlt.length&&dran%2:!messe&&dran%2);dran++;
     if(suche){
       const l=[],g=raster;kachel??=flaeche(KACHEL,KACHEL);
@@ -119,10 +122,12 @@ async function schritt(t0){
       const e=await rechne({such:b},arbeiter?b.map(i=>i.data.buffer):[]);if(ich!==lauf)return;
       for(const r of e.such){const[x,y,q]=l[r.k],f=lies(r,x,y,q),c=rahmen.canvas,h=f.g*.5;if(f.x-h<x&&x>1||f.x+h>x+q&&x+q<c.width-1||f.y-h<y&&y>1||f.y+h>y+q&&y+q<c.height-1)continue;fund(f,durch)}
     }else{
-      const m=baueMosaik(),b=mosaik.getImageData(0,0,m.z,m.z);helligkeit(b.data);const e=await rechne({folge:b},arbeiter?[b.data.buffer]:[]);if(ich!==lauf)return;
-      verfolgt(e.folge,m);V.ms+=(e.ms-V.ms)*(V.ms?.2:1);const jetzt=performance.now();if(V.zuletzt)V.rate+=(1000/kl(jetzt-V.zuletzt,20,1500)-V.rate)*.2;V.zuletzt=jetzt}
+      const m=baueMosaik(),b=mosaik.getImageData(0,0,m.z,m.z);helligkeit(b.data);const e=await rechne({folge:b,fach:m.orte.map(o=>[o.p.platz%m.sp*S,(o.p.platz/m.sp|0)*S,S])},arbeiter?[b.data.buffer]:[]);if(ich!==lauf)return;
+      V.licht=e.licht;verfolgt(e.folge,m);V.ms+=(e.ms-V.ms)*(V.ms?.2:1);const jetzt=performance.now();if(V.zuletzt)V.rate+=(1000/kl(jetzt-V.zuletzt,20,1500)-V.rate)*.2;V.zuletzt=jetzt}
     if(!V.fest)pruefe();V.pannen=0;
-  }catch(e){V.fehler=String(e);V.pannen=(V.pannen||0)+1}finally{busy=false;const t=performance.now();naechste=arbeiter?(V.fest?t0+110:t):t+(t-t0)*.35}} // mehr als 9 Messungen je Sekunde bringen nichts, nur Wärme
+  }catch(e){V.fehler=String(e);V.pannen=(V.pannen||0)+1;
+    /* Lädt der Worker, kann aber nicht rechnen, übernimmt die Seite selbst */
+    if(V.pannen>2&&arbeiter&&ich===lauf){arbeiter.terminate();arbeiter=null;V.worker=false;V.pannen=0;plan=zahl;try{const r=VieleRechner();await r.lade(Lader,()=>{});rechner=r}catch(x){V.fehler=String(x)}}}finally{busy=false;const t=performance.now();naechste=arbeiter?(V.fest?t0+110:t):t+(t-t0)*.35}} // mehr als 9 Messungen je Sekunde bringen nichts, nur Wärme
 /* ---------- Vorbereitung ---------- */
 function festhalten(){leute=V.P.slice();V.fest=true;for(const p of leute){p.heim={x:p.x,y:p.y}}plan=leute.length;return leute.length}
 const lg=v=>Math.sqrt(dot(v,v)),regung=i=>{const p=V.P[i];return p?.ruhe&&p.roh&&p.weg<.6?lg(p.roh.m.map((v,j)=>v-p.ruhe[j])):0};

@@ -206,6 +206,9 @@ function anzeige(){
   setze($('ruf'),ruf);{const z=G.punkte.toLocaleString(Sprache()),e=$('punkte');if(e.textContent!==z)e.textContent=z};$('signal').querySelector('i i').style.transform=`scaleX(${G.signal/100})`;
 }
 let vorher=0,ruhe=matchMedia('(prefers-reduced-motion:reduce)').matches||lese('ruhe','')==='1',fehlt=0;
+/* ruhWahl ist die gespeicherte Wahl, ruhe gilt gerade: Solange das Nachtlicht leuchtet, sind Blitze und Wackeln gedämpft */
+let ruhWahl=ruhe;const ruheNeu=()=>{ruhe=ruhWahl||Nachtlicht.leuchtet()};
+Nachtlicht.start({gesichter:()=>Z.P.map(p=>p.weg<1?p.ort:null),viele:()=>!allein,beiWechsel:ruheNeu});
 function bild(now){requestAnimationFrame(bild);const dt=Math.min(.05,(now-vorher)/1000||0);vorher=now;uhr+=dt;Zwei.takt(dt,allein);
   if(G&&!pause){const da=allein?Z.P[0].da:Z.P.every(p=>p.da)||naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4)?.a==='blick';fehlt=da?0:fehlt+dt;if(fehlt>.3)setze($('ruf'),allein?'Ich sehe dich nicht. Rück ins Bild!':Z.P.some(p=>p.da)?'Ich sehe nur ein Gesicht. Rückt zusammen!':'Ich sehe euch nicht!');else if(G.anlauf>0){const v=Math.ceil(G.anlauf);G.anlauf-=dt;if(Math.ceil(G.anlauf)<v)fx.tick(.5)}else schritt(dt)}
   if(G){male(g0)}if(!(fehlt>.3))anzeige()}
@@ -215,12 +218,18 @@ function karte(teile,...knoepfe){const k=$('karte');k.hidden=false;k.classList.r
 function reihe(knoepfe,fokus){const r=el('div','','reihe');for(const[t,tun,leise,an]of knoepfe){const b=el('button',t,leise?'leise':'');if(an!==undefined)b.setAttribute('aria-pressed',an);b.onclick=tun;r.append(b)}$('karte').append(r);if(fokus)r.querySelector('button')?.focus({preventScroll:true});return r}
 const warte=s=>new Promise(r=>setTimeout(r,s*1000));
 let lauf=0,sitzt='';const wach=Wach.an;
+/* Namen mit den Augen morsen: Die Kamera läuft nur, solange das Fenster offen ist */
+const NAMENSAUGE={async start(fort){const id=++lauf,ab=()=>{if(id!==lauf)throw Error('abgebrochen')};Musik.wecke();wach();allein=Z.solo=true;Z.beiEnde=()=>{};for(const p of Z.P){p.da=false;p.weg=9;p.roh=null}if(!await Zwei.kamera())throw Error('abgebrochen');ab();await Zwei.lade(fort);ab()},
+  lid:()=>{const p=Z.P[0];return p.da&&p.roh&&p.weg<.6?(p.roh.lidL+p.roh.lidR)/2:null},stopp(){lauf++;Zwei.stopp();Wach.aus()}};
+/* Über den Gesichtern steht der Spitzname, sonst die Rolle */
+const schilder=()=>['Fernseher','Mina'].forEach((r,i)=>{$('w'+i).querySelector('b').textContent=!i||!allein?Name.mit(Ü(r),i):r});
+const melodien=wann=>allein?Name.spiele(0,{wann}):Name.duo(0,1,wann);
 function titel(){lauf++;pause=true;Zwei.stopp();Wach.aus();G=neu();$('halt').hidden=true;Musik.spiele('titel');const h=el('h1');h.textContent='LIDSCHLAG';
   karte([h,el('h2','Zu zweit auf der Rolle'),el('p','Zwei Gesichter, ein Bollerwagen. Links sitzt der Fernseher und guckt die Gefahren weg. Rechts sitzt Mina und lenkt mit dem Kopf.')],
   ['Zu zweit mit Gesicht',()=>gesicht(false)],['Allein mit Mina',()=>gesicht(true)]);
   reihe([['Zu zweit mit Tasten',()=>los(false),1],['Allein mit Tasten',()=>los(true),1],['Zum Spiel',()=>location.href='./',1]]);
   reihe(TEMPO.map(([n],i)=>[n,()=>{tempo=i;merke('koop-tempo',i);const y=$('karte').scrollTop;titel();$('karte').scrollTop=y},1,i===tempo]));
-  reihe([['Ohne Wackeln und Blitze',()=>{ruhe=!ruhe;merke('ruhe',ruhe?1:0);const y=$('karte').scrollTop;titel();$('karte').scrollTop=y},1,ruhe],...(sitzt?[['Neu einrichten',()=>{const a=sitzt;sitzt='';gesicht(a==='solo')},1]]:[])]);
+  reihe([['Ohne Wackeln und Blitze',()=>{ruhWahl=!ruhWahl;merke('ruhe',ruhWahl?1:0);ruheNeu();const y=$('karte').scrollTop;titel();$('karte').scrollTop=y},1,ruhWahl],['ASMR-Geräusche',()=>{Asmr.setze(!Asmr.an());const y=$('karte').scrollTop;titel();$('karte').scrollTop=y},1,Asmr.an()],[Nachtlicht.text(),e=>{Nachtlicht.weiter();e.target.textContent=Nachtlicht.text()},1],['Eure Namen',()=>Name.oeffne({plaetze:[Ü('Fernseher'),'Mina'],auge:NAMENSAUGE,danach:()=>{const y=$('karte').scrollTop;titel();$('karte').scrollTop=y}}),1],...(sitzt?[['Neu einrichten',()=>{const a=sitzt;sitzt='';gesicht(a==='solo')},1]]:[])]);
   for(const[k,n]of[['zwei','Zu zweit auf der Rolle'],['solo','Allein mit Mina']]){const b=+lese(`koop-best-${k}-${tempo}`,0);if(b){const p=el('p');p.textContent=Ü('Rekord: {0}',`${b.toLocaleString(Sprache())} (${Ü(n)}, ${Ü(TEMPO[tempo][0])})`);$('karte').append(p)}}
   $('karte').append(...['Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen.','Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert.','Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.'].map(t=>el('small',t)),Object.assign(el('a','Hinweise und Datenschutz'),{href:'hinweise.html'}))}
 /* Einrichten Schritt für Schritt: Es geht erst los, wenn jemand die Miene macht, und erst weiter, wenn beide so weit sind */
@@ -248,14 +257,14 @@ async function gesicht(solo){
   karte(solo?[el('h2','Setz dich vor die Kamera')]:[el('h2','Rückt zusammen'),el('p','Links Fernseher, rechts Mina. Beide Gesichter müssen ins Bild.')],['Zurück',titel,1]);let da=0;while(da<.6){await warte(.1);if(id!==lauf)return;da=alle()?da+.1:0}
   if(kennt||await einrichten(solo,id)){sitzt=solo?'solo':'zwei';fx.gong();los(solo)}
 }
-function los(solo){lauf++;if(Z.modus!=='kamera')ohne.forEach(o=>o.clear());Musik.wecke();wach();allein=solo;G=neu();fehlt=0;$('karte').hidden=true;$('halt').hidden=false;pause=false;musik();knoepfe()}
+function los(solo){lauf++;if(Z.modus!=='kamera')ohne.forEach(o=>o.clear());Musik.wecke();wach();allein=solo;G=neu();fehlt=0;$('karte').hidden=true;$('halt').hidden=false;pause=false;musik();knoepfe();schilder();melodien(.5)}
 function weiter(){$('karte').hidden=true;G.anlauf=2.4;pause=false;Musik.wecke();wach()}
 function anhalten(){if(pause||!G)return;pause=true;taste.forEach(t=>t.clear());karte([el('h2','Pause')],['Weiterspielen',weiter],['Von vorn',()=>los(allein),1],['Zum Titel',titel,1])}
-function ende(gut){pause=true;$('halt').hidden=true;const id=lauf,T=G.treffer,q=([a,b])=>b?Math.round(a/b*100):100,z=G.zusammen||[],ein=z.length?Math.round(100*z.filter(d=>d<.45).length/z.length):0,best=`koop-best-${allein?'solo':'zwei'}-${tempo}`,neuR=gut&&G.punkte>+lese(best,0);if(neuR)merke(best,G.punkte);gut?fx.sieg():fx.aus();if(!gut)Musik.spiele('stille');
+function ende(gut){pause=true;$('halt').hidden=true;const id=lauf,T=G.treffer,q=([a,b])=>b?Math.round(a/b*100):100,z=G.zusammen||[],ein=z.length?Math.round(100*z.filter(d=>d<.45).length/z.length):0,best=`koop-best-${allein?'solo':'zwei'}-${tempo}`,neuR=gut&&G.punkte>+lese(best,0);if(neuR)merke(best,G.punkte);gut?fx.sieg():fx.aus();if(!gut)Musik.spiele('stille');if(gut)melodien(1.6);const wir=allein?Name.von(0):Name.wer(0,1);
   const zeile=(t,...w)=>{const p=el('p');p.textContent=Ü(t,...w);return p};
-  setTimeout(()=>{if(id!==lauf)return;const alle=q([T.f[0]+T.m[0]+T.z[0],T.f[1]+T.m[1]+T.z[1]]);karte(gut?[el('h2',neuR?'Angekommen! Neuer Rekord!':'Angekommen!'),el('p','Mina: „Siehst du? Es schläft. Gut gemacht, wir zwei.“'),zeile('Ihr seid: {0}',Ü(alle>=92&&ein>=60?'Ein Herz und ein Kabel':alle>=75?'Ein gutes Gespann':'Zusammengerauft')),Object.assign(el('p'),{textContent:[Ü('{0} Punkte',G.punkte.toLocaleString(Sprache())),Ü('Fernseher {0} %. Mina {1} %.',q(T.f),q(T.m)),Ü('Gleichzeitig geguckt: {0} %.',ein)].join(' · ')})]:[el('h2','Bild weg!'),el('p','Mina haut mal drauf. Dann geht es wieder.')],['Noch mal',()=>los(allein)],['Zum Titel',titel,1]);$('karte').classList.toggle('ziel',gut)},gut?8200:700)}
+  setTimeout(()=>{if(id!==lauf)return;const alle=q([T.f[0]+T.m[0]+T.z[0],T.f[1]+T.m[1]+T.z[1]]);karte(gut?[el('h2',neuR?'Angekommen! Neuer Rekord!':'Angekommen!'),...(wir?[Object.assign(el('p'),{textContent:wir})]:[]),el('p','Mina: „Siehst du? Es schläft. Gut gemacht, wir zwei.“'),zeile('Ihr seid: {0}',Ü(alle>=92&&ein>=60?'Ein Herz und ein Kabel':alle>=75?'Ein gutes Gespann':'Zusammengerauft')),Object.assign(el('p'),{textContent:[Ü('{0} Punkte',G.punkte.toLocaleString(Sprache())),Ü('Fernseher {0} %. Mina {1} %.',q(T.f),q(T.m)),Ü('Gleichzeitig geguckt: {0} %.',ein)].join(' · ')})]:[el('h2','Bild weg!'),el('p','Mina haut mal drauf. Dann geht es wieder.')],['Noch mal',()=>los(allein)],['Zum Titel',titel,1]);$('karte').classList.toggle('ziel',gut)},gut?8200:700)}
 /* Pause und Ton sitzen im Spiel rechts oben im Bild, auf den Karten am Rand */
-const platz=()=>{const b=$('bild').getBoundingClientRect(),k=$('knoepfe');k.style.setProperty('--r',$('karte').hidden?Math.max(0,innerWidth-b.right)+'px':'0px');k.style.top=$('karte').hidden?`calc(${Math.max(0,b.top)+4}px + env(safe-area-inset-top))`:''};
+const platz=()=>{const b=$('bild'),k=$('knoepfe');k.style.setProperty('--r',$('karte').hidden?Math.max(0,innerWidth-b.offsetLeft-b.offsetWidth)+'px':'0px');k.style.top=$('karte').hidden?`calc(${Math.max(0,b.offsetTop)+4}px + env(safe-area-inset-top))`:''};
 addEventListener('resize',platz);new MutationObserver(platz).observe($('karte'),{attributes:true,attributeFilter:['hidden']});
 $('halt').onclick=anhalten;document.addEventListener('visibilitychange',()=>{if(document.hidden)anhalten();else if(!pause)wach()});
 /* Ton: dieselben Einstellungen wie im Spiel */

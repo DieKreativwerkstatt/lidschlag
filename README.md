@@ -47,6 +47,7 @@ Mitten im Kampf wird umgeschaltet, und du steckst im falschen Programm.
 
 Jede Datei enthält alles und braucht kein Internet. Am Computer herunterladen und mit Chrome, Edge oder Firefox öffnen.
 
+- <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Volles-Programm-7-offline.html" download>Volles Programm 7.0</a> (39 MB)
 - <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Volle-Roehre-offline.html" download>Volle Röhre 6.9</a> (39 MB)
 - <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Falscher-Kanal-offline.html" download>Falscher Kanal 5.0</a> (11 MB)
 - <a href="https://diekreativwerkstatt.github.io/lidschlag/offline/Lidschlag-Artbook-Soundtrack-offline.html" download>Artbook und Soundtrack</a> (63 MB)
