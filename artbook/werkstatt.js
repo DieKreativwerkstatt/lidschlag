@@ -1,5 +1,4 @@
-/* Zeichenwerkstatt des Artbooks: die Bilder aus dem Spiel "Lidschlag: Volle Röhre", unverändert, dazu Logo und Nachtbild. */
-const Ü=t=>t,Sprache=()=>'de';
+/* Zeichenwerkstatt des Artbooks: die Bilder aus dem Spiel "Lidschlag: Volle Röhre", unverändert, dazu Logo und Nachtbild. Übersetzt wird mit Ü aus texte.js */
 /* Bilder: jede Szene wird klein (256 x 192) gemalt und dann auf eine feste Palette gerastert. */
 const Bilder=(()=>{
 const W=256,H=192,TAU=Math.PI*2;

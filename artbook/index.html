@@ -8,14 +8,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Artbook"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#241333">
-<link rel="icon" href="../volle-roehre/icon-192.png"><link rel="stylesheet" href="schrift.css?v=e4e0aa88" integrity="sha256-5OCqiJ12v9sBn5f/bRTVGkss4889Zk/saGWDdvoCT2w="><link rel="stylesheet" href="stil.css?v=fd96285d" integrity="sha256-/ZYoXbFsz/L7REVoGKuP101NgLIeL7HwL3czWARNXY4=">
+<link rel="icon" href="../volle-roehre/icon-192.png"><link rel="stylesheet" href="schrift.css?v=f0759be9" integrity="sha256-8HWb6aJgHC+iCFdy41L8YZLjoWKbM6fJ26YE3u4BqtQ="><link rel="stylesheet" href="stil.css?v=f855c457" integrity="sha256-+FXEV/uCSwSMpUbAy9L8DCH/mQzGoddf0JlaUUHHqm0=">
 </head>
 <body>
 <header id="titel">
 <canvas id="logo" width="160" height="132" role="img" aria-label="Logo: ein Fernseher, der ein Auge ist"></canvas>
 <h1>Lidschlag</h1><b>Volle Röhre</b>
 <p>Artbook und Soundtrack</p>
-<button id="los" class="haupt">Musik an</button>
+<button id="los" class="haupt" data-eigen>Musik an</button>
 <canvas data-s="titel" width="256" height="192" role="img" aria-label="Mina zieht den Fernseher im Bollerwagen am Fluss entlang, dahinter die Raffinerie und das Auge auf dem Schlot"></canvas>
 </header>
 
@@ -23,11 +23,11 @@
 <div class="kopf"><h2>Der Soundtrack</h2><p>Acht Stücke, jedes eine Schleife ohne Naht. Schalte beim Hören zwischen Synthesizer, Orchester und beidem um: Die Musik läuft einfach weiter.</p></div>
 <div id="spieler">
 <div id="kiste"><canvas id="schirm" width="256" height="192" role="img" aria-label="Bild zum Stück"></canvas>
-<h3 id="stueck"></h3><p id="was" role="status"></p>
+<h3 id="stueck" data-eigen></h3><p id="was" role="status" data-eigen></p>
 <input id="stelle" type="range" min="0" max="1000" value="0" aria-label="Stelle im Stück"><div id="zeit"><span id="jetzt">0:00</span><span id="ganz">0:00</span></div>
 <div id="fassung" role="group" aria-label="Fassung"><button data-f="synth">Synthesizer</button><button data-f="beides">Beides</button><button data-f="akustik">Akustik</button></div>
-<div class="reihe"><button id="zurueck">Zurück</button><button id="spiel" class="haupt">Abspielen</button><button id="weiter">Weiter</button><button id="schleife" aria-pressed="true">Dauerschleife</button></div></div>
-<ol id="liste"></ol>
+<div class="reihe"><button id="zurueck">Zurück</button><button id="spiel" class="haupt" data-eigen>Abspielen</button><button id="weiter">Weiter</button><button id="schleife" aria-pressed="true">Dauerschleife</button></div></div>
+<ol id="liste" data-eigen></ol>
 </div>
 </section>
 
@@ -42,7 +42,7 @@
 
 <section class="band" id="augeband"><h2>Es wird spät in Grauwasser</h2>
 <button id="lid" aria-label="Das Auge zuhalten"><canvas width="160" height="132" aria-hidden="true"></canvas></button>
-<p id="flues" role="status">Das Auge kann nicht einschlafen. Hältst du es kurz zu?</p></section>
+<p id="flues" role="status" data-eigen>Das Auge kann nicht einschlafen. Hältst du es kurz zu?</p></section>
 
 <section class="dunkel" id="nacht" hidden><canvas data-s="nacht" width="256" height="192" role="img" aria-label="Nacht am Fluss: Oma Edda, Mina, der Fernseher und Rost sitzen am Feuer, das Auge schläft, eine Kuh fliegt am Mond vorbei"></canvas>
 <div><h2>Für dich. Weil du hingeguckt hast.</h2><p>Das Auge schläft, das Feuer knistert, alle sind da. Nur die Kuh hat noch was vor.</p><p>Du hörst das neunte Stück: „Schlaflied für ein Auge“. Es ist die Melodie vom Anfang, nur dass sie diesmal gut ausgeht.</p></div></section>
@@ -54,9 +54,16 @@
 <p>Instrumentenklänge: FluidR3 GM, Copyright © 2000-2002, 2008 Frank Wen, Copyright © 2008 Toby Smithe, MIT-Lizenz:</p>
 <p lang="en">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></details></footer>
 
-<div id="leiste" hidden><button id="kurz" aria-label="Pause">II</button><span id="laeuft"></span><button id="um">Beides</button></div>
+<div id="leiste" hidden><button id="kurz" aria-label="Pause" data-eigen>II</button><span id="laeuft" data-eigen></span><button id="um" data-eigen>Beides</button></div>
 <div id="dunkel"></div>
-<script src="werkstatt.js?v=c2e86212" integrity="sha256-wuhiEqY8tTAlMcvDu8kyX3tMHMIfrUDajR/ObOqjIzE="></script>
-<script src="buch.js?v=716691d2" integrity="sha256-cWaR0jnQEiSzG9bll8pDdGbd0FfEiRUnj19DNMc8mks="></script>
+<button id="rad" aria-label="Einstellungen" aria-haspopup="dialog"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M7 0h2v2h2v1h1V2h2v2h-1v1h1v2h2v2h-2v2h-1v1h1v2h-2v-1h-1v1H9v2H7v-2H5v-1H4v1H2v-2h1v-1H2V9H0V7h2V5h1V4H2V2h2v1h1V2h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z"/></svg></button>
+<dialog id="einst" aria-labelledby="einstName"><div>
+<div class="oben"><h2 id="einstName">Einstellungen</h2><button id="einstZu" aria-label="Einstellungen schließen"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1V2h1V1h1V0h2v2H8v1H7v1H6v1h1v1h1v1h1v2H7V8H6V7H5V6H4v1H3v1H2v1H0V7h1V6h1V5h1V4H2V3H1V2H0z"/></svg></button></div>
+<label for="laut"><span>Musik</span><output id="wert" for="laut" data-eigen></output></label><input id="laut" type="range" min="0" max="100" step="5">
+<p id="spracheName">Sprache</p><div id="sprachen" role="group" aria-labelledby="spracheName" data-eigen></div>
+</div></dialog>
+<script src="texte.js?v=fd182828" integrity="sha256-/RgoKNZq4Vzd0Cs9/ZyDtVVKOoMkBT+2dRAbiUkNoMo="></script>
+<script src="werkstatt.js?v=ad965fb0" integrity="sha256-rZZfsOYeEeD4zRVALoduDjKt5J9JZHXZ4dyIXW73xi0="></script>
+<script src="buch.js?v=838549bc" integrity="sha256-g4VJvE5ECrftZ6c97H7P2BfHvvymhp7GvKPmOrrF3aM="></script>
 </body>
 </html>

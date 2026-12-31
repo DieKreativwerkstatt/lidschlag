@@ -81,6 +81,28 @@ details p,#lizenz p{font-size:20px;margin-bottom:10px;max-width:70ch}
 .ort input::-webkit-slider-runnable-track{background:var(--rand)}.ort input::-moz-range-track{background:var(--rand)}
 @media(min-width:800px){.ort:nth-of-type(even){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 
+/* Zahnrad und Einstellungen */
+#rad{position:fixed;z-index:7;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:48px;height:48px;padding:9px;background:#170d22;color:var(--gold);box-shadow:inset 0 0 0 3px var(--rand);transition:transform .25s}
+#rad.weg:not(:focus-visible){transform:translateY(calc(-100% - 20px - env(safe-area-inset-top,0px)))}
+#rad svg,#einstZu svg{display:block;width:100%;height:100%;fill:currentColor}
+#einst{position:fixed;inset:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) auto auto;margin:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:0;border:0;color:var(--creme);background:linear-gradient(#b04e5e,#5a2a5a);box-shadow:inset 0 0 0 4px #0b071255,0 10px 0 #0b0712}
+#einst::backdrop{background:#0b071299}
+#einst>div{padding:14px 16px 18px}
+.oben{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#einst h2{font-size:36px}
+#einstZu{width:48px;height:48px;padding:15px;flex:none;background:#170d22;color:var(--gold)}
+#einst label{display:flex;justify-content:space-between;font:400 25px/1.1 "Jersey 15",monospace}
+#wert{color:var(--gold)}
+#spracheName{font:400 25px/1.1 "Jersey 15",monospace;margin:8px 0}
+#sprachen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#sprachen button{display:grid;justify-items:center;gap:5px;padding:8px 2px 7px;background:#170d22;box-shadow:none;font-size:20px}
+#sprachen canvas{width:36px;height:24px}
+#sprachen button[aria-pressed=true]{background:var(--glut)}
+@media(prefers-reduced-motion:reduce){#rad{transition:none}}
+@media(max-width:480px){#fassung:lang(it) button{font-size:4.1vw}#fassung:lang(fr) button{font-size:4.6vw}}
+@media(max-width:380px){#fassung:not(:lang(de)):not(:lang(it)):not(:lang(fr)) button{font-size:4.9vw}#sprachen button{font-size:18px}}
+@media(orientation:landscape) and (max-width:700px){#fassung:lang(it) button{font-size:2.2vw}}
+
 /* Handy im Querformat: alles passt in die Höhe, Bilder stehen neben dem Text */
 @media(orientation:landscape) and (max-height:560px){
 body{font-size:20px;padding-bottom:68px}
@@ -118,4 +140,5 @@ figcaption{font-size:18px}figcaption b{font-size:21px}
 #nacht canvas{width:auto;height:calc(100vh - 64px);height:calc(100svh - 64px);max-width:56vw;object-fit:contain}
 #nacht div{padding:12px 20px}#nacht h2{font-size:32px}
 #leiste{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px)/2)}#leiste button{min-height:44px}
+#rad{right:auto;left:max(12px,env(safe-area-inset-left,0px))}#einst{inset:max(12px,env(safe-area-inset-top,0px)) auto auto max(12px,env(safe-area-inset-left,0px));width:min(560px,calc(100vw - 24px))}#einst>div{padding:10px 14px 12px}.oben{margin-bottom:4px}#einst h2{font-size:32px}#spracheName{margin:2px 0 6px}#sprachen{grid-template-columns:repeat(5,minmax(0,1fr))}#sprachen button{font-size:19px;padding:7px 2px 6px}
 }
