@@ -555,13 +555,21 @@ function beschrifte(){$('marken').replaceChildren(...G.punkte.map(p=>{const s=do
 addEventListener('resize',()=>{if(G.name==='karte')beschrifte()});
 
 /* ---------- Einmessen ---------- */
-async function messe(w,sek,streng){ // true, wenn etwas zu sehen war. Bei Mienen läuft die Zeit erst, wenn sich im Gesicht etwas tut
-  const miene=['boese','freundlich','staunen','mund','spuck'].includes(w);Eingabe.messen.start();let n=0,da=!miene,wart=0,echt=!miene;await bis(dt=>{if(Z.da){wart+=dt;if(!echt&&Eingabe.regung()>.12)echt=true;if(!da&&(echt||wart>2.5)){da=true;Eingabe.messen.start()}if(da)n+=dt}banner(w,echt?Math.min(1,n/sek):0,true,Z.da&&echt&&(!miene||Eingabe.regung()>.12));return G.flug&&w!=='ruhig'||n>=sek&&Eingabe.messen.anzahl()>=5});return Eingabe.messen.ende(w,streng);
+/* Macht gerade jemand, was verlangt ist? Nur grob, damit die Messung nicht vor dem Spieler losläuft */
+const tut=w=>w==='ruhig'||(w==='links'?F.steer<-.25:w==='rechts'?F.steer>.25:w==='zu'?Math.max(F.lidL,F.lidR)>.5:Eingabe.regung()>.12);
+/* true, wenn etwas zu sehen war. Die Zeit läuft nur, solange jemand mitmacht. Nach 5 Sekunden hilft Mina, nach 9 wird trotzdem gemessen, falls eine Regung zu klein ist */
+async function messe(w,sek,streng){
+  Eingabe.messen.start();let n=0,wart=0,dran=0,los=w==='ruhig',half=false;
+  await bis(dt=>{if(Z.da){const macht=tut(w);wart+=dt;dran=macht?dran+dt:0;
+      if(!los&&(dran>.25||wart>9)){los=true;Eingabe.messen.start()}
+      if(los&&(macht||wart>9))n+=dt;if(!los&&wart>5&&!half){half=true;$('wink').textContent=Ü('Lass dir Zeit. Es geht erst los, wenn du es machst.')}}
+    banner(w,los?Math.min(1,n/sek):0,true,Z.da&&los&&tut(w));return G.flug&&w!=='ruhig'||n>=sek&&Eingabe.messen.anzahl()>=5});
+  if(half)$('wink').textContent='';return Eingabe.messen.ende(w,streng);
 }
 /* Kontrolle: Miene noch mal zeigen, bis das Spiel sie sicher sieht */
-async function zeig(w,sek=4){let h=0,t=0;await bis(dt=>{if(!Z.da)return false;t+=dt;const g=ist(w);h=g?h+dt:Math.max(0,h-dt);banner(w,Math.min(1,h/.3),true,g);return h>=.3||t>sek||G.flug});return h>=.3||G.flug}
-async function locker(w){let t=0,n=0;banner('ruhig',0);await bis(dt=>{if(!Z.da)return false;t+=dt;n=ist(w)?0:n+dt;return n>.3||t>3||G.flug});return n>.3||G.flug}
-async function normal(){setze('Mina','Guck kurz ganz normal.');banner('ruhig',0);await warte(.8);for(let v=0;v<3&&!await messe('ruhig',.9);v++);fx.klick()}
+async function zeig(w,sek=8){let h=0,t=0;await bis(dt=>{if(!Z.da)return false;t+=dt;const g=ist(w);h=g?h+dt:Math.max(0,h-dt);banner(w,Math.min(1,h/.3),true,g);return h>=.3||t>sek||G.flug});return h>=.3||G.flug}
+async function locker(w){let t=0,n=0;banner('ruhig',0);await bis(dt=>{if(!Z.da)return false;t+=dt;n=ist(w)?0:n+dt;return n>.7||t>6||G.flug});return n>.7||G.flug}
+async function normal(){setze('Mina','Guck kurz ganz normal.');banner('ruhig',0);await warte(1.5);for(let v=0;v<3&&!await messe('ruhig',.9);v++);fx.klick()}
 const darfWeg=w=>w==='spuck'||w==='zu'||['boese','freundlich','staunen','mund'].filter(geht).length>1;
 /* Mina bringt eine Miene bei: Tipp, messen, locker lassen, noch mal zeigen. Klappt es nicht, kommt der nächste Tipp. Wer etwas gar nicht kann, spielt ohne */
 async function bringbei(w,frage){
@@ -570,11 +578,11 @@ async function bringbei(w,frage){
     if(v&&v%3===0){const weg=TIPPS[w]&&darfWeg(w);banner();
       if(await wahl(Ü('„{0}“ klappt noch nicht. Macht nichts, jedes Gesicht ist anders.',name(w)),'Weiter üben',weg?'Ohne spielen':'Überspringen')===1){if(weg){ohneMiene.push(w);merke('ohne',JSON.stringify(ohneMiene))}return false}
       if(w!=='zu')await normal()}
-    setze('Mina',(v?Ü('Noch nicht erkannt.')+' ':'')+Ü(tipps[v%tipps.length]));banner(w,0);if(!v)fx.klick();await warte(v?1.6:.6);
+    setze('Mina',(v?Ü('Noch nicht erkannt.')+' ':'')+Ü(tipps[v%tipps.length]));banner(w,0);if(!v)fx.klick();await warte(v?2.2:1.6); // erst lesen, dann machen
     if(!await messe(w,v?1.3:1.1,v<2)){if(G.flug)break;continue}
-    if(w==='zu'){banner();fx.gong();setze('Mina','Augen wieder auf!');await augenAuf();pop('Sitzt!','#fbd28a');return true} // mit geschlossenen Augen liest keiner mit
+    if(w==='zu'){banner();fx.gong();setze('Mina','Augen wieder auf!');await augenAuf();pop('Sitzt!','#fbd28a');await warte(1.2);return true} // mit geschlossenen Augen liest keiner mit
     setze('Mina','Und locker lassen.');if(!await locker(w)){await normal();continue}
-    setze('Mina','Genau so. Noch mal!');if(await zeig(w)){if(!G.flug)pop('Sitzt!','#fbd28a');fx.gut();return true}
+    setze('Mina','Genau so. Noch mal!');if(await zeig(w)){if(!G.flug)pop('Sitzt!','#fbd28a');fx.gut();banner(w,1,true,true);await warte(1.2);return true}
   }
   return false;
 }
@@ -594,12 +602,15 @@ async function einmessen(){
   if(mitGesicht()&&Eingabe.messen.hat()&&!G.messen)return begruesse();
   if(mitGesicht()?Eingabe.messen.hat()&&!G.messen:kurz||G.blitz||G.flug)return;const extra=G.messen&&Eingabe.messen.hat();G.messen=false;
   let ohne=G.flug||(kurz||G.blitz)&&!extra&&G.dauer!=='kali'; // ohne: nur der kurze Ruheblick, die Story geht danach normal weiter
-  if(!ohne&&!extra&&G.dauer!=='kali')ohne=await wahl('Kurz üben? Dauert etwa 40 Sekunden, danach erkennt dich das Spiel besser.','Üben','Überspringen')===1;
+  if(!ohne&&!extra&&G.dauer!=='kali')ohne=await wahl('Kurz üben? Dauert etwa eine Minute, danach erkennt dich das Spiel besser.','Üben','Überspringen')===1;
   if(mitGesicht())await normal(); // ohne diesen kurzen Blick geht es nicht, alles andere ist freiwillig
   const dran=PROBE.filter(([w])=>w!=='ruhig'&&geht(w)).map(([w])=>w);
   for(const[w,frage]of PROBE){
     if(ohne||G.flug)break;if(w==='ruhig'||!geht(w))continue;
-    if(mitGesicht()){await bringbei(w,`${dran.indexOf(w)+1}/${dran.length}: ${Ü(frage)}`);continue}
+    if(mitGesicht()){ // Schritt für Schritt: Beim Einrichten geht es erst weiter, wenn der Spieler es sagt
+      const nr=dran.indexOf(w),dann=dran[nr+1],einr=G.dauer==='kali';let ja;
+      do{ja=await bringbei(w,`${nr+1}/${dran.length}: ${Ü(frage)}`);if(G.flug)break;banner()}while(einr&&ja&&dann&&await wahl(Ü('„{0}“ sitzt. Weiter mit „{1}“?',name(w),name(dann)),'Weiter','Noch mal')===1);
+      continue}
     setze('Mina',frage);banner(w,0);fx.klick();
     {let k=0;await bis(dt=>{k=ist(w)?k+dt/.25:0;banner(w,Math.min(1,k),true,k>0);return k>=1||G.flug});if(!G.flug)pop('Sitzt!','#fbd28a')}
     fx.gut();if(w==='zu')await augenAuf();
@@ -695,7 +706,7 @@ async function verbinde(n,neu,blitz){
   Musik.wecke();wach();melde('Frage nach der Kamera ...');
   try{await kameraHolen(id)}catch(e){
     const nein=e.name==='NotAllowedError'||e.name==='SecurityError';
-    melde(nein?(/Android/.test(navigator.userAgent)?'Die Kamera ist gesperrt. Öffne diese Seite direkt in Chrome, nicht in einer anderen App. Tipp dort links neben der Adresse auf das Symbol, dann auf Berechtigungen, und erlaube die Kamera. Danach lade die Seite neu.':'Die Kamera ist gesperrt. Öffne diese Seite direkt in Safari, lade sie neu und tipp auf Erlauben. Hast du das Spiel auf dem Home-Bildschirm, schließ es ganz und öffne es neu.'):e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');if(weg())return;
+    melde(nein?(/Android/.test(navigator.userAgent)?'Die Kamera ist gesperrt. Öffne diese Seite direkt in Chrome, nicht in einer anderen App. Tipp dort links neben der Adresse auf das Symbol, dann auf Berechtigungen, und erlaube die Kamera. Danach lade die Seite neu.':matchMedia('(any-pointer:fine)').matches&&!/iPhone|iPad/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?'Die Kamera ist gesperrt. Klick links neben der Adresse auf das Symbol und erlaube die Kamera. Danach lade die Seite neu.':'Die Kamera ist gesperrt. Öffne diese Seite direkt in Safari, lade sie neu und tipp auf Erlauben. Hast du das Spiel auf dem Home-Bildschirm, schließ es ganz und öffne es neu.'):e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');if(weg())return;
     $('link').hidden=!nein||!LINK;return}
   if(weg())return;
   try{await Eingabe.lade(k=>id===G.lauf&&melde(Ü('Lade die Gesichtserkennung: {0} Prozent',Math.round(k*100))))}catch(e){console.error(e);if(weg())return;Eingabe.stopp();melde('Die Gesichtserkennung konnte nicht geladen werden. Prüf die Verbindung und versuch es noch mal.');return}
