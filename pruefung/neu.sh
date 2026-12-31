@@ -4,11 +4,14 @@ set -e
 # Echtheitsprüfung für Volle Röhre: Prüfsummen in echt.js und an jedes Skript. ?v= sorgt dafür, dass nie alte und neue Dateien gemischt werden
 python3 - <<'P'
 import re,json,hashlib,os,base64
-o='volle-roehre/';s=lambda f:'sha256-'+base64.b64encode(hashlib.sha256(open(o+f,'rb').read()).digest()).decode()
-open(o+'echt.js','w').write('/* Prüfsummen der Gesichtserkennung und des Orchesters, geschrieben von pruefung/neu.sh */\nconst ECHT='+json.dumps({d+f:s(d+f)for d in('gesicht/','ton/')for f in sorted(os.listdir(o+d))},indent=0)+';\n')
-t=open(o+'index.html',encoding='utf-8').read()
-t=re.sub(r'<script src="([\w-]+\.js)[^>]*></script>',lambda m:f'<script src="{m[1]}?v={hashlib.sha256(open(o+m[1],"rb").read()).hexdigest()[:8]}" integrity="{s(m[1])}"></script>',t)
-open(o+'index.html','w',encoding='utf-8').write(t)
+for o in('volle-roehre/','volle-roehre-7/'):
+    s=lambda f:'sha256-'+base64.b64encode(hashlib.sha256(open(o+f,'rb').read()).digest()).decode()
+    open(o+'echt.js','w').write('/* Prüfsummen der Gesichtserkennung und des Orchesters, geschrieben von pruefung/neu.sh */\nconst ECHT='+json.dumps({d+f:s(d+f)for d in('gesicht/','ton/')for f in sorted(os.listdir(o+d))},indent=0)+';\n')
+    for seite in('index.html','koop.html','sofa.html'):
+        if not os.path.exists(o+seite):continue
+        t=open(o+seite,encoding='utf-8').read()
+        t=re.sub(r'<script src="([\w-]+\.js)[^>]*></script>',lambda m:f'<script src="{m[1]}?v={hashlib.sha256(open(o+m[1],"rb").read()).hexdigest()[:8]}" integrity="{s(m[1])}"></script>',t)
+        open(o+seite,'w',encoding='utf-8').write(t)
 if os.path.exists('artbook/index.html'):
     o='artbook/'
     for seite in('index.html','hinweise.html'):
@@ -20,8 +23,8 @@ if os.path.exists('artbook/index.html'):
 P
 python3 - <<'P'
 import re,json,hashlib,os
-for ort,kopf in(('.','lidschlag'),('volle-roehre','lidschlag6')):
-    X={'.nojekyll','sw.js','README.md','.gitignore'}
+for ort,kopf in(('.','lidschlag'),('volle-roehre','lidschlag6'),('volle-roehre-7','lidschlag7')):
+    X={'.nojekyll','sw.js','README.md','.gitignore','CLAUDE.md'}
     f=sorted(os.path.relpath(os.path.join(d,x),ort)for d,_,xs in os.walk(ort)if not re.match(r'\./(\.git|pruefung|lizenzen|_seite|medien|volle-roehre|artbook|offline)',d)for x in xs if x not in X)
     h=hashlib.sha1(b''.join(open(os.path.join(ort,x),'rb').read()for x in f)).hexdigest()[:8]
     n=os.path.join(ort,'sw.js');w=open(n).read()

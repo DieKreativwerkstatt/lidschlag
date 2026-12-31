@@ -2,9 +2,22 @@
 
 Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich gucken, nicht blinzeln, spucken. Ganz ohne Hände.
 
+## Volles Programm (Version 7.0)
+
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre-7/)**
+
+Die ganze Geschichte aus „Volle Röhre“ und zwei neue Arten zu spielen:
+
+- **Zu zweit auf der Rolle:** Zwei Gesichter, ein Bollerwagen. Einer guckt die Gefahren weg, der andere lenkt mit dem Kopf. Durch Schrottwände und Nebel kommt ihr nur gemeinsam. Allein fährt Mina mit.
+- **Alle aufs Sofa:** Für drei bis acht Leute vor einer Kamera.
+
+„Gesicht einrichten“ geht jetzt Schritt für Schritt, in deinem Tempo. Neun Sprachen, auf Handy, Tablet und Computer, im Hoch- und Querformat. Die Bilder der Kamera bleiben auf deinem Gerät.
+
 ## Volle Röhre (Version 6.9)
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4) · [Fürs Handy im Hochformat](medien/trailer-volle-roehre-hoch.mp4) · [Älterer kurzer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4)
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4) · [Derselbe Trailer im Hochformat](medien/trailer-volle-roehre-hoch.mp4) · [Älterer kurzer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4)
+
+Spielen kannst du auf Handy, Tablet und Computer, im Hochformat und im Querformat.
 
 Mit „Sofort loslegen“, längerem Finale und Dauerglotzen, das ab Runde 7 gemein wird. Mit „Gesicht einrichten“ geht Mina alle Mienen einzeln mit dir durch, bis jede sitzt. Für zwischendurch gibt es „Eine Minute“. Und wer lacht, wird erwischt. Es gibt neun Sprachen, Bestenlisten je Schwierigkeit und am Ende der Geschichte einen Spiegel.
 
