@@ -4,7 +4,7 @@ Ein Pixel-Spiel, das du nur mit deinem Gesicht spielst: böse gucken, freundlich
 
 ## Volles Programm (Version 7.0)
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre-7/)**
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre-7/)** · [Trailer, 30 Sekunden](medien/trailer-volles-programm-7.mp4) · [Derselbe Trailer im Hochformat](medien/trailer-volles-programm-7-hoch.mp4)
 
 Die ganze Geschichte aus „Volle Röhre“ und zwei neue Arten zu spielen:
 
@@ -15,7 +15,7 @@ Die ganze Geschichte aus „Volle Röhre“ und zwei neue Arten zu spielen:
 
 ## Volle Röhre (Version 6.9)
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Neuer Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4) · [Derselbe Trailer im Hochformat](medien/trailer-volle-roehre-hoch.mp4) · [Älterer kurzer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4)
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/volle-roehre/)** · [Trailer, 30 Sekunden](medien/trailer-volle-roehre.mp4) · [Derselbe Trailer im Hochformat](medien/trailer-volle-roehre-hoch.mp4) · [Älterer kurzer Trailer, 19 Sekunden](medien/trailer-volle-roehre-kurz.mp4)
 
 Spielen kannst du auf Handy, Tablet und Computer, im Hochformat und im Querformat.
 
