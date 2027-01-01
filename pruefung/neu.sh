@@ -4,7 +4,7 @@ set -e
 # Echtheitsprüfung für Volle Röhre: Prüfsummen in echt.js und an jedes Skript. ?v= sorgt dafür, dass nie alte und neue Dateien gemischt werden
 python3 - <<'P'
 import re,json,hashlib,os,base64
-for o in('volle-roehre/','volle-roehre-7/'):
+for o in('volle-roehre-7/',):
     s=lambda f:'sha256-'+base64.b64encode(hashlib.sha256(open(o+f,'rb').read()).digest()).decode()
     open(o+'echt.js','w').write('/* Prüfsummen der Gesichtserkennung und des Orchesters, geschrieben von pruefung/neu.sh */\nconst ECHT='+json.dumps({d+f:s(d+f)for d in('gesicht/','ton/')for f in sorted(os.listdir(o+d))},indent=0)+';\n')
     for seite in('index.html','koop.html','sofa.html'):
@@ -23,7 +23,7 @@ if os.path.exists('artbook/index.html'):
 P
 python3 - <<'P'
 import re,json,hashlib,os
-for ort,kopf in(('.','lidschlag'),('volle-roehre','lidschlag6'),('volle-roehre-7','lidschlag7')):
+for ort,kopf in(('volle-roehre-7','lidschlag7'),):
     X={'.nojekyll','sw.js','README.md','.gitignore','CLAUDE.md'}
     f=sorted(os.path.relpath(os.path.join(d,x),ort)for d,_,xs in os.walk(ort)if not re.match(r'\./(\.git|\.claude|pruefung|lizenzen|_seite|medien|volle-roehre|artbook|offline)',d)for x in xs if x not in X)
     h=hashlib.sha1(b''.join(open(os.path.join(ort,x),'rb').read()for x in f)).hexdigest()[:8]

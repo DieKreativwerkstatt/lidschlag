@@ -18,7 +18,7 @@ for f in spiel+['README.md','pruefung/pause.html']:
         for n,m in MUSTER.items():
             if re.search(m,t):fehler.append(f'{n} in {f}')
         for h in set(re.findall(r'(?:src\s*=|<link[^>]*href\s*=|\bfetch\()\s*["\'`](?:https?:)?//([^/"\'`]+)',t)):fehler.append(f'lädt fremde Adresse {h} in {f}')
-for o in('','volle-roehre/','volle-roehre-7/'):
+for o in('volle-roehre-7/',):
     if 'odml.pa' in open(o+'gesicht/vision_bundle.js').read():fehler.append('Statistik von Google ist wieder drin: '+o)
     for n in('index.html','koop.html','sofa.html'):
         if os.path.exists(o+n)and"connect-src 'self';" not in open(o+n).read():fehler.append('Netzsperre fehlt: '+o+n)

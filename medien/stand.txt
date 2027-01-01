@@ -1,3 +1,1 @@
-. 5.0
-volle-roehre 6.9
 volle-roehre-7 7.0
