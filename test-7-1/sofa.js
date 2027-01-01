@@ -50,7 +50,7 @@ function auftrag(G,a){const n=G.o.n,f=G.o.frech,eng=Math.max(.86,1-G.nr*.01)*(f?
  const reihe=a==='welle'||a==='kuchen',A={a,k:0,t:0,frist:reihe?1.8+n*TAKT+(klein(G)?1.2:.8):a==='tennis'?1.4+4*BALL:a==='geheim'?40:frist*(['finale','echo','pass','witz','ernst','licht'].includes(a)?f?.8:1:eng),teile,teil:0,seit:0,fest:new Set,spitze:Array.from({length:n},()=>({})),dreh};
  if(reihe)A.mi=a==='kuchen'?'mund':'staunen';if(['anders','ernst','zeig'].includes(a))A.wer=waehle(G,a==='anders'?'staunen':a==='zeig'?'freundlich':'');
  if(a==='witz')A.witz=G.witz=((G.witz??(zuf()*WITZE|0))+1)%WITZE;if(a==='bunt')A.ziel=n<6?Math.min(3,n):4;
- if(a==='geheim'){A.wer=waehle(G,'');A.gw=wuerfel(['mund','boese']);A.ph='zu';A.stimmen={}}
+ if(a==='geheim'){A.gw=wuerfel(['mund','boese']);A.wer=waehle(G,A.gw);const kann=['mund','boese','staunen'].filter(w=>!G.P[A.wer].schw[w]);if(kann.length&&!kann.includes(A.gw))A.gw=kann[0];A.ph='zu';A.dran=-1;A.stimmen={}} // nur eine Miene, die die Kamera bei diesem Kissen auch erkennt
  if(a==='tennis'){A.start=dreh?0:1;A.seite=A.start?'rechts':'links';A.punkte=0;A.ball=-1;A.finte=2+(zuf()*2|0)}
  G.auf=A;for(const p of G.P)p.bot=null;return A}
 const halbe=(G,A,p)=>(p.i<Math.ceil(G.o.n/2))!==A.dreh?'freundlich':'boese';
@@ -115,16 +115,17 @@ function schritt(G,dt){if(G.ende)return;G.uhr+=dt;G.blitz=Math.max(0,G.blitz-dt*
  A.k=Math.max(0,Math.min(1,A.k+(ok?dt/T.s:-dt*.3)));if(T.min&&s<T.min)A.k=Math.min(A.k,s/T.min);
  if(A.k>=1&&A.teil<A.teile.length-1){A.teil++;A.seit=A.t;A.k=0;A.umschalt=true;if(A.a==='finale')G.blitz=.6}else if(A.k>=1)fertig(G,true);else if(A.t>=A.frist)fertig(G,A.a==='finale'&&A.teil>2)} // im Finale reichen drei von fünf Bildern
 /* Die Runde mit dem Geheimnis: Alle machen die Augen zu, nur ein Kissen guckt weiter und liest, was es beim Foto heimlich anders machen soll.
-   Danach raten alle, wer es war: Ein Licht wandert über das Sofa, Brauen hoch beim Verdächtigen. Ob die Augen wirklich zu sind, prüft niemand. Verlieren kann keiner */
-const GEHEIM=[3.6,3.6,1.3,.95];
-function geheim(G,A,l,dt){const n=G.o.n,t=A.t,[a,b,c,d]=GEHEIM,T2=a+b,T3=T2+c,ph=A.ph;
- if(t<a)A.ph='zu';else if(t<T2)A.ph='pst';else if(t<T3)A.ph='auf';
+   Danach raten alle, wer es war: Ein Pfeil wandert über das Sofa, Brauen hoch beim Verdächtigen. Ob die Augen wirklich zu sind, prüft niemand. Verlieren kann keiner */
+const GEHEIM=[3.2,1.5,1.3,.8];
+function geheim(G,A,l,dt){const n=G.o.n,t=A.t,[a,b,c,d]=GEHEIM,T2=a+n*b,T3=T2+c,ph=A.ph,dran=A.dran;
+ // Alle Augen zu. Dann guckt bei jedem Ton ein Kissen kurz allein: Nur eins liest „Du!“, alle anderen „Du nicht“. So weiß keiner, wer es ist
+ if(t<a){A.ph='zu';A.dran=-1}else if(t<T2){A.ph='reihe';A.dran=Math.min(n-1,Math.floor((t-a)/b))}else if(t<T3){A.ph='auf';A.dran=-1}
  else if(!A.schnapp){A.ph='foto';if(ph!=='foto')A.seit=t;const and=l.filter(p=>p.i!==A.wer),ok=and.filter(p=>zeigt(G,p,'freundlich')).length>=Math.max(1,Math.ceil(and.length*.6))&&zeigt(G,G.P[A.wer],A.gw);A.k=Math.max(0,Math.min(1,A.k+(ok?dt/.8:-dt*.3)));
   // Das Foto kommt auf jeden Fall. Hat das Kissen sein Geheimnis vergessen, war es eben besonders gut getarnt
   if(A.k>=1||t>T3+7){A.schnapp=G.P.map(p=>({...p.W}));A.tat=A.k>=1;A.tv=t;A.ab0=G.uhr;A.k=0;G.blitz=1}}
  else if(t<A.tv+1+n*d+.4){A.ph='rat';const m=Math.floor((t-A.tv-1)/d);A.licht=m>=0&&m<n?m:-1;A.k=Math.max(0,Math.min(1,(t-A.tv-1)/(n*d)));if(A.licht>=0)for(const p of l)if(p.i!==A.wer&&A.stimmen[p.i]==null&&(p.zeit.staunen??-9)>A.ab0+.8&&G.uhr-p.zeit.staunen<.45)A.stimmen[p.i]=A.licht}
  else{const z=Array(n).fill(0);for(const i in A.stimmen)z[A.stimmen[i]]++;const max=Math.max(...z);A.tipp=max?z.indexOf(max):null;A.richtig=A.tipp===A.wer;A.licht=-1;fertig(G,true)}
- if(A.ph!==ph)A.umschalt=true}
+ if(A.ph!==ph||A.dran!==dran)A.umschalt=true}
 /* Zum Schluss bekommt jeder einen Orden, jeden nur einmal. Es zählt, was wirklich zu sehen war */
 const ORDEN=['freundlich','boese','staunen','mund','dreh','ernst','fleiss','schnell','eigen','weg'];
 function orden(G){const v=(p,o)=>{const a=p.st;return o==='fleiss'?p.mit/Math.max(1,G.fotos)*.9:o==='schnell'?a.schnell/3:o==='eigen'?a.eigen/Math.max(2,G.fotos)*1.6:o==='weg'?a.weg/12:a[o]/Math.max(8,a.n)*(o==='ernst'?.9:2.2)};
@@ -246,7 +247,7 @@ function vorbild(h,w,x,y,r){ // so soll es aussehen, auch vom Sofa aus zu erkenn
 function fuehl(i){const p=G.P[i],f=F[i]||(F[i]=leer());if(!p)return f;if(p.weg>=.9)for(const k in f)f[k]*=.9;else for(const k in f)f[k]+=(p.W[k]-f[k])*(k==='lidL'||k==='lidR'?.8:.35);if(V.modus!=='kamera'&&(uhr+i*1.3)%4<.13)f.lidL=f.lidR=1;return f}
 function leib(h,i,x,y,q){const p=LEUTE[i%8],w=q.h*.42,u=q.h/56;P(h,lin(h,0,y+q.h*.8,0,y+q.h+24,...p.kleid),[x-w*.5,y+q.h*.84,x+w*.5,y+q.h*.84,x+w*1.25,y+q.h*1.04,x+w*1.42,y+q.h+(n4()?18:34),x-w*1.42,y+q.h+(n4()?18:34),x-w*1.25,y+q.h*1.04]);R(h,p.haut[2],x-5*u,y+q.h*.82,10*u,8*u);
   const a=y+q.h+5;if(i%4===0)for(let k=0;k<3;k++)R(h,p.kleid[1],x-w*1.2,a+k*7,w*2.4,2);else if(i%4===1){for(let k=0;k<3;k++)E(h,'#fbd28a',x,a+k*7,1.2);L(h,p.kleid[1],1,[x-3,a-4,x-4,a+20])}else if(i%4===2)P(h,'#fff3cf',[x-6*u,y+q.h*.9,x,a+4,x+6*u,y+q.h*.9,x+2,y+q.h*.96,x-2,y+q.h*.96]);else E(h,p.kleid[1],x,a+6,5*u,4*u)}
-function mensch(h,i,S){const p=G.P[i],q=plaetze[i];if(!p||!q)return;const A=S.A,still=A?.a==='geheim'&&!A.fertig&&!S.foto,f=S.foto?S.f[i]:still?{...leer(),...((A.ph==='zu'||A.ph==='pst')&&A.wer!==i?{lidL:1,lidR:1}:A.ph==='rat'?{staunen:fuehl(i).staunen}:{})}:fuehl(i),weg=p.weg>=.9,x=128+q.dx*S.br,laeuft=A&&!A.fertig&&!S.foto,ok=laeuft&&Sofa.passt(G,p),dran=laeuft&&(A.a==='geheim'?(A.ph==='rat'?A.licht===i:(A.ph==='zu'||A.ph==='pst')&&A.wer===i):A.wer===i||A.mi&&Sofa.licht(A)===i),hop=ok&&!ruhe?Math.abs(Math.sin(uhr*6+i))*-2.5:0,y=q.y+(ruhe?0:Math.sin(uhr*1.9+i*1.7)*.8)+hop,m=y+q.h/2;
+function mensch(h,i,S){const p=G.P[i],q=plaetze[i];if(!p||!q)return;const A=S.A,still=A?.a==='geheim'&&!A.fertig&&!S.foto,f=S.foto?S.f[i]:still?{...leer(),...((A.ph==='zu'||A.ph==='reihe')&&A.dran!==i?{lidL:1,lidR:1}:A.ph==='rat'?{staunen:fuehl(i).staunen}:{})}:fuehl(i),weg=p.weg>=.9,x=128+q.dx*S.br,laeuft=A&&!A.fertig&&!S.foto,ok=laeuft&&Sofa.passt(G,p),dran=laeuft&&(A.a==='geheim'?(A.ph==='rat'?A.licht===i:A.ph==='reihe'&&A.dran===i):A.wer===i||A.mi&&Sofa.licht(A)===i),hop=ok&&!ruhe?Math.abs(Math.sin(uhr*6+i))*-2.5:0,y=q.y+(ruhe?0:Math.sin(uhr*1.9+i*1.7)*.8)+hop,m=y+q.h/2;
   E(h,'#17092288',x+3,m+4,q.h*.45,q.h*.5);
   if(weg){kissenbild(h,x,m+q.h*.18,q.h,i,uhr);return}
   leib(h,i,x,y,q);
@@ -340,7 +341,7 @@ const FEHL={oma:['Oma Edda','Hier seid ihr nur Farbe. Aber schöne Farbe.'],rost
 function ansage(A){const h=Math.ceil(G.o.n/2),T=w=>Ü(Sofa.TUN[w]),w=A.teile[A.teil]?.w;return{leckerli:()=>Ü('Guckt Rost lieb an!'),rettung:()=>Ü('Lieb gucken, dann wird es wieder hell!'),kuchen:()=>Ü('Mund auf, wenn der Kuchen kommt!'),rost:()=>Ü('Macht, was Rost macht!'),tennis:()=>Ü('Köpfe zum Knochen!'),ampel:()=>Ü('Lieb, solange sie hinsieht. Sonst keine Miene!'),
   witz:()=>Ü(A.teil?'Jetzt lachen!':'Noch nicht lachen!'),echo:()=>Ü(A.teil?'Und jetzt ihr!':'Merkt euch das!')+(A.teil?` ${A.teil}/3`:''),zeig:()=>Ü('Wer war am Keks? Alle gucken zu Kissen {0}!',wer(A.wer)),licht:()=>Ü('Köpfe zum Licht!'),bunt:()=>Ü('Jeder ein anderes Gesicht!'),luege:()=>T(Sofa.GEGEN[w]),finale:()=>`${A.teil+1}/5  ${T(w)}`,
   anders:()=>Ü('Alle lieb. Nur Kissen {0}: Brauen hoch!',wer(A.wer)),ernst:()=>Ü('Kissen {0} bleibt ernst. Alle anderen: Grimassen!',wer(A.wer))+'  '+Math.max(1,Math.ceil((1-A.k)*4.5)),welle:()=>Ü('Welle! Brauen hoch, wenn das Licht kommt.'),kuh:()=>Ü('Mund auf für die Kuh!'),pass:()=>Ü('Passfoto! Keine Miene.'),
-  geheim:()=>({zu:Ü('Alle Augen zu! Nur Kissen {0} guckt weiter.',wer(A.wer)),pst:Ü('Nur für Kissen {0}: Beim Foto heimlich {1}',wer(A.wer),T(A.gw)),auf:Ü('Augen auf!'),foto:Ü('Alle lieb gucken!'),rat:Ü('Wer war anders? Brauen hoch, wenn der Pfeil dort ist!')})[A.ph],wechsel:()=>Ü(A.teil?'Und jetzt: {0}':'Erst mal: {0}',T(w)),halb:()=>Ü(A.dreh?'Kissen 1 bis {0} böse. Der Rest lieb!':'Kissen 1 bis {0} lieb. Der Rest böse!',h),schluss:()=>Ü('Letztes Foto! Alle lieb gucken!')}[A.a]?.()??T(A.a)}
+  geheim:()=>({zu:Ü('Alle Augen zu! Bei jedem Ton guckt ein Kissen kurz: erst 1, dann 2, dann 3 …'),reihe:A.dran===A.wer?Ü('Kissen {0}: Du! Beim Foto heimlich: {1}',wer(A.dran),T(A.gw)):Ü('Kissen {0}: Du nicht.',wer(A.dran)),auf:Ü('Augen auf!'),foto:Ü('Alle lieb gucken!'),rat:Ü('Wer war anders? Brauen hoch, wenn der Pfeil dort ist!')})[A.ph],wechsel:()=>Ü(A.teil?'Und jetzt: {0}':'Erst mal: {0}',T(w)),halb:()=>Ü(A.dreh?'Kissen 1 bis {0} böse. Der Rest lieb!':'Kissen 1 bis {0} lieb. Der Rest böse!',h),schluss:()=>Ü('Letztes Foto! Alle lieb gucken!')}[A.a]?.()??T(A.a)}
 function dazu(A){if(A.a==='witz')return stimme('Onkel Funk',WITZ[A.witz][A.teil]);if(A.a==='wechsel')return stimme(...DAZU[A.teil?G.nr%2:2]);if(A.a==='echo')return stimme('Onkel Funk','Das Publikum singt nach. Das Publikum seid ihr.');if(A.a==='zeig'&&A.t>2)return Ü('Kissen {0} lächelt ganz unschuldig.',wer(A.wer));
   const l=SPRUCH[A.a];return stimme(...l[G.nr%l.length])}
 /* In der Probe hängt alles an Kissen 1. Das sagt das Spiel auch */
@@ -349,15 +350,15 @@ let zeitbalken;function ruf(gross,klein='',zeit=null){const k=gross+'|'+klein+'|
 function anzeige(){const A=G.auf,B=G.buehne,sp=zustand==='spiel';$('oben').style.visibility=sp?'':'hidden';$('alles').classList.toggle('auftritt',sp&&!!B&&!!WIRT[B.h]&&B.t<B.d-.45);$('alles').classList.toggle('mitte',!sp||!A&&!B);
   if(sp){setze($('pkt'),G.punkte.toLocaleString(Sprache()));$('strom').style.transform=`scaleX(${G.strom/100})`;$('strom').style.background=G.strom<30?'#f0443c':'';setze($('uhr'),Math.min(G.alle,G.nr)+'/'+G.alle);
     if(G.pause)ruf(Ü('Ist da wer?'),Ü('Das Auge sieht nur Kissen.'));else if(B){const[a,[w,t]]=AUFTRITT[B.h];ruf(Ü(a),stimme(w,t,G.o.n))}else if(!A)ruf(Ü('Gleich geht es los.'),Ü('Macht einfach, was hier steht.'));
-    else if(A.fertig&&A.a==='geheim')ruf(Ü(A.richtig?'Erwischt! Es war Kissen {0}.':'Es war Kissen {0}. Keiner hat es gemerkt!',wer(A.wer)),stimme(...GUT.geheim));
+    else if(A.fertig&&A.a==='geheim')ruf(Ü(!A.tat?'Kissen {0} hatte das Geheimnis. Es blieb eins.':A.richtig?'Erwischt! Es war Kissen {0}.':'Es war Kissen {0}. Keiner hat es gemerkt!',wer(A.wer)),stimme(...GUT.geheim));
     else if(A.fertig){const[w,t]=A.lacht?['Frau Krall','Gelacht. Na gut. Dann spüle ich.']:(A.gut?GUT:FEHL)[G.host];ruf(A.gut?Ü(A.alle?'Klick! Alle drauf!':'Klick! Fürs Album.')+' +'+A.wert:Ü('Verwackelt!'),!A.gut&&verpennt(A)?Ü('Kissen 1 hält den Auslöser. Kissen 1 bist du.'):stimme(w,t))}
-    else ruf(ansage(A),G.starrt?Ü('Alle gucken zu dir. Du hältst den Auslöser!'):dazu(A),Math.max(0,1-A.t/A.frist))}
-  [...$('nummern').children].forEach((b,i)=>{b.style.visibility=sp&&B&&WIRT[B.h]&&B.t<B.d-.45?'hidden':'';b.classList.toggle('dran',sp&&!!A&&!A.fertig&&(A.a==='geheim'?(A.ph==='rat'?A.licht===i:(A.ph==='zu'||A.ph==='pst')&&A.wer===i):A.wer===i||A.mi&&Sofa.licht(A)===i));b.classList.toggle('weg',(G.P[i]?.weg||0)>.9)})}
+    else ruf(ansage(A),A.a==='geheim'&&(A.ph==='zu'||A.ph==='reihe')?(ton?'':Ü('Für diese Runde braucht ihr den Ton.')):G.starrt?Ü('Alle gucken zu dir. Du hältst den Auslöser!'):dazu(A),Math.max(0,1-A.t/A.frist))}
+  [...$('nummern').children].forEach((b,i)=>{b.style.visibility=sp&&B&&WIRT[B.h]&&B.t<B.d-.45?'hidden':'';b.classList.toggle('dran',sp&&!!A&&!A.fertig&&(A.a==='geheim'?(A.ph==='rat'?A.licht===i:A.ph==='reihe'&&A.dran===i):A.wer===i||A.mi&&Sofa.licht(A)===i));b.classList.toggle('weg',(G.P[i]?.weg||0)>.9)})}
 /* ---------- Ablauf ---------- */
 const MUSIK={geheim:'stille',oma:'oma',rost:'knister',krall:'weg',funk:'knister',argus:'kampf',dunkel:'stille',kerze:'stille',auge:'auge'};
 function klang(vor){const A=G.auf,B=G.buehne;if(G.fotos>vor.fotos){fx.klick();A.alle?fx.stufe(3):fx.perfekt(Math.min(7,G.serie-1));foto(true);if(A.a==='rettung')Musik.spiele(MUSIK.oma)}else if(G.fehl>vor.fehl){fx.autsch();foto(false)}
   else if(B&&B!==vor.B){({rost:fx.knurr,funk:fx.an,dunkel:fx.aus,kerze:fx.aus}[B.h]||fx.gong)();Musik.spiele(MUSIK[B.h])}
-  else if(A&&!A.fertig){if(A.umschalt){A.umschalt=false;A.a==='finale'?fx.klick():A.a==='geheim'?(A.ph==='auf'?fx.gong():A.ph==='rat'?fx.klick():fx.tick(.3)):fx.gut()}if(A.a==='tennis'&&A.ball!==vor.ball&&A.ball>=0)fx.klick();if(A.mi&&A.fest.size>vor.fest)fx.perfekt(Math.min(7,A.fest.size-1));if(A.k>vor.k&&uhr>tonT&&!A.mi){tonT=uhr+.22;fx.laden(Math.min(1,A.k))}}
+  else if(A&&!A.fertig){if(A.umschalt){A.umschalt=false;A.a==='finale'?fx.klick():A.a==='geheim'?(A.ph==='auf'?fx.gong():A.ph==='reihe'?fx.perfekt(Math.min(7,A.dran)):A.ph==='rat'?fx.klick():fx.tick(.3)):fx.gut()}if(A.a==='tennis'&&A.ball!==vor.ball&&A.ball>=0)fx.klick();if(A.mi&&A.fest.size>vor.fest)fx.perfekt(Math.min(7,A.fest.size-1));if(A.k>vor.k&&uhr>tonT&&!A.mi){tonT=uhr+.22;fx.laden(Math.min(1,A.k))}}
   Musik.druck(Math.min(1,G.nr/G.alle));Musik.eile(A?.a==='finale'?1.18:A&&!A.fertig&&A.t>A.frist*.7?1.08:1)}
 /* ---------- Unterschriften: Sie erzählen, was auf dem Bild wirklich los war. Über Leute wird nur nett geredet ---------- */
 const BILD={freundlich:['So seht ihr aus, wenn keiner Hunger hat.','Lächeln in Arbeit.'],kuchen:['Von diesem Kuchen gibt es nur noch dieses Foto.','Der Kuchen ist einfach weitergeflogen.'],halb:['Die eine Hälfte hat beim Würfeln gewonnen.','Am Ende wusste keiner mehr, auf welcher Seite er ist.'],staunen:['In diesem Moment kam die Stromrechnung.','Die Überraschung kam zu früh.'],
@@ -368,7 +369,7 @@ const BILD={freundlich:['So seht ihr aus, wenn keiner Hunger hat.','Lächeln in 
  luege:['Das Auge hat gelogen. Ihr habt es gemerkt.','Reingefallen. Das Auge kichert. Ohne Mund.'],wechsel:['Erst so, dann so. Erwischt beim So.','Genau zwischen zwei Gesichtern erwischt.'],finale:['Fünf Gesichter in zehn Sekunden. Ab jetzt ist das ein Beruf.','Der Film war schneller.'],schluss:['Alle drauf. Das Auge wollte schon immer mal vor die Kamera.','Das Auge war so aufgeregt, dass es gewackelt hat.'],rettung:['Eine Kerze und {0} Gesichter. Das reicht.','Dunkel. Aber gemütlich.'],geheim:['Einer war anders.','Einer war anders.']};
 const EIGEN={freundlich:'{0} kann gar nicht anders als nett.',boese:'{0} denkt an den Abwasch.',staunen:'{0} hat die Rechnung gesehen.',mund:'{0} singt schon die zweite Strophe.',links:'{0} hat nebenan Kuchen gehört.',rechts:'{0} hat nebenan Kuchen gehört.',ernst:'{0} ist innerlich voll dabei.',weg:'{0} ist nur kurz Kuchen holen.'};
 const KNAPP='In der letzten Sekunde. Wie jedes Jahr.';
-function unterschrift(A,gut){const da=bilder.map(b=>b.t[0]),n=G.o.n,x=A.ab;if(A.a==='geheim')return[A.richtig?'{0} hat heimlich etwas anderes gemacht. Ihr habt es gemerkt.':'{0} hat heimlich etwas anderes gemacht. Keiner hat es gemerkt.',nenne(A.wer)];if(A.lacht)return['{0} hat gelacht. Endlich.',nenne(A.wer)];if(gut&&x.length===1&&A.wer==null&&!(probe&&x[0].i===0)&&!da.includes(EIGEN[x[0].w])&&da.filter(t=>Object.values(EIGEN).includes(t)).length<3)return[EIGEN[x[0].w],nenne(x[0].i)];
+function unterschrift(A,gut){const da=bilder.map(b=>b.t[0]),n=G.o.n,x=A.ab;if(A.a==='geheim')return[!A.tat?'{0} hatte ein Geheimnis. Es ist bis heute eins.':A.richtig?'{0} hat heimlich etwas anderes gemacht. Ihr habt es gemerkt.':'{0} hat heimlich etwas anderes gemacht. Keiner hat es gemerkt.',nenne(A.wer)];if(A.lacht)return['{0} hat gelacht. Endlich.',nenne(A.wer)];if(gut&&x.length===1&&A.wer==null&&!(probe&&x[0].i===0)&&!da.includes(EIGEN[x[0].w])&&da.filter(t=>Object.values(EIGEN).includes(t)).length<3)return[EIGEN[x[0].w],nenne(x[0].i)];
   if(gut&&A.t>A.frist*.85&&!A.mi&&A.a!=='schluss'&&!da.includes(KNAPP))return[KNAPP];return[BILD[A.a][gut?0:1],A.wer!=null?nenne(A.wer):A.a==='rost'?n+1:n]}
 function foto(gut){const A=G.auf,k=el('canvas');k.width=256;k.height=200;const h=k.getContext('2d',{willReadFrequently:true}),f=plaetze.map((_,i)=>{const o={...fuehl(i)},w=A.schnapp?.[i]||G.P[i].W;for(const q in o)o[q]=q.startsWith('lid')?Math.random()<.08?1:0:w[q];return o});
   h.imageSmoothingEnabled=false;szene(h,{W:256,H:200,A,foto:true,f,fehl:!gut});
@@ -397,7 +398,7 @@ function titel(){gang++;stelle('titel');Viele.stopp();V.modus='';lass();rand();r
   gruppen:[{knoepfe:[['Los, alle aufs Sofa',()=>suche(),'haupt'],['Probieren ohne Kamera',probieren,'gift'],['Zurück zum Hauptmenü',()=>location.href='./','still']]},
   {titel:'Dauer und Laune',knoepfe:[wahl('Kurz','lang',false),wahl('Lang','lang',true),wahl('Gemütlich','frech',false),wahl('Frech','frech',true)]},
   einstellungen()],
-  fuss:['Lang dauert gut zwei Minuten, kurz eine.','Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert, außer ihr nehmt am Ende das Schlussfoto selbst mit.','Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.']})}
+  fuss:['Lang dauert knapp drei Minuten, kurz knapp zwei.','Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert, außer ihr nehmt am Ende das Schlussfoto selbst mit.','Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.']})}
 let titelbild=null;
 /* Leute fürs Titelbild: jeder mit eigener Miene */
 function besetze(n){G=Sofa.neu({n,bot:'echt',reihen:null});G.akt=0;F=[];setzeHin(n);G.P.forEach((p,i)=>{p.weg=0;Object.assign(p.W,leer(),[{freundlich:.9},{staunen:.8},{freundlich:.7,mund:.5},{boese:.8},{freundlich:1},{staunen:.9,mund:.6},{boese:.5},{freundlich:.8}][i%8])})}

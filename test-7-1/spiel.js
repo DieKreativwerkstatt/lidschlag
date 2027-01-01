@@ -181,7 +181,7 @@ async function parade(o,D){
   const m=vorrat(o.m,o.gegen);let alt=null;const fest=o.sicher?1+wuerfel()*(o.n-1)|0:-1; // sicher: mindestens eine Finte, nie gleich die erste Attacke
   for(let j=0;j<o.n;j++){
     const w=zufall(m.length>1?m.filter(x=>x!==alt):m);alt=w;
-    const zeig=o.gegen?GEGEN[w]:w,tausch=m.filter(x=>x!==w&&!x.includes('zu')),finte=!o.gegen&&tausch.length>0&&o.finte&&(j===fest||(fest<0||j>fest)&&wuerfel()<o.finte),falsch=finte?zufall(tausch):null; // nie „Augen zu“ antäuschen: Den Wechsel sähe dann keiner
+    let zeig=o.gegen?GEGEN[w]:w,tausch=m.filter(x=>x!==w&&!x.includes('zu')),finte=!o.gegen&&tausch.length>0&&o.finte&&(j===fest||(fest<0||j>fest)&&wuerfel()<o.finte),falsch=finte?zufall(tausch):null; // nie „Augen zu“ antäuschen: Den Wechsel sähe dann keiner
     const roh=(o.tempo||1.5)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.92**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
     let weit=1,t=0,war=ist(w),seit=war?-9:0,tick=0,aus=null,gezeigt=null,pz=G.pausen,luecke=0,frech=false;const dir=w.includes('links')?1:w.includes('rechts')?-1:0;
     // In der Geschichte liest man den Gegner. Drei Stufen je Ring: 0 mit Worten, 1 ohne Worte mit der Fratze im Ring, 2 nur noch mit dem Körperzeichen des Gegners.
@@ -189,6 +189,7 @@ async function parade(o,D){
     // Nach einem Fehler kommt die nächste Hilfe einmal zurück. Rost in der ersten Sendung, „sanft“ und „Große Schrift, mehr Zeit“ behalten die Worte, die Zweite Sendung hat nie welche
     const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_'),H=G.held,zt=ZEICHEN[D.d.name]||{},teil=m=>{const l=m.split('+'),mi=l.find(k=>k!=='links'&&k!=='rechts'),ri=l.find(k=>k==='links'||k==='rechts');return{l,mi,ri,zm:mi?zt[mi]:!mi&&ri?zt[ri]:null}};
     let rs=0;const tw=teil(w),neigt=tw.ri&&(tw.mi||!tw.zm),lernM=!!tw.zm&&!D.zk.has(tw.mi||tw.ri),lernR=neigt&&!H.neig;
+    if(lies&&lernM&&finte&&D.d.name!=='Rost'){finte=false;falsch=null} // erst das Zeichen kennenlernen, dann reinlegen lassen
     if(lies){H.sitzt??={};const wort=!zweite&&(sanft||Gross.an||D.d.name==='Rost'||tw.l.some(k=>(H.sitzt[k]||0)<2)||D.hilfW.has(w));
       rs=wort?0:tw.mi&&!tw.zm||lernM||lernR||D.hilf.has(w)?1:2;
       // Ein Rat vom vorigen Ring, der jetzt in die Irre führt, verschwindet
@@ -213,7 +214,7 @@ async function parade(o,D){
     G.p.ring=null;G.p.wurf=null;G.p.blickbild=null;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
     if(lies){G.p.zeichen=null;G.p.neig=0;((H.ringe??={})[D.d.name]??=[0,0,0])[rs]++;D.selbstN+=selbst?1:0;
       if(aus==='daneben'){if(rs===2)D.hilf.add(w);else if(rs===1&&!zweite)D.hilfW.add(w)}
-      else{for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1;if(tw.zm)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
+      else{for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1;if(tw.zm&&!o.gegen)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
     D.genau=aus==='perfekt'?Math.max(0,Math.min(1,1-(T-seit-.05)/weit)):null;
     const statt=aus==='daneben'?['boese','freundlich','staunen','mund','links','rechts'].find(q=>!w.includes(q)&&ist(q)):null;if(aus==='daneben')G.p.platsch=1;else{G.p.konter=1;G.p.konterDir=dir;fx.konter()}
     urteil(aus,w,D,aus==='gut'?(t>T+.05?'Knapp!':'Zu früh, zählt!'):aus==='daneben'?(statt?(finte&&statt===falsch?'Reingefallen!':Ü('Das war {0}!',Ü(GESEHEN[statt]))):seit>0?'Zu kurz gehalten!':'Nichts gesehen!'):D.genau>.8?'Auf den Punkt!':null,frech);D.genau=null;D.fort((j+1)/o.n);
@@ -523,6 +524,8 @@ let zweite=lese('zweite','0')==='1';const setzeZweite=v=>{zweite=v;merke('zweite
 function stumm(d){const lies=d.schritte.find(q=>q[0]==='lesen'&&q[2].z[0].lern);let erst=true;const ohne=z=>z.map(({lern,...q})=>q);
   return{...d,schritte:d.schritte.map(q=>{if(q[0]==='lesen')return['lesen',q[1],{...q[2],n:q[2].n+1,tempo:(q[2].tempo||3.1)*.86,z:ohne(q[2].z),los:q[2].los||'Den kennst du. Ich sag nichts.'}];
     if(lies&&erst&&q[0]==='parade'){erst=false;return['lesen',q[1],{n:3,tempo:3,z:ohne(lies[2].z),los:'Den kennst du. Ich sag nichts.'}]}return q})}}
+// Der Stand eines Kampfes. Geschichte und Kurzspiele teilen ihn sich, damit keinem etwas fehlt
+const neuesDuell=d=>({d,R:neuWertung(),patzer:0,zk:new Set,gesagt:new Set,hilf:new Set,hilfW:new Set,selbstN:0,selbstGut:0});
 const BRIEFE=['Ist da wer? Ich hab hier ein altes Radio. Es rauscht so freundlich.','Ich hatte mal ein Mädchen mit einer orangen Jacke. Die war ihr viel zu groß.','Sie sollte reinwachsen. Das hat sie bestimmt längst.','Abends leuchtet etwas auf eurer Seite. Ganz klein. Seid ihr das?','Ich hab das Lied nicht vergessen. Ich summe es beim Abwasch. Falsch, wie immer.','Die Fähre fährt schon lange nicht mehr. Ich geh trotzdem jeden Abend ans Ufer.','Siehst du den kleinen Stern? Ich hab doch gesagt: Ich guck auch.'];
 /* Nach jedem Brief schickt man ein Gesicht zurück. Ob es ankommt, hört man erst im nächsten: Sie merkt es am Radio */
 const ZWISCHEN=['Zwischen zwei Sendern spricht jemand. Ganz leise.','Da ist sie wieder, die Stimme im Rauschen.','Es knistert. Dann räuspert sich jemand.','Zwischen zwei Sendern, wie jeden Abend um diese Zeit.'],
@@ -565,7 +568,7 @@ async function leuchten(sek=9){const p=G.p,mix=(a,b,k)=>a+(b-a)*k;let t=0,weg=0,
   banner();p.schein=null;p.licht=1;fx.gong()}
 async function duell(d){
   G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
-  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0,zk:new Set,gesagt:new Set,hilf:new Set,hilfW:new Set,selbstN:0,selbstGut:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
+  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D=neuesDuell(d),lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
   // Umgeschaltet wird, wenn man nicht damit rechnet: einmal zwischen zwei Aufgaben, einmal mitten in einer. Bei Oma Edda bleibt es ruhig
   const ernst=d.name==='Das Auge',erstes=!enden.length&&!G.dauer,wo=d.sanft||erstes&&G.kap<3?-1:1+zufall([...Array(N-2).keys()]);D.ueber=d.sanft||ernst||erstes?0:1; /* Beim ersten Mal lernt man die Gegner erst kennen: falsche Kanäle ab Kapitel 4, höchstens einer je Kampf */ // im Finale gibt es keine Scherzkanäle, nur Kanal 0
   $('stufen').innerHTML=d.schritte.map(()=>'<i></i>').join('');$('stufen').hidden=false;
@@ -702,7 +705,7 @@ async function dauer(art='dauer'){$('anmachen').hidden=true;
     if(mitGesicht()&&await wahl('Noch eine Probe? Eine Minute, jede Miene zweimal. Danach steht da, wie gut ich dich erkenne.','Probe machen','Heute nicht')===0){if(id!==G.lauf)return;await probelauf()}if(id!==G.lauf)return;
     if(await wahl('Gleich losspielen?','Losspielen','Zum Titel')===0){G.blitz=true;starte(1)}else titel();return}
   if(mitGesicht()&&(!Eingabe.messen.hat()||G.messen)){K.szene('halde',{an:1,mina:1});await messend(einmessen)()}else await messend(begruesse)();if(id!==G.lauf)return;
-  const D={d:{name:''},R:neuWertung(),patzer:0,fort(){}},tag=art==='tag'?heute():null;let orte=ORTE;
+  const D=Object.assign(neuesDuell({name:''}),{fort(){}}),tag=art==='tag'?heute():null;let orte=ORTE;
   const tagErst=()=>{try{const e=JSON.parse(lese('tagerst','null'));return e?.nr===tag.nr?e:null}catch{return null}},ersterLauf=tag&&!tagErst();if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:0}));
   if(tag){saat(tag.nr);orte=mischeOrte();const k=zufall(Object.keys(ROEHREN));L[k]=true;Musik.spiele('kampf');K.szene('halde',{an:1,mina:1});await titelkarte('Tagesglotzen',`${tag.text}\n${Ü('Röhre des Tages: {0}. {1}',Ü(ROEHREN[k][0]),Ü(ROEHREN[k][1]))}`,3)}
   const mini=art==='minute',rekordAlt=liste(art)[0]?.p||0,nr=Date.now();let mnr=0;if(mini){Post.frisch();mnr=forderung?.nr||1+Math.random()*9e8|0;saat(mnr)}if(mini||!tag&&rekordAlt)orte=mischeOrte();if(art==='dauer')G.sichere=()=>{const P=Math.round(D.R.punkte);if(D.R.tat>1&&P>0)eintrag('dauer',nr,P,D.runde||1)};

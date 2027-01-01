@@ -1,8 +1,6 @@
 /* Texte zu „Käfer melden“. Reihenfolge: Deutsch, en, fr, nl, pl, ro, it, es, pt. Was es schon gibt, bleibt */
 for(const[d,...u]of[
 ["Blickduell", "Staring duel", "Duel de regards", "Staarduel", "Pojedynek na spojrzenia", "Duel de priviri", "Duello di sguardi", "Duelo de miradas", "Duelo de olhares"],
-["Käfer melden", "Report a bug", "Signaler un bug", "Kever melden", "Zgłoś robaka", "Raportează un gândac", "Segnala un baco", "Avisar de un bicho", "Comunicar um bicho"],
-["Mina: „Ein Käfer! Wo hat er dich gezwickt?“", "Mina: “A bug! Where did it pinch you?”", "Mina : « Un bug ! Où est-ce qu'il t'a pincé ? »", "Mina: “Een kever! Waar heeft hij je geknepen?”", "Mina: „Robak! Gdzie cię uszczypnął?”", "Mina: „Un gândac! Unde te-a ciupit?”", "Mina: «Un baco! Dove ti ha pizzicato?»", "Mina: «¡Un bicho! ¿Dónde te ha picado?»", "Mina: «Um bicho! Onde é que te picou?»"],
 ["Käfer melden", "Report a bug", "Signaler un bug", "Kever melden", "Zgłoś robaka", "Raportează un gândăcel", "Segnala un baco", "Avisar de un bicho", "Comunicar um bicho"],
 ["Mina: „Ein Käfer! Wo hat er dich gezwickt?“", "Mina: “A bug! Where did it pinch you?”", "Mina : « Un bug ! Où est-ce qu'il te pince ? »", "Mina: “Een kever! Waar heeft hij je geknepen?”", "Mina: „Robak! Gdzie cię uszczypnął?”", "Mina: „Un gândăcel! Unde te-a ciupit?”", "Mina: «Un baco! Dove ti ha pizzicato?»", "Mina: «¡Un bicho! ¿Dónde te ha picado?»", "Mina: «Um bicho! Onde é que te picou?»"],
 ["Die Kamera sieht mich nicht", "The camera can't see me", "La caméra ne me voit pas", "De camera ziet me niet", "Kamera mnie nie widzi", "Camera nu mă vede", "La fotocamera non mi vede", "La cámara no me ve", "A câmara não me vê"],
