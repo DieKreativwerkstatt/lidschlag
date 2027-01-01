@@ -6,7 +6,7 @@ Zwei Fassungen sind online: die neue **7.1 Beta** und die **7.0**. Jede hat ihr 
 
 ## Volles Programm 7.1 Beta
 
-**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/7-1/)** · [Trailer, 1 Minute](medien/7-1/trailer-volles-programm-7-1.mp4) · [Hochformat, 24 Sekunden](medien/7-1/trailer-volles-programm-7-1-hoch.mp4) · in English: [Trailer](medien/7-1/trailer-volles-programm-7-1-en.mp4), [Vertical](medien/7-1/trailer-volles-programm-7-1-hoch-en.mp4)
+**[Jetzt spielen](https://diekreativwerkstatt.github.io/lidschlag/7-1/)** · [Trailer, 1 Minute](https://diekreativwerkstatt.github.io/lidschlag/medien/7-1/trailer-volles-programm-7-1.mp4) · [Hochformat, 24 Sekunden](https://diekreativwerkstatt.github.io/lidschlag/medien/7-1/trailer-volles-programm-7-1-hoch.mp4) · in English: [Trailer](https://diekreativwerkstatt.github.io/lidschlag/medien/7-1/trailer-volles-programm-7-1-en.mp4), [Vertical](https://diekreativwerkstatt.github.io/lidschlag/medien/7-1/trailer-volles-programm-7-1-hoch-en.mp4)
 
 In Grauwasser guckt keiner mehr den anderen an. Dann findet Mina auf Halde 9 einen Fernseher, der zurückguckt. Mit Bollerwagen, einem Hund, der nur so tut, und einer Oma, der die Gesichter fehlen, geht es quer durch die Stadt bis zum großen Auge.
 
