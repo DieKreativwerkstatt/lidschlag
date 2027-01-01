@@ -73,6 +73,8 @@ button.haupt{background:var(--glut);color:#241333;font-size:27px}
 #wahl button span{position:relative}
 #wahl button::before{content:"";position:absolute;inset:0;background:#b04e5e;transform-origin:0 0;transform:scaleX(var(--k,0))}
 #wahl button:last-child::before{transform-origin:100% 0}
+@media(hover:hover) and (pointer:fine){.tastend #feld:not(.blick) #wahl button span::before{content:'1 ';opacity:.55}.tastend #feld:not(.blick) #wahl button:last-child span::before{content:'2 '}}
+#start #warnung{font-size:17px;line-height:1.05}#warnung #hinLink{padding:6px 0}#anmachen small{display:block;margin-top:22px;max-width:30em;font:400 18px/1.1 VT323,monospace;opacity:.85;text-wrap:balance}
 #passe{width:100%;min-height:56px}
 #tasten{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #tasten button{padding:4px 2px;font-size:20px;touch-action:none;min-height:46px}
@@ -145,8 +147,8 @@ body{background:var(--pflaume)}
 /* Kleine und quer gehaltene Handys: Startknöpfe ins erste Bild, die Flaggen rutschen darunter. Der Warnhinweis bleibt davor. Sonst ändert sich nichts */
 @media(orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:480px){
 #spiel:not(:has(#titel[hidden])) #start{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-#spiel:not(:has(#titel[hidden])) #start>*{order:3;margin:0!important}#start>#worum{order:0!important;font-size:19px;line-height:1.02}#start>#worum+#sprachen{order:2!important}#start>#sprachen+p{order:1!important;font-size:16px;line-height:1}#start>#sprachen+p+.reihe{order:1!important}#start>#gemeinsam{order:1!important}
-#spiel:not(:has(#titel[hidden])) #start>.reihe:not(#sprachen){gap:6px}#spiel:not(:has(#titel[hidden])) #start>#sprachen+p+.reihe button,#gemeinsam button{font-size:17px;padding:8px 9px;min-height:44px}}
+#spiel:not(:has(#titel[hidden])) #start>*{order:3;margin:0!important}#start>#worum{order:0!important;font-size:19px;line-height:1.02}#start>:is(#haupt,#meldung,#gemeinsam,#neben){order:1!important}#start>:is(#warnung,#sprachen){order:2!important}
+#spiel:not(:has(#titel[hidden])) #start>.reihe:not(#sprachen){gap:6px}#spiel:not(:has(#titel[hidden])) #haupt button,#gemeinsam button{font-size:17px;padding:8px 9px;min-height:44px}}
 /* Startseite: oben bleibt alles, wie es war. Darunter vier große Knöpfe, der Rest liegt hinter „Mehr Spielarten“ und dem Zahnrad */
 #zahn{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));width:44px;min-height:44px;padding:0;background:#170d22cc;box-shadow:none;z-index:4}#zahn svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:miter}#zahn[aria-expanded=true]{color:var(--glut)}#zahn.sel{outline:4px solid var(--creme);outline-offset:2px}
 #titel[hidden]~#zahn{display:none}#titel span{padding-left:60px}
@@ -156,7 +158,7 @@ body{background:var(--pflaume)}
 #spiel:not(:has(#titel[hidden])) :is(#neben,#mehr){display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}:is(#neben,#mehr) button{font-size:19px;padding:8px 6px;text-wrap:balance}#spiel:not(:has(#titel[hidden])) #neben button{background:#3a1c48}#weiterKap{grid-column:1/-1}#spiel:not(:has(#titel[hidden])) #neben{grid-template-columns:repeat(3,minmax(0,1fr))}#spiel:not(:has(#titel[hidden])) #neben button{padding:8px 4px;min-height:52px;font-size:18px}#spiel:not(:has(#titel[hidden])) #neben button:not(#weiterKap){flex-direction:column;gap:5px;justify-content:flex-start}@media(max-height:700px){#spiel:not(:has(#titel[hidden])) #neben button:not(#weiterKap):not(#a)::before{display:none}#spiel:not(:has(#titel[hidden])) #neben button:not(#weiterKap){justify-content:center}}#spiel:has(#titel[hidden]) :is(#codeKnopf,#arten,#sehe){display:none}
 /* Pause in der Geschichte: derselbe Aufbau wie die Startseite */
 #spiel:has(#titel[hidden]) #start{display:flex;flex-direction:column;gap:9px}#spiel:has(#titel[hidden]) #start>*{order:3;margin:0!important;max-width:560px}#spiel:has(#titel[hidden]) #start>#meldung{order:0;font:400 27px/1.05 "Jersey 15",monospace;color:#fbd28a}#spiel:has(#titel[hidden]) #start>:is(#haupt,#mehrFach){order:1;width:100%}#spiel:has(#titel[hidden]) #start>:is(#neben,.nurtitel){display:none}
-#spiel:has(#titel[hidden]) :is(#haupt,#mehr){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}#spiel:has(#titel[hidden]) #haupt button{grid-column:1/-1;font-size:22px;min-height:52px}#spiel:has(#titel[hidden]) #mehr button{min-height:52px;font-size:20px}#spiel:has(#titel[hidden]) #mehr button:last-child:nth-child(odd){grid-column:1/-1}#spiel:has(#titel[hidden]) #einst{width:100%;background:#3a1c48}#spiel:has(#titel[hidden]) #einst[aria-pressed=true]{background:var(--gift);color:#241333}#spiel:has(#titel[hidden]) #start>#sprachen+p{order:4!important}
+#spiel:has(#titel[hidden]) :is(#haupt,#mehr){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}#spiel:has(#titel[hidden]) #haupt button{grid-column:1/-1;font-size:22px;min-height:52px}#spiel:has(#titel[hidden]) #mehr button{min-height:52px;font-size:20px}#spiel:has(#titel[hidden]) #mehr button:last-child:nth-child(odd){grid-column:1/-1}#spiel:has(#titel[hidden]) #einst{width:100%;background:#3a1c48}#spiel:has(#titel[hidden]) #einst[aria-pressed=true]{background:var(--gift);color:#241333}#spiel:has(#titel[hidden]) #start>#warnung{order:4!important}
 :is(#haupt,#gemeinsam) button{text-wrap:balance}#einstellungen{max-width:560px}#einstellungen>.reihe:not([hidden]){display:grid!important;grid-template-columns:repeat(3,1fr);width:100%}#einstellungen>.reihe button{font-size:19px;padding:8px 4px;text-wrap:balance}#einstellungen>#mienenwahl{grid-template-columns:1fr 1fr}:is(#einstZu,#voll2){width:100%}#kapitelwahl button{min-width:44px;flex:1;max-width:64px}
 @media(orientation:portrait) and (max-width:720px){#spiel:not(:has(#titel[hidden])) #start>#gemeinsam{margin-top:-2px}}
 /* Spielen mit Tasten: größeres Bild, neun gleich große Tasten. Auf kleinen und quer gehaltenen Handys bleibt alles, wie es war */
@@ -179,6 +181,7 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 #tasten button{overflow:hidden}
 @media(max-width:360px),(orientation:landscape) and (max-width:740px){#tasten{gap:4px}#tasten button{font-size:15px;padding:4px 0}}
 </style>
+<style>@media(orientation:portrait) and (max-width:720px) and (min-height:780px){body:not(.frei):not(.gross) #tasten button{min-height:clamp(46px,7.6svh,72px);font-size:20px!important}}</style>
 <style>#abspann{position:fixed;inset:0;z-index:19;background:#0b0712;color:#fff3cf;overflow:hidden;transition:opacity 1.3s}#abspann[hidden]{display:none}#abspann.aus{opacity:0}
 #abspann canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(56%,75vw);min-height:42%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;-webkit-mask-image:linear-gradient(transparent,#000 26%);mask-image:linear-gradient(transparent,#000 26%)}
 #abspann .himmel{position:absolute;inset:0 0 34%;overflow:hidden;padding:0 max(18px,env(safe-area-inset-left));-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 82%,transparent)}
@@ -192,6 +195,30 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 #abspann canvas{filter:none;transition:filter 3s}#abspann.hell canvas{filter:brightness(1.18) saturate(1.1)}
 #abspann .reihe{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}#abspann .reihe button{min-height:46px;padding:6px 12px;background:#170d22b8;border-color:#f0a06299}
 @media(orientation:landscape){#abspann canvas{right:auto;width:52%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent)}#abspann .himmel{inset:0 0 0 50%}#abspann .karte.titel strong{font-size:clamp(28px,4.9vw,76px)}}@media(orientation:landscape) and (max-height:480px){#abspann .rolle{font-size:22px}#abspann .karte strong{font-size:36px}}@media(prefers-reduced-motion:reduce){#abspann *{transition:none!important}}</style>
+<style>/* Computer: alles auf einen Blick. Gegner, Ansage, Text und Antworten stehen untereinander im Bild, daneben groß das eigene Gesicht */
+@media(min-aspect-ratio:5/4) and (min-height:621px){
+#spiel:has(#titel[hidden]):not(#a){--b:min(62%,calc(110vh/var(--z,1)));--h:22%;position:relative;display:block}.gross #spiel:has(#titel[hidden]):not(#a){--h:27%}
+#spiel:has(#titel[hidden]):not(#a) #bild{position:absolute;left:0;top:0;width:var(--b);height:calc(100% - var(--h));max-height:none}
+#spiel:has(#titel[hidden]):not(#a) #feld{position:static;overflow:visible;height:100%;margin-left:var(--b);padding-top:22px}
+#spiel:has(#titel[hidden]):not(#a) #oben{position:static;display:flex;flex-direction:column;justify-content:flex-start}.frei #spiel:has(#titel[hidden]):not(#a) #oben{justify-content:center}
+#spiel:has(#titel[hidden]):not(#a) #start{inset:0 0 0 var(--b)}#spiel:has(#start:not([hidden])):has(#titel[hidden]) #wahl{display:none}
+#spiel:has(#titel[hidden]):not(#a) #text{position:absolute;left:0;bottom:0;width:var(--b);height:var(--h);min-height:0;max-height:none;padding:12px 22px 8px;background:var(--pflaume);border-top:4px solid var(--rand)}
+#spiel:has(#titel[hidden]):not(#a) #wer{font-size:28px;min-height:0;margin:0 0 5px}#spiel:has(#titel[hidden]):not(#a) #satz{font-size:29px;line-height:1.04;text-wrap:pretty}#spiel:has(#titel[hidden]):not(#a) #satz.lang{font-size:25px!important}
+#spiel:has(#titel[hidden]):not(#a) #wink{position:absolute;right:22px;top:14px;max-width:62%;margin:0;color:#d8cdc6}#spiel:has(#titel[hidden]):not(#a) #wer:empty+#satz:not(:empty){padding-top:22px}
+#spiel:has(#titel[hidden]):not(#a) #wahl{position:absolute;left:0;bottom:var(--h);width:var(--b);padding:0 16px 14px;z-index:3}#spiel:has(#titel[hidden]):not(#a) #wahl button{min-height:66px;font-size:28px;outline-offset:3px}
+#spiel:has(#titel[hidden]):not(#a) #auftrag{left:0;right:0;bottom:0;width:auto;transform:none;margin:0;padding:7px 22px 9px;background:#0b0712f0}
+#spiel:has(#titel[hidden]):not(#a) #tv{width:100%}#spiel:has(#titel[hidden]):not(#a) #tv canvas{width:min(100%,calc((100vh/var(--z,1) - 350px)*1.2));margin:0 auto}.frei #spiel:has(#titel[hidden]):not(#a) #tv canvas{width:min(100%,calc(74vh/var(--z,1)))}
+#spiel:has(#titel[hidden]):not(#a) #toast{left:var(--b);top:0;bottom:auto}}
+/* Schild am Hals und Ansage kommen sich nicht in die Quere: Die Szene rückt ein Stück hoch, unten ist dort ohnehin Nacht */
+#bild[data-s=tor] #szene{top:-2%}
+@media(orientation:portrait) and (max-width:720px){#bild[data-s=tor] #szene{top:-7%}#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}
+/* Erfolgsmeldung neben dem Fernseher, nicht über „Mina hilft noch“ */
+body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #tv:has(#helfer:not([hidden])) canvas{width:82%}body:not(.frei) #helfer{font-size:17px;margin-top:4px}body:not(.frei) #punkte{margin-top:5px}
+/* Der Spiegel beginnt unter den Knöpfen */
+#bild[data-s=spiegel]{background:#241333}#bild[data-s=spiegel] #szene{top:calc(58px + env(safe-area-inset-top,0px));height:calc(100% - 58px - env(safe-area-inset-top,0px))}}
+@media(orientation:portrait) and (max-height:600px){#bild[data-s=tor] #szene{top:-13%}}
+@media(orientation:landscape) and (max-height:620px){.frei #feld:has(#wahl:not([hidden])) #text{flex-shrink:0;min-height:0}.frei #feld:has(#wahl:not([hidden])) #tv canvas{width:22vh!important}.frei #feld:has(#wahl:not([hidden])) #punkte{display:none}.frei #feld:has(#wahl:not([hidden])) #oben{gap:8px}#bild[data-s=tor] #szene{top:-6%}#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}}
+</style>
 </head>
 <body>
 <main id="spiel">
@@ -216,12 +243,12 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 <div id="tasten" hidden></div>
 <div id="start">
 <p id="worum">Du bist ein alter Fernseher. Keine Arme, keine Beine, nur ein Gesicht. Gespielt wird mit deinem: böse gucken, freundlich gucken, nicht blinzeln.</p>
-<div id="sprachen" class="reihe" role="group" aria-label="Sprache"></div>
-<p class="klein" style="margin:0">Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen. <a id="hinLink" href="hinweise.html" style="color:#b4e6c6">Hinweise und Datenschutz</a> Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.</p>
 <div class="reihe" id="haupt"><button data-p="play" data-u="gleich zum Kettenhund" id="mitGesicht" class="haupt">Sofort loslegen</button><button data-p="buch" data-u="von Anfang an" id="mitStory">Geschichte spielen</button></div>
-<div class="reihe" id="gemeinsam"><button data-p="zwei" id="zuZweit">Zu zweit auf der Rolle</button><button data-p="sofa" id="aufsSofa">Alle aufs Sofa (3 bis 8)</button></div>
 <p id="meldung" role="status" hidden></p>
+<div class="reihe" id="gemeinsam"><button data-p="zwei" id="zuZweit">Zu zweit auf der Rolle</button><button data-p="sofa" id="aufsSofa">Alle aufs Sofa (3 bis 8)</button></div>
 <div class="reihe" id="neben"><button data-p="tasten" id="mitTasten">Mit Tasten spielen</button><button data-p="mehr" id="mehrAuf" aria-expanded="false" aria-controls="mehrFach">Mehr Spielarten</button><button id="link" hidden>Link kopieren</button></div>
+<p id="warnung" class="klein" style="margin:0">Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen. <a id="hinLink" href="hinweise.html" style="color:#b4e6c6">Hinweise und Datenschutz</a> Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.</p>
+<div id="sprachen" class="reihe" role="group" aria-label="Sprache"></div>
 <p id="vollhinweis" class="klein" style="margin:0" hidden>Für Vollbild: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.</p>
 <div id="mehrFach"><div class="reihe" id="mehr"></div>
 <div class="reihe" id="kapitelwahl"></div>
@@ -254,22 +281,22 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 <p class="klein nurtitel">Dein Kamerabild wird nur auf diesem Gerät ausgewertet, nicht gespeichert und nicht verschickt. Nach dem ersten Tippen brauchst du keine Hände mehr.</p>
 </div>
 </section>
-<button id="anmachen" hidden><span>Antippen: Fernseher an</span></button>
+<button id="anmachen" hidden><span>Antippen: Fernseher an</span><small>Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen.</small></button>
 <section id="hinweis" hidden><button id="hinZu" class="haupt">Zurück zum Spiel</button><div id="hinText"></div></section>
 <video id="wachfilm" playsinline muted aria-hidden="true"></video>
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
 <script src="sprachen.js?v=a29e83dd" integrity="sha256-op6D3QAUpxJgKk3Bn3McQbm8Jc3oJq0lw7mS7FBkLU0="></script>
-<script src="geschichte-texte.js?v=c7e24574" integrity="sha256-x+JFdNbl7yFjt8lVBWQO2peDGxWm/VbE0nuKThVJXWw="></script>
+<script src="geschichte-texte.js?v=a8074fee" integrity="sha256-qAdP7lCq0Ovd2JI8Fg6dSmNUeSOEY2oZG5cJqNbQPQo="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="bilder.js?v=8f630aae" integrity="sha256-j2MKrr40Jy7OpMdfAAIGOuPqciYO0JDen1aRFXWeFgA="></script>
+<script src="bilder.js?v=09fc6d19" integrity="sha256-CfxtGeJblxVxVhzO3OHLeCzDj3H9vhf4E52DUjWMg80="></script>
 <script src="musik.js?v=8f7d2dbc" integrity="sha256-j30tvLe6z/CvXEmxhk4VNpEzYPSB/njMHRafVrD1eVk="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
 <script src="echt.js?v=a3b58c04" integrity="sha256-o7WMBGGL37oBRr+Y3191XTNr6n7Pn7YEHlM3Py3wTcM="></script>
 <script src="lader.js?v=122dfb96" integrity="sha256-Ei37lhKXEFHwWZ+Bv3O5WWnQVe/QpJtjGSs48ILOr5g="></script>
 <script src="helfer.js?v=ffcbed13" integrity="sha256-/8vtEwhFmHIW3R3KtnPJuvrjfp3DhmtIaFGYWbLynF4="></script>
 <script src="gesicht.js?v=cfa4a2ae" integrity="sha256-z6Sirh3h+Ei2oHpLAbPnZ5tmN9gXbzuvsD8HabuD1vg="></script>
-<script src="geschichte.js?v=a9aabc1e" integrity="sha256-qaq8HqJitO52wj50Ahbpwjd0W83rHUDnvVwj8uSzNI0="></script>
+<script src="geschichte.js?v=6fd7d7dc" integrity="sha256-b9fX3KLiM1Mywk11CJMgw60PwG1Z2ZMzW3eZrJPySIo="></script>
 <script src="hinweise.js?v=34836611" integrity="sha256-NINmEYTeduP8FphXa+VtSFg278yK8tG6aafplEotjyU="></script>
 <script src="name-texte.js?v=2bbd30b3" integrity="sha256-K70ws8OY2136mgf5r8jBXgaeVJaMCKIoTCzNc4eTaKI="></script>
 <script src="name.js?v=cd112d38" integrity="sha256-zREtOBlF14QRY/DF+Nzvw4apmzniiyE4N6DtQsdduBo="></script>
@@ -281,7 +308,7 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 <script src="mitwirkende-texte.js?v=5c29c5a3" integrity="sha256-XCnFo3R6pKrik2QSNOAEsTOY+a1EgZ6sPJmxDp5yrSM="></script>
 <script src="mitwirkende.js?v=b05c37f6" integrity="sha256-sFw39qLHtq1KLHydJg6hlpIRFdAcbAMvbSYg7mEJl1Y="></script>
 <script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
-<script src="spiel.js?v=a078d1d6" integrity="sha256-oHjR1gVyvhlnEVk97noRvcBknirJnIHMmwaQRH2yGsY="></script>
+<script src="spiel.js?v=a7bb99d4" integrity="sha256-p7uZ1ByMrxx9fe/ViSSDOqesnFNM61TG5N9kCY07+YY="></script>
 <script src="start.js?v=452f5444" integrity="sha256-RS9URFiGlp839HLQ5b2WgnmSxaj5MrDsBKvXQKc7aKc="></script>
 </body>
 </html>

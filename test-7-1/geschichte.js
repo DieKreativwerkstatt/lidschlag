@@ -12,12 +12,17 @@ const GEDANKEN={
 const KAPITEL=[
 {t:'Halde 9',async lauf(k){
   k.szene('halde',{an:0});k.musik('titel');
-  await k.sag('','Grauwasser. Eine Stadt am Fluss, die nach Schwefel riecht und nie ganz dunkel wird.');
-  await k.sag('','Auf Halde 9 liegt ein alter Fernseher. Kein Stecker, kein Programm, seit elf Jahren.');
-  await k.sag('','Heute Nacht geht er an.');
-  k.p.an=1;k.fx('an');await k.warte(1.2);k.p.mina=1;
-  await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');
+  const stadt='Grauwasser. Eine Stadt am Fluss, die nach Schwefel riecht und nie ganz dunkel wird.',halde='Auf Halde 9 liegt ein alter Fernseher. Kein Stecker, kein Programm, seit elf Jahren.',tasten=k.tasten();
+  if(tasten){ // Mit Tasten gibt es kein Einmessen. Darum spielt man hier gleich los, die Stadt kommt danach
+    await k.sag('',halde);k.szene('nah',{an:0});await k.wecken();k.gleite('mina',1,.5);
+    await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');await k.vormachen();
+  }else{
+    await k.sag('',stadt);await k.sag('',halde);await k.sag('','Heute Nacht geht er an.');
+    k.p.an=1;k.fx('an');await k.warte(1.2);k.p.mina=1;
+    await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');
+  }
   if(await k.frage('Mina beugt sich ganz nah an die Scheibe. Hast du mich verstanden?'))await k.sag('Mina','Er nickt! Ein Fernseher, der nickt.');else await k.sag('Mina','Du schüttelst den Kopf? Dann hast du mich ja verstanden.');
+  if(tasten){k.szene('halde',{an:1,mina:1});await k.sag('',stadt)}
   await k.sag('Mina','Keine Arme, keine Beine. Macht nichts. Ich hab einen Bollerwagen.');
   if(!k.tasten()){await k.sag('Mina','Aber erst mal gucken, ob du noch gucken kannst.');await k.einmessen();await k.sag('Mina','Gucken kannst du. Beim Starren einfach die Augen offen lassen, bis der Balken voll ist.')}
   await k.sag('Mina','Du bist der Einzige, der noch schauen kann. Also kommst du mit.');

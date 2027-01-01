@@ -53,6 +53,8 @@ const messen={start(i){Z.P.forEach((p,j)=>{if(i===undefined||i===j)p.proben=[]})
   const d=l.map(r=>r.m.map((v,i)=>v-p.ruhe[i])).sort((a,b)=>lg(b)-lg(a)),m=mittel(d.slice(0,Math.max(3,d.length/3|0)));
   if(lg(m)<.09||M.some(q=>q!==was&&dot(m,STD[q])/(lg(m)*lg(STD[q]))>Math.max(.6,dot(m,STD[was])/(lg(m)*lg(STD[was])))))return false;p.muster[was]=m.map(v=>v*.85);return true})}};
 let versucht=false;const lade=fort=>laedt??=(async()=>{if(!versucht){versucht=true;hilf=await Helfer.lade(2,fort)}if(!hilf)lm??=await Lader.lade(2,fort)})().catch(e=>{laedt=null;throw e});
+/* Auf iPhones bricht das Abspielen manchmal ab, wenn kurz vorher noch ein anderes Bild lief: dann zweimal kurz warten und noch mal */
+async function spielAb(v,gilt){for(let i=0;;i++)try{return await v.play()}catch(e){if(!gilt())return;if(i>1||e.name!=='AbortError')throw e;await new Promise(ok=>setTimeout(ok,250))}}
 async function kamera(){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('keine Kamera');
   stopp();const r=runde,s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});
@@ -60,7 +62,7 @@ async function kamera(){
   if(r!==runde){s.getTracks().forEach(t=>t.stop());return false}
   if(document.hidden){s.getTracks().forEach(t=>t.stop());await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));return r===runde?kamera():false} // App gewechselt, während gefragt wurde
   strom=s;wache.an(s);s.getVideoTracks()[0].onended=()=>{if(strom===s){stopp();Z.beiEnde?.()}};
-  video=document.getElementById('kamera');video.srcObject=strom;await video.play();if(r!==runde)return false;Z.modus='kamera';return true
+  video=document.getElementById('kamera');video.srcObject=strom;await spielAb(video,()=>r===runde);if(r!==runde)return false;Z.modus='kamera';return true
 }
 function stopp(){runde++;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;vertraut.vergiss();if(video)video.srcObject=null;Z.modus='tasten'}
 return{Z,M,taste,helfer:()=>!!hilf,takt,nimm,ordne,lade,kamera,stopp,messen,lm:()=>lm,lies,regung};

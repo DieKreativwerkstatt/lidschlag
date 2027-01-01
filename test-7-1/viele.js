@@ -41,17 +41,19 @@ function lade(fort=()=>{}){return bereit??=(async()=>{
 function rechne(a,weg=[]){return arbeiter?new Promise((ok,nein)=>{antwort=d=>{antwort=null;d.fehler?nein(Error(d.fehler)):ok(d)};arbeiter.postMessage(a,weg)}):(async()=>{const t=performance.now(),r=await rechner.rechne(a);return{...r,ms:performance.now()-t}})()}
 /* ---------- Kamera ---------- */
 function stopp(){lauf++;ruht=false;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;if(video)video.srcObject=null;V.an=false}
+/* Auf iPhones bricht das Abspielen manchmal ab, wenn kurz vorher noch ein anderes Bild lief: dann zweimal kurz warten und noch mal */
+async function spielAb(v,gilt){for(let i=0;;i++)try{return await v.play()}catch(e){if(!gilt())return;if(i>1||e.name!=='AbortError')throw e;await new Promise(ok=>setTimeout(ok,250))}}
 async function kamera(wunsch={facingMode:{ideal:V.seite}}){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('keine Kamera');stopp();const ich=lauf;
   const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...wunsch,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
   if(ich!==lauf){s.getTracks().forEach(t=>t.stop());return false}
   if(document.hidden){s.getTracks().forEach(t=>t.stop());await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));return ich===lauf?kamera(wunsch):false} // App gewechselt, während gefragt wurde: erst beim Zurückkommen an
   strom=s;wache.an(s);const t=s.getVideoTracks()[0];t.onended=()=>{stopp();V.beiEnde?.()};const f=t.getSettings?.().facingMode;if(f)V.seite=f;V.geraet=t.getSettings?.().deviceId;
-  video=document.getElementById('kamera');video.srcObject=s;await video.play();if(ich!==lauf)return false;neu();V.an=true;return true}
+  video=document.getElementById('kamera');video.srcObject=s;await spielAb(video,()=>ich===lauf);if(ich!==lauf)return false;neu();V.an=true;return true}
 /* App gewechselt: Die Kamera geht wirklich aus, die Leute und ihre Plätze bleiben gemerkt. weiter() holt sie wieder */
 let ruht=false,ruhNr=0;function ruh(){if(!V.an)return;ruht=true;ruhNr++;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;if(video)video.srcObject=null}
 async function weiter(){if(!ruht)return false;ruht=false;const ich=lauf,nr=ruhNr,alt=()=>ich!==lauf||nr!==ruhNr,s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(V.geraet?{deviceId:{ideal:V.geraet}}:{facingMode:{ideal:V.seite}}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
-  if(alt()){s.getTracks().forEach(t=>t.stop());return false}strom=s;wache.an(s);s.getVideoTracks()[0].onended=()=>{stopp();V.beiEnde?.()};video.srcObject=s;try{await video.play()}catch(e){if(alt())return false;throw e}letzte=-1;return true}
+  if(alt()){s.getTracks().forEach(t=>t.stop());return false}strom=s;wache.an(s);s.getVideoTracks()[0].onended=()=>{stopp();V.beiEnde?.()};video.srcObject=s;await spielAb(video,()=>!alt());if(alt())return false;letzte=-1;return true}
 /* Vorne oder hinten. Webcams am Rechner kennen kein vorne und hinten, dort geht es reihum */
 async function wechsel(){
   const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(l.length<2)return'eine';

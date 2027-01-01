@@ -429,7 +429,7 @@ async function einrichten(){if(V.P.length<2)return;const ich=++gang,n=Viele.fest
     for(const i of da){w.textContent=Name.von(AB+i);const d=Math.min(2.6,Name.spiele(AB+i,{seite:alle.length>1?i/(alle.length-1)*1.2-.6:0})||1.5);for(let t=0;t<d&&!weiter;t+=.1){gesichtchen(k,V.P[i].F,V.P[i].weg>1,i);await warte(.1);if(ich!==gang)return}if(weiter)break}}
   start(false)}
 /* Probieren ohne Kamera */
-function probieren(){gang++;Musik.wecke();besetze(zahl);
+function probieren(){gang++;stelle('titel');Musik.wecke();besetze(zahl); // nur im Zustand titel wird das Bild oben gemalt, sonst bliebe es nach einer Panne schwarz
   titelbild=startkarte($('karte'),{schild:'Das ganze Sofa',zeile:Ü('Wie viele sitzen auf dem Sofa?'),gruppen:[{spalten:6,knoepfe:[3,4,5,6,7,8].map(i=>[()=>String(i),()=>{zahl=i;besetze(i)},'still',()=>i===zahl])},{knoepfe:[['Hinsetzen',()=>start(true),'haupt'],['Zurück',titel]]}],fuss:['Du bist Kissen 1 und hältst den Auslöser: Ohne dein Gesicht gibt es kein Foto. Die anderen spielt das Spiel.']})}
 const taste=new Set;function knoepfe(){const m=el('div','',{id:'mienen'});for(const[,w,n]of TAST){const b=el('button','',{'data-w':w}),k=el('canvas','',{'aria-hidden':'true'});k.width=22;k.height=22;const h=k.getContext('2d');h.save();vorbild(h,w,11,11,9);h.restore();h.clearRect(9,20.5,4,2);b.append(k,Ü(n));b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}mt(w,true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>mt(w,false);b.oncontextmenu=e=>e.preventDefault();m.append(b)}
   rand(el('h2',Ü('Du bist Kissen 1')),m,el('small',Ü('Knopf halten oder Tasten Q W E R A D.')))}
@@ -498,6 +498,8 @@ $('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;M
 const wach=()=>Wach.an(),lass=()=>Wach.aus();
 /* App gewechselt: Pause, und die Kamera geht wirklich aus. Beim Zurückkommen geht sie wieder an, die Plätze bleiben */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Viele.ruh()}else{if(zustand!=='titel')wach();if(V.an)Viele.weiter().catch(()=>V.beiEnde?.())}});
-V.beiEnde=()=>{if(zustand!=='titel')panne({name:'AbortError'})};
+/* Stört die Kamera mitten im Spiel, gibt es eine Pause und sie wird einmal still neu verbunden. Die Plätze bleiben. Hilft das nicht, kommt die Karte */
+let kamNeu=-99;V.beiEnde=async()=>{if(zustand==='titel'||zustand==='panne')return;if(zustand!=='spiel'||uhr-kamNeu<15)return panne({name:'AbortError'});kamNeu=uhr;pause();
+  try{V.an=true;Viele.ruh();await Viele.weiter()}catch(e){if(zustand==='spiel')panne(e)}};
 document.documentElement.lang=Sprache();document.title='Lidschlag: '+Ü('Das ganze Sofa');uebersetze(document.body);
 window.sofa={g:()=>G,bilder:()=>bilder,plaetze:()=>plaetze,masse:()=>[BW,BH],Viele,Sofa,start,titel,suche,einrichten,pause,weiter,taste,zustand:()=>({zustand,haelt,probe,ruhe,uhr}),setze:n=>{zahl=n},schluss};titel();requestAnimationFrame(tick)})();

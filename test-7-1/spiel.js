@@ -56,7 +56,7 @@ function rahmen(jetzt){
 function uhr(){const e=$('uhr'),r=G.uhr==null?0:Math.max(0,G.uhr-G.zeit);e.hidden=G.uhr==null||!$('kapitel').hidden;if(e.hidden)return;const t=r>0?String(Math.ceil(r)):Ü('Letzte!');if(e.textContent!==t)e.textContent=t;e.classList.toggle('eng',r<=15);
   if(r<=15&&!G.spurt){G.spurt=true;pop('Endspurt! Alles x2','#fbd28a');fx.stufe(3);Musik.eile(G.eile=1.3)}}
 function male(){
-  const p=G.p,sitzt=!!G.soll&&!$('auftrag').hidden&&Z.da&&ist(G.soll);p.ruhe=ruhe;p.F=F;p.sitzt=sitzt&&!G.regel?.includes('blind');$('tv').classList.toggle('sitzt',!!p.sitzt);p.blitz=Math.max(0,(p.blitz||0)-.09);p.steer=F.steer;p.lid=lid();
+  const p=G.p,sitzt=!!G.soll&&!$('auftrag').hidden&&Z.da&&ist(G.soll);p.ruhe=ruhe;p.F=F;p.sitzt=sitzt&&!G.regel?.includes('blind');$('tv').classList.toggle('sitzt',!!p.sitzt);if($('bild').dataset.s!==G.name)$('bild').dataset.s=G.name;p.blitz=Math.max(0,(p.blitz||0)-.09);p.steer=F.steer;p.lid=lid();
   B.male(szene,G.name,ruhig?G.t*.4:G.t,p);
   B.gesicht(ich,72,60,G.nick||G.kopf?{...F,nick:G.nick,steer:G.kopf||F.steer}:F,G.t,G.signal,G.aus>0||!Z.da,ruhe);kratzer(ich);B.raster(ich,72,60);
 }
@@ -423,6 +423,17 @@ async function zeigen(){
     if(k>=1)r=da;else if(t>18)r='ruhig';return r!==null});
   banner();fx.gong();await bis(dt=>(G.p.licht=Math.min(1,(G.p.licht||0)+dt*.8))>=1);if(r==='zu')await augenAuf();return r;
 }
+/* Erster Griff mit Tasten: Der Fernseher geht erst an, wenn jemand ein Gesicht macht. Wer nichts drückt, den weckt nach 12 Sekunden der Schrott */
+async function wecken(){if(kurz||G.flug)return;const p=G.p;let t=0,k=0,w=null,ton=0;setze('','Heute Nacht geht er an.');fx.ansage();
+  await bis(dt=>{t+=dt;const da=String(Z.taste||'').split('+').find(q=>POSE[q]);if(da)w=da;k=da||t>12||k>.3?k+dt/.8:Math.max(0,k-dt);p.an=Math.min(1,k);if((ton+=dt)>.2&&k>0){ton=0;fx.laden(p.an)}
+    banner(w||'ruhig',p.an,true,!!da,'Mach irgendein Gesicht');G.soll=w||'freundlich';markiere(w||(t%1.4<.9?['boese','freundlich','staunen'][t/1.4%3|0]:null));return k>=1||G.flug});
+  banner();p.an=1;p.echo=w?{...leer(),...POSE[w]}:null;fx.an();await warte(.9);p.echo=null}
+/* Mina macht drei Gesichter vor, der Fernseher antwortet groß im Bild. Die ersten zwei sagt sie an, beim dritten muss man hinschauen. Verlieren geht nicht */
+async function vormachen(){if(kurz||G.flug)return;const p=G.p,l=[['freundlich','Mach mal so!'],['boese','Und jetzt so. Böser!'],['staunen','Und das? Schau genau hin.']].filter(([w])=>geht(w));
+  for(const[i,[w,satz]]of l.entries()){if(G.flug)break;p.vor={...leer(),...POSE[w],steer:.35};setze('Mina',satz);fx.ansage();let t=0,h=0;const still=i===2;
+    await bis(dt=>{t+=dt;const da=ist(w),hilf=!still||t>6;h=da?h+dt:0;banner(hilf?w:'ruhig',Math.min(1,h/.12),true,da,hilf?null:'Was für ein Gesicht ist das?');G.soll=w;if(!hilf)markiere(null);return h>=.12||t>12||G.flug});
+    const gut=h>=.12;banner();if(gut){p.echo={...leer(),...POSE[w]};p.blitz=ruhe?0:.5;funken('#fbd28a',ruhe?8:22);fx.perfekt(i+1);pop('Genau so!','#fbd28a');await warte(1.15);p.echo=null}}
+  p.vor={...leer(),freundlich:1,steer:.35};if(!G.flug)await warte(.4)}
 /* Vertrauen: Augen zu, Mina zieht. Man hört nur Räder und Pfoten. Wer guckt, verliert nichts, es geht dann nur nicht weiter. Gibt zurück, wie oft geguckt wurde */
 async function vertrauen(sek=10){
   G.flug=false;if(!geht('zu')){let k=0;await bis(dt=>{k+=dt/sek;G.p.dunkel=Math.min(1,k*3);return k>=1});G.p.dunkel=0;fx.gong();return 0}
@@ -688,16 +699,17 @@ const wippe=async(ja)=>{let t=0;await bis(dt=>{t+=dt;G.nick=ja?Math.sin(t*13)*(1
 async function frage(text,ja='Ja',nein='Nein'){const r=await wahl(text,ja,nein,null,true)===0;await wippe(r);return r}
 /* Zwei Antworten: Kopf zur Seite halten oder tippen */
 /* Stille ist nie eine Antwort: Nach 40 Sekunden fragt das Spiel noch mal leise nach, nach 65 macht es Pause und wartet */
+let antworte=null; // solange eine Frage offen ist: 1 und 2 oder ein kurzer Pfeil antworten
 async function wahl(frage,a,b,an,jn){let geste=null,art=null,gefragt=false;
   G.flug=false;
   setze('',frage);const el=$('wahl'),bs=[...el.children];bs.forEach((x,i)=>{x.firstChild.textContent=Ü([a,b][i]);x.style.setProperty('--k',0)});el.setAttribute('role','group');el.setAttribute('aria-label',$('satz').textContent);el.hidden=false;
   let r=null,k=[0,0],frei=false,n=0,t=0;bs.forEach((x,i)=>x.onclick=()=>r=i);
   /* Die Tastatur steht gleich auf der ersten Antwort. Wer noch vom Weitertippen auf Enter drückt, antwortet damit nicht */
-  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&(e.repeat||t<.7))e.preventDefault()};bs[0].focus({preventScroll:true});
-  const wink=()=>{art=Z.modus;geste=jn&&mitGesicht()?Geste():null;n=0;gefragt=false;$('wink').textContent=geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):''};wink();markiere('wahl');
+  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&(e.repeat||t<.7))e.preventDefault()};bs[0].focus({preventScroll:true});antworte=i=>{if(t>.35)r=i};
+  const wink=()=>{art=Z.modus;geste=jn&&mitGesicht()?Geste():null;n=0;gefragt=false;$('wink').textContent=geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):matchMedia('(hover:hover) and (pointer:fine)').matches?Ü('Taste 1 oder 2. Pfeile gehen auch.'):''};wink();markiere('wahl');
   await bis(dt=>{t+=dt;if(art!==Z.modus){wink();frei=false}const gs=geste?.(dt);if(gs){r=gs==='ja'?0:1;return true}if(Math.abs(F.steer)<.35)frei=true;[['links',0],['rechts',1]].forEach(([w,i])=>{k[i]=Math.max(0,k[i]+(frei&&ist(w)?dt/1.3:-dt*2));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});an?.(k[0]>k[1]?0:k[1]>0?1:-1);if(k[0]||k[1])n=Math.min(n,30);else if(mitGesicht()&&Z.da)n+=dt;
     if(r===null&&n>40&&!gefragt){gefragt=true;$('wink').textContent=$('ansage').textContent=Ü('Bist du noch da? Ich warte auf dich.');fx.ansage()}if(r===null&&n>65){wink();pausiere();melde('Lass dir Zeit. Die Frage läuft nicht weg.')}return r!==null});
-  el.hidden=true;fx.gong();$('wink').textContent='';return r;
+  antworte=null;el.hidden=true;fx.gong();$('wink').textContent='';return r;
 }
 /* Entscheidung mit dem Blick selbst */
 async function blickwahl(a,b,ta,tb){
@@ -845,7 +857,7 @@ async function spiegel(){
   const eigene=Eingabe.an();try{await Eingabe.kamera()}catch{return sag('Mina','Die Kamera will nicht. Dann nimm den Spiegel im Bad. Der kann das schon länger.')}
   if(id!==G.lauf){if(!eigene&&!mitGesicht())Eingabe.stopp();return}G.leih=!eigene&&!mitGesicht();
   const v=$('kamera'),c=$('echtbild'),g=c.getContext('2d',{willReadFrequently:true}),tippen=()=>getippt=true;let getippt=false,t=0,zu=0,offenWar=false,satz=0;
-  const platz=()=>{const w=$('bild').clientWidth,h=$('bild').clientHeight,m=Math.max(w/256,h/192);Object.assign(echt.style,{left:(w-256*m)/2+72*m+'px',top:(h-192*m)/2+14*m+'px',width:112*m+'px',height:132*m+'px'})};platz(); // genau über die gemalte Spiegelfläche
+  const platz=()=>{const s=$('szene'),w=s.clientWidth,h=s.clientHeight,m=Math.max(w/256,h/192);Object.assign(echt.style,{left:(w-256*m)/2+72*m+'px',top:s.offsetTop+(h-192*m)/2+14*m+'px',width:112*m+'px',height:132*m+'px'})};platz(); // genau über die gemalte Spiegelfläche
   Musik.spiele('stille');setze('','');echt.hidden=false;echt.onclick=tippen;
   const saetze=[[7.5,'Da bist du ja.'],[12,'Guck ruhig. Keiner stoppt die Zeit, keiner gibt Punkte.'],[18,mitGesicht()?'Und wenn du genug gesehen hast, mach kurz die Augen zu.':'Und wenn du genug gesehen hast, tipp auf den Spiegel.']];
   await bis(dt=>{t+=dt;platz();const r=echt.getBoundingClientRect(),q=Math.max(.3,r.width/Math.max(1,r.height));
@@ -858,7 +870,7 @@ async function spiegel(){
   if(id!==G.lauf)return;
   const d=$('deckel');d.hidden=false;d.className='zu';fx.gong();setze('','');await warte(1.1);echtWeg();G.name='dunkel';G.p.prog=0;await warte(.8);
 }
-const K={p:null,held:G.held,gib,zieh,morsen,leuchten,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen:messend(einmessen),fx:n=>fx[n](),musik:n=>Musik.spiele(n),
+const K={p:null,held:G.held,wecken,vormachen,gib,zieh,morsen,leuchten,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen:messend(einmessen),fx:n=>fx[n](),musik:n=>Musik.spiele(n),
  szene(n,p={}){document.body.classList.toggle('weit',n==='halde');G.name=n;G.p=K.p={hp:1,hit:0,talk:0,...p}},
  async rang(){const f=G.rangSpaeter;G.rangSpaeter=null;if(f&&!kurz)await f()},
  zweite:()=>zweite,
@@ -1151,7 +1163,8 @@ function tastenTakt(){
 }
 function markiere(w){for(const b of $('tasten').children)b.classList.toggle('an',(w||'').split('+').includes(b.dataset.w))}
 const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach der Lage der Taste, sonst fehlen auf französischen Tastaturen die Ziffern
-addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')e.repeat||halte('links');else if(e.key==='ArrowRight')e.repeat||halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
+addEventListener('keydown',e=>{const n=ziffer(e);if(antworte&&!G.pause&&!belegt()){const i=n===1||e.key==='ArrowLeft'?0:n===2||e.key==='ArrowRight'?1:-1;if(i>=0){e.preventDefault();if(!e.repeat)antworte(i);return}}
+  if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')e.repeat||halte('links');else if(e.key==='ArrowRight')e.repeat||halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
 Abspann.binde({danach:()=>postDa(),bis,knopf,ruhe:()=>ruhe,pause:()=>G.pause,gesicht:()=>mitGesicht(),name:()=>Name.von(0),stern:()=>!!G.held.stern});

@@ -118,6 +118,27 @@ S.halde={bg(g){himmel(g,'#0b0712','#1a1f45','#5a2a5a','#b04e5e');sterne(g,60,80)
   P(g,'#170d22',[96,140,120,132,170,135,196,142,186,150,100,150]);
   if(p.mina)mina(g,64,160,t);if(p.rost)hundSchlaeft(g,92,164,t);
   R(g,lin(g,0,160,0,192,'#0b071200','#0b0712'),0,150,W,42)}};
+/* Ganz nah vor der Scheibe: Mina macht ein Gesicht vor (p.vor), der Fernseher macht es nach (p.echo) oder zeigt, was der Spieler gerade macht.
+   p.an 0 bis 1: Die Röhre geht auf, erst ein heller Strich, dann das Bild */
+function minaKopf(g,x,y,r,F,t){
+  const b=clamp(F.boese),l=clamp(F.freundlich),h=clamp(F.staunen),dx=F.steer*r*.16;
+  E(g,'#83395f',x,y+r*.04,r*1.06,r*1.08);E(g,'#d9735a',x,y,r,r*1.02);E(g,'#241333',x+dx*.4,y+r*.08,r*.79,r*.83);
+  const X=x+dx,Y=y+r*.14;E(g,b>.5?'#e0805f':'#f2bd8f',X,Y,r*.7,r*.72);
+  if(l>.25)for(const k of[-1,1])E(g,'#e88a6a',X+k*r*.42,Y+r*.2,r*.14,r*.09);
+  P(g,'#3a1c48',[X-r*.72,Y-r*.02,X-r*.66,Y-r*.5,X-r*.2,Y-r*.76,X+r*.35,Y-r*.74,X+r*.68,Y-r*.42,X+r*.72,Y-r*.02,X+r*.52,Y-r*.36,X+r*.18,Y-r*.42,X-r*.1,Y-r*.34,X-r*.45,Y-r*.4]);
+  for(const k of[-1,1]){const u=X+k*r*.28+dx*.5,v=Y+r*.02,lid=k<0?F.lidL:F.lidR,w=Math.max(1,r*.09);
+    if(lid>.6)L(g,'#241333',w,[u-r*.12,v,u+r*.12,v+r*.03]);else{E(g,'#fff3cf',u,v,r*.15,r*(.15+h*.06));E(g,'#241333',u+dx*.3,v,r*.09,r*(.12+h*.03))}
+    const m=v-r*(.24+h*.12);L(g,'#241333',w*1.1,[u-k*r*.15,m+b*r*.13-l*r*.02,u+k*r*.17,m-b*r*.07])}
+  if(h>.5)E(g,'#83395f',X,Y+r*.42,r*.1,r*.14);else{const u=l-b;L(g,'#83395f',Math.max(1,r*.09),[-1,-.75,-.4,0,.4,.75,1].flatMap(k=>[X+k*r*.26,Y+r*(.4+u*(.1-.2*k*k))]))}
+}
+S.nah={bg(g){himmel(g,'#0b0712','#1a1f45','#3a1c48','#5a2a5a');sterne(g,46,60);P(g,lin(g,0,110,0,192,'#4a4450','#170d22'),[0,126,40,112,92,128,150,108,206,126,256,110,256,192,0,192]);
+  for(let i=0;i<44;i++){const x=hash(i)*W,y=138+hash(i+7)*50,s=5+hash(i+3)*13;g.save();g.translate(x,y);g.rotate(hash(i+20)*3);R(g,['#2b2730','#4a4450','#5a2a5a','#7a4a3a','#0e2a33'][i%5],-s/2,-s/2,s,s*.6);g.restore()}},
+ fg(g,t,p){const a=clamp(p.an||0),x=116,y=62,w=98,h=84,X=x+w*.06,Y=y+h*.09,q=w*.7,v=h*.8;
+  P(g,'#170d22',[96,192,104,140,224,140,234,192]);glow(g,x+w/2,y+h/2,96,'#67bfa6',a*(.5+.06*Math.sin(t*9)));
+  selbst(g,x,y,w,h,p.echo||p.F||{boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0},t);
+  if(a<1){R(g,'#08161c',X,Y,q,v);if(a>0){const k=Math.min(1,a*1.6),m=clamp((a-.6)/.4);R(g,m>.5?'#b4e6c6':'#fff3cf',X+q/2*(1-k),Y+v/2-1-v*.46*m,q*k,2+v*.92*m)}}
+  if(p.mina){const n=clamp(p.mina),mx=72-(1-n)*90,my=104+Math.sin(t*1.8)*1.2;P(g,lin(g,mx-34,0,mx+34,0,'#f0a062','#d9735a','#83395f'),[mx-20,my+24,mx+20,my+24,mx+38,192,mx-38,192]);R(g,'#fbd28a',mx-1.5,my+30,3,60);
+   minaKopf(g,mx,my,31,p.vor||{boese:0,freundlich:.25,staunen:0,lidL:t%4.3<.13?1:0,lidR:t%4.3<.13?1:0,steer:.5},t)}}};
 S.tor={bg(g){himmel(g,'#0e2a33','#14444c','#5a2a5a','#d9735a');werk(g,100,23,'#0e2a33',1.1);
   R(g,lin(g,0,100,0,192,'#3a1c48','#0b0712'),0,100,W,92);
   for(let x=0;x<W;x+=9){L(g,'#4a4450',1,[x,40,x,150]);}for(let y=48;y<150;y+=10)L(g,'#4a4450',.6,[0,y,W,y]);
