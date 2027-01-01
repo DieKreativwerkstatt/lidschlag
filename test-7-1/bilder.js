@@ -547,7 +547,8 @@ function busKind(g,x,y,w,t){E(g,'#7a4a3a',x,y-5,11,9);for(const s of[-1,1]){E(g,
   else{g.strokeStyle='#6e1424';g.lineWidth=1.5;g.beginPath();g.moveTo(x-4.5,y+5);g.quadraticCurveTo(x,y+5+(w==='freundlich'?4.5:w==='boese'?-2.6:.5),x+4.5,y+5);g.stroke()}
   for(const s of[-1,1])E(g,'#fbd28a',x+s*8,y+10,2.6,2)}
 S.bus={bg(g){R(g,lin(g,0,0,0,160,'#0e2a33','#14444c','#1f666a'),0,0,W,160);R(g,'#08161c',0,0,W,22);R(g,'#0e2a33',0,22,W,3);
-  for(let i=0;i<4;i++){const x=24+i*62;R(g,'#fff3cf',x,8,30,4);R(g,'#fbd28a',x,12,30,1)}R(g,'#a79ca0',0,27,W,1.5);
+  for(let i=0;i<4;i++){const x=24+i*62,an=i<2;R(g,an?'#fff3cf':'#1f666a',x,8,30,4);R(g,an?'#fbd28a':'#0e2a33',x,12,30,1)} // die hinteren zwei Röhren sind aus: Dort liegen die Knöpfe
+ R(g,'#a79ca0',0,27,W,1.5);
   R(g,lin(g,0,160,0,192,'#2b2730','#0b0712'),0,160,W,32);for(let x=0;x<W;x+=7)R(g,'#241333',x,163+(x%3)*9,4,1);R(g,'#fbd28a',0,160,W,1)},
  fg(g,t,p){const dt=Math.max(0,Math.min(.2,t-busT));busT=t;busWeg+=dt*(p.fahrt||p.ab?46:0);const f=busWeg;
   if(p.aussen){const ab=p.ab||0,bx=ab*ab*230;himmel(g,'#0b0712','#1a1f45','#2c3a74','#3a1c48');sterne(g,40,60);
@@ -683,6 +684,7 @@ function male(ctx,name,t,p){
     ctx.lineWidth=5;ctx.strokeStyle='#0b0712';ctx.beginPath();ctx.arc(128,88,r,0,TAU);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=k>.82||p.gold?'#fbd28a':p.luege?'#f0443c':'#67bfa6';ctx.stroke()}
   // Der Blick im Ring: In der Geschichte zeigt der Gegner selbst, welche Miene er gerade wirft. Sie verschwindet, sobald man sein Körperzeichen kennt
   if(p.blickbild&&p.ring!=null&&!p.dunkel){ctx.save();ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.arc(128,140,18.5,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(128,140,17,0,TAU);ctx.clip();ctx.translate(107,120);gesicht(ctx,42,40,p.blickbild,t,100,false,true);ctx.restore()} // unter dem Gesicht des Gegners, damit sein eigenes Zeichen frei bleibt
+  if(p.blend>0){const v=(p.ruhe?.6:.94)*p.blend,l=ctx.createRadialGradient(W/2,H*.42,H*.1,W/2,H*.42,W*.62);l.addColorStop(0,`rgba(255,243,207,${v})`);l.addColorStop(.5,`rgba(251,210,138,${v*.9})`);l.addColorStop(1,`rgba(131,57,95,${v*.35})`);ctx.fillStyle=l;ctx.fillRect(0,0,W,H)} // Argus blendet: Ring und Zeichen verschwinden in seinem Licht. Ein Kegel statt einer weißen Fläche, das schont die Augen
   for(const f of p.funken||[]){ctx.fillStyle=f.c;ctx.fillRect(f.x|0,f.y|0,f.g,f.g)}
   if(p.dunkel>0){ctx.fillStyle=`rgba(8,5,14,${p.dunkel})`;ctx.fillRect(0,0,W,H)}
   if(p.rausch>0)for(let i=0;i<p.rausch*500;i++){ctx.fillStyle=['#67bfa6','#0e2a33','#b4e6c6','#0b0712'][i%4];ctx.fillRect(Math.random()*W|0,Math.random()*H|0,2+Math.random()*9,1)}

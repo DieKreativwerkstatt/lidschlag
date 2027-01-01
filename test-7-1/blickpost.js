@@ -17,7 +17,7 @@ const Post=(()=>{
   /* Kamera an oder Tasten zum Halten. Gibt false, wenn jemand rausgeht */
   async function gesicht(b,tafel){
     let wahl=0;knoepfe(b,gross('Mit Gesicht',()=>wahl=1),H.knopf('Mit Tasten',()=>wahl=2),H.knopf('Zum Titel',raus));if(!await zeige(b,tafel,()=>wahl>0))return false;
-    if(wahl===1){let fertig=0,satz='Kamera startet';b.r.replaceChildren(H.knopf('Zum Titel',raus));H.kamera(k=>satz=Ü('Gesichtserkennung lädt: {0} %',Math.round(k*100))).then(()=>fertig=1,()=>fertig=2);if(!await zeige(b,t=>({...tafel(t),satz:Ü(satz)}),()=>fertig>0))return false;
+    if(wahl===1){let fertig=0,satz='Kamera startet';b.r.replaceChildren(H.knopf('Zum Titel',raus),Object.assign(document.createElement('p'),{textContent:Ü('Dein Bild bleibt auf diesem Gerät. Es wird nicht gespeichert und nicht verschickt.'),style:'margin:0;flex-basis:100%;grid-column:1/-1;text-align:center;font:22px/1.1 VT323,monospace;color:#fff3cf'}));H.kamera(k=>satz=Ü('Gesichtserkennung lädt: {0} %',Math.round(k*100))).then(()=>fertig=1,()=>fertig=2);if(!await zeige(b,t=>({...tafel(t),satz:Ü(satz)}),()=>fertig>0))return false;
       if(fertig===2){H.kameraAus();if(!await zeige(b,t=>({...tafel(t),satz:Ü('Die Kamera will nicht. Dann eben mit Tasten.')}),t=>t>2.4))return false;wahl=2}}
     b.tasten=wahl===2;return true}
   const TAST=[['boese','Böse'],['freundlich','Lieb'],['staunen','Brauen'],['mund','Mund'],['zu','Augen zu'],['links','Links'],['rechts','Rechts']];

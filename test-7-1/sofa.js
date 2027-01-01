@@ -116,7 +116,7 @@ function schritt(G,dt){if(G.ende)return;G.uhr+=dt;G.blitz=Math.max(0,G.blitz-dt*
  if(A.k>=1&&A.teil<A.teile.length-1){A.teil++;A.seit=A.t;A.k=0;A.umschalt=true;if(A.a==='finale')G.blitz=.6}else if(A.k>=1)fertig(G,true);else if(A.t>=A.frist)fertig(G,A.a==='finale'&&A.teil>2)} // im Finale reichen drei von fünf Bildern
 /* Die Runde mit dem Geheimnis: Alle machen die Augen zu, nur ein Kissen guckt weiter und liest, was es beim Foto heimlich anders machen soll.
    Danach raten alle, wer es war: Ein Pfeil wandert über das Sofa, Brauen hoch beim Verdächtigen. Ob die Augen wirklich zu sind, prüft niemand. Verlieren kann keiner */
-const GEHEIM=[3.2,1.5,1.3,.8];
+const GEHEIM=[2.6,2.5,1.3,.7]; // Augen zu, je Kissen ein ruhiger Blick, Augen auf, Raten je Kissen
 function geheim(G,A,l,dt){const n=G.o.n,t=A.t,[a,b,c,d]=GEHEIM,T2=a+n*b,T3=T2+c,ph=A.ph,dran=A.dran;
  // Alle Augen zu. Dann guckt bei jedem Ton ein Kissen kurz allein: Nur eins liest „Du!“, alle anderen „Du nicht“. So weiß keiner, wer es ist
  if(t<a){A.ph='zu';A.dran=-1}else if(t<T2){A.ph='reihe';A.dran=Math.min(n-1,Math.floor((t-a)/b))}else if(t<T3){A.ph='auf';A.dran=-1}
@@ -306,7 +306,9 @@ function requisiten(h,S,A){const t=uhr,z=A.fertig?G.uhr-A.fertig:0,n=G.o.n;
   if(A.a==='witz'&&A.teil)for(let i=0;i<5;i++){const k=(t*.8+i/5)%1;h.globalAlpha=1-k;L(h,'#fbd28a',1.6,[20+i*54,90-k*40,26+i*54,84-k*40]);h.globalAlpha=1}
   if(A.gut&&A.alle&&z<1.5&&!ruhe)for(let i=0;i<40;i++){const a=hash(i)*256,b=40+z*120*(.5+hash(i+4))-20*hash(i+7);R(h,['#fbd28a','#f0443c','#67bfa6','#86a5d6','#9fd53a'][i%5],a+Math.sin(z*7+i)*5,b,2.4,2.4)}}
 /* Das Schild mit dem Vorbild */
-function schild(h,S,A){const y=S.quer?76:S.H-192+44,r=S.quer?12:17,x=S.quer?S.W>300?16:13:28,wi=ruhe?0:Math.sin(uhr*5)*1.2,zwei=!S.quer;let a=A.teile[A.teil]?.w;if(A.a==='tennis')return;if(A.a==='geheim'){if(A.ph==='foto')a='freundlich';else if(A.ph==='rat')a='staunen';else return}
+function schild(h,S,A){const y=S.quer?76:S.H-192+44,r=S.quer?12:17,x=S.quer?S.W>300?16:13:28,wi=ruhe?0:Math.sin(uhr*5)*1.2,zwei=!S.quer;let a=A.teile[A.teil]?.w;if(A.a==='tennis')return;if(A.a==='geheim'){if(A.ph==='reihe'){ // groß in der Mitte: die geheime Miene oder ein ruhiger Strich für „du nicht“
+    const X=S.quer?58:S.W/2,Y=S.quer?52:y-16,Q=S.quer?26:34;if(A.dran===A.wer)vorbild(h,A.gw,X,Y,Q);else{E(h,'#0b0712',X,Y,Q+2);E(h,'#4a4450',X,Y,Q);L(h,'#d8cdc6',Math.max(3,Q*.16),[X-Q*.5,Y,X+Q*.5,Y])}return}
+    if(A.ph==='foto')a='freundlich';else if(A.ph==='rat')a='staunen';else return}
   if(A.mi)a=A.mi;if(A.a==='anders')a='freundlich';if(A.a==='ernst')a=Math.floor(uhr)%2?'mund':'boese';if(A.a==='halb'){vorbild(h,A.dreh?'boese':'freundlich',x,y+wi,r);vorbild(h,A.dreh?'freundlich':'boese',S.W-x,y-wi,r);return}
   if(A.a==='echo'){const k=A.teil?A.teil:Math.floor((A.t-.3)/1);if(!A.teil){if(k>=0&&k<3)vorbild(h,A.teile[k+1].w,S.quer?58:S.W/2,S.quer?52:y-16,S.quer?26:34);return}if(A.t-A.seit<2.4)return}
   if((A.a==='rost'||A.a==='ampel')&&A.t-A.seit<2.2)return; // erst selbst hinsehen, dann hilft das Schild

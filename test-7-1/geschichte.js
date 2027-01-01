@@ -59,6 +59,7 @@ const KAPITEL=[
   const n=await k.duell({name:'Frau Krall',musik:'kampf',schritte:[
    ['freundlich',1.5,'Na los. Schön freundlich.'],
    ['ampel','Lächeln, wenn ich hinsehe. Sehe ich weg, sparen wir Strom.',{n:3}],
+   ['antwort','Mina: Sie hält den Stempel still und wartet. Böse ist sicher. Ein Lächeln ist mutig.',{a:'boese',b:'freundlich',ra:'So kenne ich das. Der Nächste, bitte.',rb:'Jetzt habe ich vergessen zu stempeln. Das ist mir seit Jahren nicht passiert.'}],
    ['parade','Oh! Schauen Sie mal, da fliegt eine Kuh! Oder doch nicht?',{n:3,m:['staunen','freundlich','boese'],tempo:1.7,finte:.3,sicher:1}],
    ['kuh','Sehen Sie? Aber mir glaubt ja keiner.',{}],
    ['parade','Mina: Sie stempelt dich ab! Ausweichen, aber weiterlächeln!',{n:3,m:['links+freundlich','rechts+freundlich'],tempo:2.1}],
@@ -116,7 +117,8 @@ const KAPITEL=[
      {z:'muede',w:'zu',lern:'Klappe halb unten: Er ist müde. Zeig ihm, wie man die Augen zumacht!',war:'Klappe halb unten heißt: Er ist müde.'},
      {z:'blickL',w:'links',lern:'Er schielt zur Seite: Da ist was. Guck mit ihm hin!',war:'Er hat zur Seite geschielt. Mitgucken!'},
      {z:'blickR',w:'rechts',lern:'Und dasselbe auf der anderen Seite.',war:'Er hat zur Seite geschielt. Mitgucken!'}]}],
-   ['parade','BLENDUNG WIRD ERHÖHT.',{n:3,m:['links+zu','rechts+zu','staunen'],tempo:2.1}],
+   ['parade','BLENDUNG WIRD ERHÖHT.',{n:3,m:['links+zu','rechts+zu','staunen'],tempo:2.1,blend:1}],
+   ['antwort','Mina: Er flackert. Böse ist sicher. Augen zu ist mutig: Damit rechnet er nie.',{a:'boese',b:'zu',ra:'WIDERSTAND VERMERKT.',rb:'OBJEKT SCHLIESST DIE AUGEN. VOR MIR. DAS IST NICHT VORGESEHEN.'}],
    ['starr',5,'NUR EIN KLEINES BISSCHEN BLINZELN. KEINER SIEHT ES.'],
    ['kraft','OBJEKT LEISTET WIDERSTAND.',{m:['boese','staunen']}]
   ]});
@@ -145,6 +147,7 @@ const KAPITEL=[
   await k.duell({name:'Onkel Funk',musik:'knister',schritte:[
    ['ruhig',6,['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!']],
    ['parade','Musik! Und alle machen mit!',{n:4,m:['mund','staunen','boese'],tempo:1.5,finte:.3}],
+   ['antwort','Mina: Er schielt zu dir rüber. Böse ist sicher. Mitlachen ist mutig: Vielleicht vergisst er seinen Text.',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
    ['echo','Jetzt das Publikum! Sing mir nach!',{n:3}],
    ['ruhig',6,['Treffen sich zwei Magneten. Sagt der eine:','Was soll ich heute bloß anziehen?']],
    ['parade','Und jetzt ganz großes Theater! Alles auf einmal!',{n:3,m:['mund+staunen','links+mund','rechts+mund'],tempo:2}],
@@ -269,6 +272,7 @@ const KAPITEL=[
      {z:'angst',w:'freundlich',lern:'Pupille winzig, und es zittert. Das ist Angst. Guck lieb, auch wenn es schwerfällt.',war:'Winzig und zittrig heißt: Angst.'},
      {z:'muede',w:'zu',lern:'Der Deckel sackt ab. Es kann nicht mehr. Mach ihm vor, wie es geht.',war:'Deckel unten heißt: Es ist müde.'},
      {z:'suchtL',w:'links',lern:'Es sucht jemanden. Geh dahin, wo es hinschaut.',war:'Es hat gesucht. Geh dahin, wo es hinschaut.'}]}],
+   ['antwort','Mina: Es zögert! Böse ist sicher. Lieb ist mutig. Ich würd mich trauen.',{a:'boese',b:'freundlich',ra:'SO SEHEN MICH ALLE AN.',rb:'DAS KENNE ICH NICHT. HÖR AUF DAMIT.'}],
    ['parade','WEICH NUR AUS, KLEINER FERNSEHER.',{n:3,m:['links+boese','rechts+boese','links+mund','rechts+mund'],tempo:2}],
    ['spucken','Mina: Spuck ihm ins Auge!',{n:4}],
    ['schein','ICH ... SEHE ... NICHTS MEHR ...',{}],
