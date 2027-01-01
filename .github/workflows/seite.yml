@@ -40,7 +40,8 @@ jobs:
           echo "fund=nein" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
-          PRUEFUNG: ${{ steps.viren.outputs.fund == 'ja' && 'failure' || steps.pruefung.outcome }}
+          PRUEFUNG: ${{ steps.pruefung.outcome }}
+          FUND: ${{ steps.viren.outputs.fund }}
           ANLASS: ${{ github.event_name }}
           WUNSCH: ${{ inputs.seite }}
         run: bash pruefung/plan.sh
@@ -53,8 +54,10 @@ jobs:
       - if: always() && (steps.pruefung.outcome == 'failure' || steps.viren.outputs.fund == 'ja')
         env:
           GH_TOKEN: ${{ github.token }}
+          FUND: ${{ steps.viren.outputs.fund }}
         run: |
-          titel="Achtung: Prüfung hat angeschlagen, Seite steht auf Sendepause"
+          titel="Hinweis: Neue Fassung nicht übernommen, die geprüfte bleibt online"; text="Die Prüfliste passt nicht zu den Dateien. Kein Virenfund."
+          if [ "$FUND" = ja ]; then titel="Achtung: Virenscanner hat angeschlagen, Seite steht auf Sendepause"; text="Der Virenscanner hat etwas gefunden."; fi
           offen=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$titel in:title" --json number -q length || echo 0)
-          [ "$offen" != 0 ] || gh issue create -R "$GITHUB_REPOSITORY" --title "$titel" --body "Eine Datei wurde verändert oder der Virenscanner hat etwas gefunden. Einzelheiten: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          echo "Problem gefunden, Seite zeigt jetzt Sendepause" && exit 1
+          [ "$offen" != 0 ] || gh issue create -R "$GITHUB_REPOSITORY" --title "$titel" --body "$text Einzelheiten: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "$titel" && exit 1

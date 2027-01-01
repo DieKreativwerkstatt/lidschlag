@@ -5,7 +5,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 LISTE='pruefung/summen.txt';FREI={LISTE,'pruefung/pruefen.py','pruefung/pause.html','pruefung/plan.sh','README.md','.nojekyll','.gitignore','.github/workflows/seite.yml'}
 MUSTER={'E-Mail-Adresse':r'(?<![\w.+/-])[\w.+-]+@[\w-]+\.(?:de|net|com|org|eu|io)\b(?!\w)','Zugangsschlüssel':r'gh[pousr]_\w{30,}|github_pat_\w{30,}|sk-[\w-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY'}
 dateien=sorted(os.path.relpath(os.path.join(d,f),'.').replace(os.sep,'/') for d,u,fs in os.walk('.') if not d.startswith('./.git/') and d!='./.git' or d.startswith('./.github') for f in fs)
-summe=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest();spiel=[f for f in dateien if f not in FREI and not f.startswith(('.git/','_seite/'))]
+summe=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest();spiel=[f for f in dateien if f not in FREI and f!='.git' and not f.startswith(('.git/','_seite/'))]
 if sys.argv[1:]==['neu']:open(LISTE,'w').write(''.join(f'{summe(f)}  {f}\n' for f in spiel));print(len(spiel),'Dateien festgeschrieben');sys.exit()
 soll=dict(z.strip().split('  ',1)[::-1] for z in open(LISTE));fehler=[]
 for f in spiel:
