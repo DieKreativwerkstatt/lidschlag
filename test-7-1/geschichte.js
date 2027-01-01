@@ -9,23 +9,28 @@ const GEDANKEN={
  knister:{t:'Radio Grauwasser',x:.7,y:.76,zu:['krall','ich'],c:'#d9735a'},
  oma:{t:'Oma Edda',x:.3,y:.78,zu:['mina','rost','ich'],c:'#35908a'}};
 
+/* Was Mina sagt, wenn du beim Zuhören eine Miene machst. Jede Antwort kommt nur einmal, keine ist Pflicht */
+const HORCH={halde:{freundlich:['Mina','Du lächelst ja! Das hab ich gesehen.'],boese:['Mina','Guck nicht so. Ich tu dir nichts.'],staunen:['Mina','Ja, staun ruhig. Ich bin auch neu hier.']},
+ zelt:{freundlich:['Mina','Du magst sie, oder? Ich auch.'],staunen:['Mina','Ich weiß. Ich staune auch.'],boese:['Zauberin','Böse gucken hilft hier nicht. Hier hilft nur gucken.']},
+ kueche:k=>({freundlich:['Mina','Lächel ruhig weiter. Vielleicht merkt sie es.',()=>{k.p.nah=1;setTimeout(()=>{k.p.nah=0},1800)}],staunen:['Mina','Ja. So still ist es hier immer.'],boese:['Mina','Nicht böse sein. Sie kann nichts dafür.']}),
+ danach:{freundlich:['Mina','Jetzt lächeln wir alle drei.'],staunen:['Oma Edda','Guck nicht so groß. Ich bin ja wieder da.']}};
 const KAPITEL=[
 {t:'Halde 9',async lauf(k){
   k.szene('halde',{an:0});k.musik('titel');
   const stadt='Grauwasser. Eine Stadt am Fluss, die nach Schwefel riecht und nie ganz dunkel wird.',halde='Auf Halde 9 liegt ein alter Fernseher. Kein Stecker, kein Programm, seit elf Jahren.',tasten=k.tasten();
   if(tasten){ // Mit Tasten gibt es kein Einmessen. Darum spielt man hier gleich los, die Stadt kommt danach
     await k.sag('',halde);k.szene('nah',{an:0});await k.wecken();k.gleite('mina',1,.5);
-    await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');await k.vormachen();
+    await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');await k.vormachen();k.lausche(HORCH.halde);
   }else{
     await k.sag('',stadt);await k.sag('',halde);await k.sag('','Heute Nacht geht er an.');
-    k.p.an=1;k.fx('an');await k.warte(1.2);k.p.mina=1;
+    k.p.an=1;k.fx('an');await k.warte(1.2);k.p.mina=1;k.lausche(HORCH.halde);
     await k.sag('Mina','Da ist wer drin! Du hast ja ein Gesicht.');
   }
   if(await k.frage('Mina beugt sich ganz nah an die Scheibe. Hast du mich verstanden?'))await k.sag('Mina','Er nickt! Ein Fernseher, der nickt.');else await k.sag('Mina','Du schüttelst den Kopf? Dann hast du mich ja verstanden.');
   if(tasten){k.szene('halde',{an:1,mina:1});await k.sag('',stadt)}
   await k.sag('Mina','Keine Arme, keine Beine. Macht nichts. Ich hab einen Bollerwagen.');
   if(!k.tasten()){await k.sag('Mina','Aber erst mal gucken, ob du noch gucken kannst.');await k.einmessen();await k.sag('Mina','Gucken kannst du. Beim Starren einfach die Augen offen lassen, bis der Balken voll ist.')}
-  await k.sag('Mina','Du bist der Einzige, der noch schauen kann. Also kommst du mit.');
+  await k.sag('Mina','Du bist der Einzige, der noch schauen kann. Also kommst du mit.');k.lausche(null);
 }},
 {t:'Der Kettenhund',async lauf(k){
   k.szene('tor');k.musik('weg');
@@ -58,11 +63,10 @@ const KAPITEL=[
   await k.sag('Mina','Mir hat sie meins letzten Winter abgenommen. Das kam nie zurück.');
   const n=await k.duell({name:'Frau Krall',musik:'kampf',schritte:[
    ['freundlich',1.5,'Na los. Schön freundlich.'],
-   ['ampel','Lächeln, wenn ich hinsehe. Sehe ich weg, sparen wir Strom.',{n:3}],
+   ['ampel','Lächeln, wenn ich hinsehe. Sehe ich weg, sparen wir Strom.',{n:6,tempo:.8}],
    ['antwort','Mina: Sie hält den Stempel still und wartet. Böse ist sicher. Ein Lächeln ist mutig.',{a:'boese',b:'freundlich',ra:'So kenne ich das. Der Nächste, bitte.',rb:'Jetzt habe ich vergessen zu stempeln. Das ist mir seit Jahren nicht passiert.'}],
    ['parade','Oh! Schauen Sie mal, da fliegt eine Kuh! Oder doch nicht?',{n:3,m:['staunen','freundlich','boese'],tempo:1.7,finte:.3,sicher:1}],
    ['kuh','Sehen Sie? Aber mir glaubt ja keiner.',{}],
-   ['parade','Mina: Sie stempelt dich ab! Ausweichen, aber weiterlächeln!',{n:3,m:['links+freundlich','rechts+freundlich'],tempo:2.1}],
    ['boese',2,'Und nun geben Sie es her, Ihr Lächeln. Ganz.']
   ]});
   await k.sag('Frau Krall','Das ... das hat mir noch nie einer verweigert.');
@@ -113,8 +117,7 @@ const KAPITEL=[
   await k.sag('Mina','Nicht blinzeln! Wenn du blinzelst, greifen sie zu. Dann ist dein Blick weg.');
   await k.sag('Argus 7','OBJEKT: FERNSEHER. STATUS: SCHAUT ZURÜCK. DAS IST NICHT VORGESEHEN.');
   const n=await k.duell({name:'Argus 7',musik:'kampf',schritte:[
-   ['blinzeln','Mina: Nur blinzeln, wenn seine Klappe zugeht!',{n:2}],
-   ['parade','Mina: Er will, dass du dem Licht folgst. Schau weg davon!',{n:3,m:['links','rechts'],tempo:1.6}],
+   ['blinzeln','Mina: Nur blinzeln, wenn seine Klappe zugeht!',{n:4,tempo:.8}],
    ['lesen','Mina: Der tut nur so streng. Guck ihm in die Linse!',{n:4,z:[
      {z:'wach',w:'boese',lern:'Linse rot und eng: Er sucht Streit. Halt dagegen!',war:'Rot und eng heißt: Er sucht Streit.'},
      {z:'muede',w:'zu',lern:'Klappe halb unten: Er ist müde. Zeig ihm, wie man die Augen zumacht!',war:'Klappe halb unten heißt: Er ist müde.'},
@@ -153,11 +156,11 @@ const KAPITEL=[
    ['echo','Jetzt das Publikum! Sing mir nach!',{n:3}],
    ['antwort','Mina: Er schielt zu dir rüber. Böse ist sicher. Mitlachen ist mutig: Vielleicht vergisst er seinen Text.',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
    ['ruhig',6,['Treffen sich zwei Magneten. Sagt der eine:','Was soll ich heute bloß anziehen?']],
-   ['parade','Und jetzt ganz großes Theater! Alles auf einmal!',{n:3,m:['mund+staunen','links+mund','rechts+mund'],tempo:2}],
    ['lesen','Mina: Hör nicht auf die Witze. Guck auf sein Gesicht!',{n:4,z:[
      {z:'lacht',w:'mund',lern:'Augen zugekniffen: Der lacht wirklich. Lach laut mit!',war:'Zugekniffene Augen: Das war echtes Lachen.'},
      {z:'traurig',w:'freundlich',lern:'Mund nach unten: Da hinten ist er traurig. Guck lieb!',war:'Mund nach unten heißt: Er ist traurig.'},
      {z:'staunt',w:'staunen',lern:'Augen wie Teller: Er hat was gehört. Staun mit!',war:'Augen wie Teller: Er hat gestaunt.'}]}],
+   ['ruhig',7,['Was ist grün und klopft an die Tür?','Klopfsalat! Haha! Ha. Na?']],
    ['echo','Zugabe! Dasselbe Lied, aber von hinten nach vorn!',{n:3,rueck:1}]
   ]});
   await k.sag('Onkel Funk','Tja. Das war dann wohl die letzte Sendung.');
@@ -176,7 +179,7 @@ const KAPITEL=[
   k.szene('zelt',{draussen:1});k.musik('titel');
   await k.sag('','Zwischen zwei Häusern steht ein Zelt. Gestern war da noch keins.');
   await k.sag('Mina','Da drin ist Licht. Nur kurz gucken, ja?');
-  k.szene('zelt');
+  k.szene('zelt');k.lausche(HORCH.zelt);
   await k.sag('Zauberin','Kommt rein. Anfassen kann jeder. Aber kannst du auch angucken?');
   await k.sag('Mina','Deine Augen sind ja zu.');
   await k.sag('Zauberin','Schon lange. Darum weiß ich, was ein Blick wert ist.');
@@ -189,12 +192,13 @@ const KAPITEL=[
   k.szene('zelt',{draussen:2});
   await k.sag('','Als ihr euch umdreht, steht da nur noch eine Mauer. Und daran hängt ein Plakat mit einem Herz.');
   }
-  k.szene('kueche');k.musik('oma');
+  k.szene('kueche');k.musik('oma');k.lausche(HORCH.kueche(k));
   await k.sag('','Eine Küche. Der Tee ist heiß, die Uhr steht. Am Tisch sitzt eine Frau und schaut ins Leere.');
   await k.sag('Mina','Oma? Ich hab wen mitgebracht.');
   await k.sag('Oma Edda','Zieht es hier? Mir war, als wäre jemand hereingekommen.');
   await k.sag('Mina','Siehst du. Durch mich durch.');
   await k.sag('Mina','Früher haben wir Gesichter gespielt. Sie macht eins, ich mach es nach. Vielleicht kennt sie das noch.');
+  k.lausche(null);
   await k.duell({name:'Oma Edda',musik:'oma',sanft:1,schritte:[
    ['freundlich',2.5,'Ein Lächeln ... wo habe ich das schon gesehen?'],
    ['echo','Erst so, dann so. Schau zu und mach es nach.',{n:2}],
@@ -205,12 +209,13 @@ const KAPITEL=[
      ['Und abends auf meinem Schoß. Sie wollte nie ins Bett. Und dann auf einmal ...',['zu'],'Eingeschlafen, mitten im Satz. Ich habe mich eine Stunde nicht bewegt.']]}],
    ['freundlich',3,'Mina?']
   ]});
-  await k.sag('Oma Edda','Mina. Du bist ja ein ganzes Stück gewachsen.');
+  k.lausche(HORCH.danach);await k.sag('Oma Edda','Mina. Du bist ja ein ganzes Stück gewachsen.');
   await k.sag('','Eine Weile sagt keiner etwas. Sie schauen sich nur an. Das reicht.');
   if(k.held.kratzer){await k.sag('Oma Edda','Und du hast einen Sprung in der Scheibe. Halt mal still.');k.held.pflaster=1;k.fx('faden');await k.sag('','Sie klebt dir ein Pflaster drauf. Es hält nichts zusammen. Es hilft trotzdem.');await k.sag('Mina','Kratzer sind bloß Stellen, an denen schon mal was war.')}
   else await k.sag('Oma Edda','Und deine Scheibe, kein einziger Kratzer. Auf dich hat aber jemand gut aufgepasst.');
   await k.sag('Oma Edda','Das Auge da oben. Ich habe die Linse geschliffen, vor elf Jahren. Es sollte auf euch aufpassen.');
   await k.sag('Oma Edda','Wir haben ihm alles beigebracht. Suchen, zählen, nicht blinzeln. Nur angeschaut hat es nie einer.');
+  k.lausche(null);
   await k.gedanke(['oma'],'oma',
    ['Rost war ihr Hund','Früher hieß er Buster. Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
    ['Nie angeschaut','Ein Auge, das alles sieht und das keiner sieht. Vielleicht frisst es deshalb.']);
@@ -250,9 +255,8 @@ const KAPITEL=[
   await k.sag('Mina','Motten! Die sammeln verlorene Blicke. Und du leuchtest wie ein Schaufenster.');
   await k.sag('Mina','Dreh den Kopf weg, dann fliegen sie dahin, wo du hinschaust!');
   await k.duell({name:'Motten',musik:'kampf',schritte:[
-   ['lenken','Die fliegen dahin, wo du hinschaust! Führ sie zum Licht, dann sind sie weg von dir!',{art:'motten'}],
+   ['lenken','Die fliegen dahin, wo du hinschaust! Führ sie zum Licht, dann sind sie weg von dir!',{art:'motten',n:5}],
    ['spuck',2,'Spitz den Mund und puste sie weg!'],
-   ['parade','Alle auf einmal? Dann Augen zu, dann sehen sie dich nicht!',{n:4,m:['links','rechts','zu'],tempo:1.5}],
    ['starr',4,'Die Dicken starren dich an. Starr zurück, bis sie abdrehen!'],
    ['parade','Ich seh gar nichts mehr! Schau selbst, woher sie kommen, und dreh dich weg!',{n:5,m:['links','rechts'],tempo:1.5,stumm:1}]
   ]});
@@ -269,7 +273,6 @@ const KAPITEL=[
   await k.sag('Mina','Ja! Genau das!');
   await k.duell({name:'Das Auge',musik:'auge',schritte:[
    ['boese',2,'ICH HABE ZEHNTAUSEND BLICKE GEFRESSEN.'],
-   ['parade','ICH WERFE SIE DIR ALLE INS GESICHT.',{n:4,m:['boese','freundlich','staunen'],tempo:1.5,finte:.25}],
    ['blinzeln','ICH KANN NICHT BLINZELN. DU MUSST.',{n:2,tempo:.85}],
    ['parade','ICH LÜGE. TU IMMER DAS GEGENTEIL.',{n:4,m:['boese','freundlich','links','rechts'],tempo:2.2,gegen:1}],
    ['lesen','Mina: Guck nicht auf das, was es sagt. Guck, wie es guckt!',{n:5,tempo:2.9,z:[
@@ -277,7 +280,7 @@ const KAPITEL=[
      {z:'angst',w:'freundlich',lern:'Pupille winzig, und es zittert. Das ist Angst. Guck lieb, auch wenn es schwerfällt.',war:'Winzig und zittrig heißt: Angst.'},
      {z:'muede',w:'zu',lern:'Der Deckel sackt ab. Es kann nicht mehr. Mach ihm vor, wie es geht.',war:'Deckel unten heißt: Es ist müde.'},
      {z:'suchtL',w:'links',lern:'Es sucht jemanden. Geh dahin, wo es hinschaut.',war:'Es hat gesucht. Geh dahin, wo es hinschaut.'}]}],
-   ['lenken','ALLES, WAS DU TUST, TUE ICH AUCH. ABER ANSEHEN WILL ICH SIE.',{art:'auge'}],
+   ['lenken','ALLES, WAS DU TUST, TUE ICH AUCH. ABER ANSEHEN WILL ICH SIE.',{art:'auge',n:4}],
    ['antwort','Mina: Es zögert! Böse ist sicher. Lieb ist mutig. Ich würd mich trauen.',{a:'boese',b:'freundlich',ra:'SO SEHEN MICH ALLE AN.',rb:'DAS KENNE ICH NICHT. HÖR AUF DAMIT.'}],
    ['spucken','Mina: Spuck ihm ins Auge!',{n:4}],
    ['schein','ICH ... SEHE ... NICHTS MEHR ...',{}],

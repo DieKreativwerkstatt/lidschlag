@@ -466,7 +466,7 @@ function kampf(g,name,t,p){
   if(p.platsch>0){g.globalAlpha=Math.min(1,p.platsch*1.4);for(let i=0;i<14;i++){const a=i/14*TAU+.2,l=50+hash(i)*110;L(g,i%2?'#fff3cf':'#f0443c',1.6,[128,110,128+Math.cos(a)*l*.4,110+Math.sin(a+.1)*l*.4,128+Math.cos(a+.14)*l,110+Math.sin(a)*l])}g.globalAlpha=1}
   if(p.helfer){const k=p.helfer=Math.min(2,p.helfer+.09),q=Math.min(1,(k-1)*2.4); // Mina springt ins Bild und hält die Hände auf
     g.save();g.translate(mix(-40,128,q),188-Math.sin(q*Math.PI)*70);g.scale(3.2,3.2);mina(g,0,0,t,{hoch:1});g.restore();glow(g,mix(-40,128,q),110,90,'#f0a062',.45)}
-  if(p.ziel){const z=p.ziel;wurf(g,name,z.x,z.y+Math.sin(t*5)*3,13,t,false);L(g,'#fbd28a',1,[z.x-20,z.y+24,z.x-20+40*z.k,z.y+24])}
+  if(p.ziel?.x!=null){const z=p.ziel;wurf(g,name,z.x,z.y+Math.sin(t*5)*3,13,t,false);L(g,'#fbd28a',1,[z.x-20,z.y+24,z.x-20+40*z.k,z.y+24])}
   if(p.kreuz!=null){const x=p.kreuz;for(const[c,w]of[['#0b0712',4],['#b4e6c6',1.6]]){L(g,c,w,[x-15,70,x-6,70]);L(g,c,w,[x+6,70,x+15,70]);L(g,c,w,[x,55,x,64]);L(g,c,w,[x,76,x,85])}}
   for(const f of p.spucke||[]){const k=f.k;tropfen(g,mix(128,f.x,k),mix(190,70,k)-Math.sin(k*Math.PI)*30,mix(13,4,k))}
   if(p.kraft!=null){const y=mix(172,96,p.kraft),w=p.ruhe?5:5+Math.sin(t*40)*1.5; // Blick gegen Blick

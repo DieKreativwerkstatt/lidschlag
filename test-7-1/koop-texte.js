@@ -192,11 +192,11 @@ for(const[d,...u]of [
 "Camera starting",
 "La caméra démarre",
 "Camera start",
-"Kamera startuje",
+"Kamera się włącza",
 "Camera pornește",
 "La fotocamera si avvia",
-"La cámara se inicia",
-"A câmara está a iniciar"
+"La cámara arranca",
+"A câmara está a arrancar"
 ],
 [
 "Einen Moment.",
@@ -222,14 +222,14 @@ for(const[d,...u]of [
 ],
 [
 "Gesichtserkennung lädt: {0} %",
-"Loading face tracking: {0}%",
+"Loading face recognition: {0}%",
 "Chargement de la détection : {0} %",
-"Gezichtsherkenning laadt: {0}%",
-"Ładowanie rozpoznawania: {0}%",
-"Se încarcă recunoașterea: {0}%",
-"Caricamento riconoscimento: {0}%",
-"Cargando reconocimiento: {0} %",
-"A carregar o reconhecimento: {0}%"
+"Gezichtsherkenning laadt: {0} %",
+"Wczytywanie rozpoznawania twarzy: {0} %",
+"Se încarcă recunoașterea feței: {0} %",
+"Caricamento del riconoscimento: {0} %",
+"Cargando el reconocimiento: {0} %",
+"A carregar o reconhecimento: {0} %"
 ],
 [
 "Das hat nicht geklappt",
@@ -255,13 +255,13 @@ for(const[d,...u]of [
 ],
 [
 "Kamera oder Gesichtserkennung lassen sich nicht starten.",
-"Camera or face tracking won't start.",
+"The camera or face recognition won't start.",
 "La caméra ou la détection ne démarre pas.",
 "Camera of gezichtsherkenning start niet.",
-"Kamera lub rozpoznawanie nie chce się uruchomić.",
-"Camera sau recunoașterea nu pornește.",
-"Fotocamera o riconoscimento non partono.",
-"La cámara o el reconocimiento no arrancan.",
+"Kamera albo rozpoznawanie twarzy nie chce się włączyć.",
+"Camera sau recunoașterea feței nu pornește.",
+"La fotocamera o il riconoscimento non si avvia.",
+"La cámara o el reconocimiento no arranca.",
 "A câmara ou o reconhecimento não arranca."
 ],
 [

@@ -73,24 +73,39 @@ const zeigePose=w=>{B.gesicht(pose,56,56,Object.assign(leer(),...w.split('+').ma
 
 /* ---------- Text ---------- */
 const mitGesicht=()=>Z.modus==='gesicht';
-function setze(wer,text){wer=Ü(wer);text=Ü(text);$('wer').textContent=wer;$('satz').textContent=text;$('satz').dataset.rest='';$('satz').className=(wer?'':'erzaehlt')+(text.length>95?' lang':'');$('wink').textContent='';if(text)$('ansage').textContent=(wer?wer+': ':'')+text}
+/* Die Schrift wird einmal am Anfang gewählt: so groß, dass der ganze Satz in ganze Zeilen passt. Der noch ungetippte Rest (ganz) steht schon unsichtbar da, so springt beim Tippen kein Wort in die nächste Zeile.
+   Passt ein Satz auch mit der kleinsten Schrift nicht, rückt er beim Tippen zeilenweise weiter. Halbe Zeilen gibt es nie */
+let ganz='',eng=false;
+function schrift(text=ganz){ganz=text;const s=$('satz'),b=$('text');if(G.kap<0||!b.clientHeight)return;const v=getComputedStyle(b),von=+v.getPropertyValue('--g')||27,bis=+v.getPropertyValue('--k')||17,da=s.textContent.length,zeile=g=>Math.round(g*1.07);
+  s.dataset.rest=text.slice(da);s.style.maxHeight='';let g=von+1;do{g--;s.style.setProperty('font-size',g+'px','important');s.style.setProperty('line-height',zeile(g)+'px','important');eng=s.scrollHeight>s.clientHeight+2||b.scrollHeight>b.clientHeight+2}while(eng&&g>bis);
+  const z=zeile(g);if(eng){s.style.maxHeight=Math.max(1,Math.floor((s.clientHeight+1)/z))*z+'px';s.dataset.rest='';s.scrollTop=s.scrollHeight}else s.scrollTop=0}
+/* Der Nebenhinweis bleibt auf einer Zeile und wird dafür notfalls kleiner */
+function winkSchrift(){const w=$('wink');w.style.fontSize='';if(G.kap<0||!w.textContent||getComputedStyle(w).whiteSpace!=='nowrap')return;let g=parseFloat(getComputedStyle(w).fontSize);while(w.scrollWidth>w.clientWidth+1&&g>13)w.style.fontSize=--g+'px'}
+new MutationObserver(winkSchrift).observe($('wink'),{childList:true});new ResizeObserver(()=>{schrift();winkSchrift()}).observe($('text'));
+function setze(wer,text){wer=Ü(wer);text=Ü(text);$('wer').textContent=wer;$('satz').textContent=text;$('satz').className=wer?'':'erzaehlt';$('wink').textContent='';schrift(text);if(text)$('ansage').textContent=(wer?wer+': ':'')+text}
 let satzNr=0,offen=0;
 const spult=()=>offen>.9&&$('auftrag').hidden; // Mund offen halten: vorspulen
 
 async function tippe(wer,text,schnell){
-  text=Ü(text);const nr=++satzNr;setze(wer,'');$('ansage').textContent=(wer?Ü(wer)+': ':'')+text;let n=0,alt=0;tipp=false;const h=[...wer].reduce((s,c)=>s+c.charCodeAt(0),0)%14;
+  text=Ü(text);const nr=++satzNr;setze(wer,'');$('ansage').textContent=(wer?Ü(wer)+': ':'')+text;let n=0,alt=0;tipp=false;schrift(text);const h=[...wer].reduce((s,c)=>s+c.charCodeAt(0),0)%14;
   const spricht=wer&&wer!=='Mina';
   await bis(dt=>{if(nr!==satzNr||G.flug)return true;n+=dt*(schnell?60:42)*(spult()?6:1);if(tipp&&n>3){n=text.length;tipp=false}const k=Math.min(text.length,n|0);
-    if(k!==alt){if(k%3===0&&/\S/.test(text[k-1]||''))fx.tipp(h);alt=k;$('satz').textContent=text.slice(0,k);$('satz').dataset.rest=text.slice(k);const b=$('text');b.scrollTop=b.scrollHeight}
-    G.p.talk=spricht?Math.abs(Math.sin(G.t*15)):0;return k>=text.length});
+    if(k!==alt){if(k%3===0&&/\S/.test(text[k-1]||''))fx.tipp(h);alt=k;$('satz').textContent=text.slice(0,k);if(eng)$('satz').scrollTop=$('satz').scrollHeight;else $('satz').dataset.rest=text.slice(k)}
+    G.p.talk=spricht?Math.abs(Math.sin(G.t*15)):0;horche(dt);return k>=text.length});
   if(nr===satzNr)G.p.talk=0;
 }
+/* Beim Erzählen hört Mina auf deine Miene: Wer lächelt, staunt oder böse guckt, bekommt einmal eine kurze Antwort, und das Bild wird einen Atemzug lang warm.
+   Nie Pflicht, nie Warten, mit Tasten genauso. t: {miene:[wer,satz,tun]}, gilt nur im Kapitel, in dem es gesetzt wurde */
+let lauscht=null,echoNr=0;function lausche(t){lauscht=t&&{t,kap:G.kap,zeit:{},war:new Set}}
+function horche(dt){const e=lauscht;if(!e||e.kap!==G.kap||G.pause||!Z.da)return;for(const w in e.t){if(e.war.has(w))continue;e.zeit[w]=ist(w)?(e.zeit[w]||0)+dt:0;if(e.zeit[w]<.45)continue;e.war.add(w);const[wer,satz,tun]=e.t[w],n=++echoNr;
+    let p=$('echo');if(!p){p=document.createElement('p');p.id='echo';p.setAttribute('role','status');p.style.cssText='position:absolute;left:0;right:0;bottom:0;margin:0;padding:6px 10px;background:#170d22e6;color:#fbd28a;font:400 21px/1.1 "Jersey 15",monospace;text-align:center;z-index:5;pointer-events:none;transition:opacity .3s';$('toast').parentElement.append(p)}
+    p.textContent=Ü(wer)+': '+Ü(satz);p.style.opacity=1;setTimeout(()=>{if(n===echoNr)p.style.opacity=0},2800);fx.gut();tun?.();if(!ruhe)$('szene').animate?.([{filter:'none'},{filter:'brightness(1.22) saturate(1.15)'},{filter:'none'}],{duration:800});break}}
 async function sag(wer,text){
   if(kurz||G.blitz||G.flug)return;
   text=Ü(text);await tippe(wer,text);
   $('wink').textContent=mitGesicht()?geht('mund')&&(G.wink=(G.wink||0)+1)<4?Ü('Mund kurz offen halten: weiter'):'':Ü('Tippen: weiter');
   let n=0;const lang=(1.5+text.length*.034)*(Gross.an?2:1);
-  await bis(dt=>{n+=dt;return G.flug||tipp||offen>.6&&n>.35||mitGesicht()&&Z.da&&n>lang});
+  await bis(dt=>{n+=dt;horche(dt);return G.flug||tipp||offen>.6&&n>.35||mitGesicht()&&Z.da&&n>lang});
   $('wink').textContent='';fx.weiter();
 }
 
@@ -205,6 +220,7 @@ async function parade(o,D){
       if(D.rat&&$('satz').textContent===Ü(D.rat[0])&&(o.gegen||!w.includes(D.rat[1]))){setze('','');D.rat=null}
       if(o.gegen||!zweite&&D.d.name==='Rost'||zweite&&!D.hilf.has(w)){} /* beim Gegenteil wäre der Rat falsch, bei Rost erklärt Mina die Ohren selbst, im Lese-Schritt */ else if(lernM&&!D.gesagt.has(tw.zm[0])){D.gesagt.add(tw.zm[0]);setze('Mina',tw.zm[1]);D.rat=[tw.zm[1],tw.mi||tw.ri]}else if(lernR&&!H.neigGesagt){H.neigGesagt=1;setze('Mina','Alles kippt zur Seite: Kipp mit, zur selben Seite!');D.rat=['Alles kippt zur Seite: Kipp mit, zur selben Seite!',tw.ri]}}
     if(o.blend&&!sanft&&!Gross.an&&!zweite&&!D.blendGesagt){D.blendGesagt=1;setze('Mina','Er blendet dich! Merk dir das Zeichen und zähl im Kopf weiter.')}
+    const wortAb=lies&&rs===0&&G.kap>=2&&!sanft&&!Gross.an&&!o.gegen&&(zweite||D.d.name!=='Rost')?Math.min(1,T*.55):0;
     const zeichne=m=>{const q=teil(m);G.p.zeichen=q.zm?q.zm[0]:null;G.p.neig=q.ri&&(q.mi||!q.zm)?q.ri==='links'?-1:1:0},selbst=rs>0;
     G.p.luege=!!o.gegen;G.p.gold=G.dauer?(D.ring=(D.ring||0)+1)%(L.gold?2:6)===0:wuerfel()<.16;if(D.d.name==='Motten')G.p.welle=dir;
     await bis(dt=>{
@@ -213,7 +229,8 @@ async function parade(o,D){
       if(jetzt!==gezeigt){const wechsel=gezeigt!==null;gezeigt=jetzt;if(wechsel){fx.klick();pop('Finte!','#f0a062')}}
       if(lies){zeichne(gezeigt);G.p.blickbild=rs<2?Object.assign(leer(),...gezeigt.split('+').map(k=>POSE[k])):null}
       G.p.blend=o.blend&&!sanft&&!Gross.an&&t>T*.42?Math.min(1,(t-T*.42)*3.5):0; // Argus blendet: Zeichen merken, im Kopf weiterzählen
-      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(selbst?'ruhig':gezeigt,G.p.dunkel||G.p.blend?0:Math.min(1,t/T),true,false,L.blind||selbst?(o.gegen?'Gegenteil! Schau genau hin ...':ohneLicht()?'Was siehst du?':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||selbst||o.stumm&&!sanft&&!D.patzer)markiere(null);
+      const still=selbst||wortAb>0&&t<wortAb; // ab Kapitel 3 kommen die Worte erst nach einem Moment: Wer vorher trifft, hat selbst gelesen
+      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(still?'ruhig':gezeigt,G.p.dunkel||G.p.blend?0:Math.min(1,t/T),true,false,L.blind||still?(o.gegen?'Gegenteil! Schau genau hin ...':ohneLicht()||!selbst?'Was siehst du?':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||still||o.stumm&&!sanft&&!D.patzer)markiere(null);
       G.p.ring=Math.min(1,t/T);G.p.wurf={k:Math.min(1.12,t/T),dir};G.p.stoss=ruhe?0:Math.max(0,t/T-.8)*2;
       if(t/T>tick/4&&tick<4)fx.tick(tick++/4);
       const da=ist(w);if(da&&!war)seit=t;war=da;
@@ -223,6 +240,7 @@ async function parade(o,D){
       return aus!==null;
     });
     G.p.ring=null;G.p.wurf=null;G.p.blickbild=null;G.p.blend=0;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
+    if(wortAb&&aus!=='daneben'&&seit>0&&seit<wortAb){pop('Selbst gelesen!','#b4e6c6');signal(G.signal+4);D.selbstN++;D.selbstGut++;for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1} // das kleine Extra: zählt doppelt fürs Können
     if(lies){G.p.zeichen=null;G.p.neig=0;((H.ringe??={})[D.d.name]??=[0,0,0])[rs]++;D.selbstN+=selbst?1:0;
       if(aus==='daneben'){if(rs===2)D.hilf.add(w);else if(rs===1&&!zweite)D.hilfW.add(w)}
       else{for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1;if(tw.zm&&!o.gegen)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
@@ -540,18 +558,19 @@ async function antwort(o,D){const a=ersatz(o.a),b=ersatz(o.b),el=$('wahl'),bs=[.
 /* Eigene Regeln, die es nur bei einem Gegner gibt. Beide lenkt man mit dem Kopf oder den Pfeiltasten.
    Motten: Der Schwarm fliegt dahin, wo man hinschaut. Man führt ihn zum Licht im Schacht. Hängt er über dem Fernseher, frisst er Signal.
    Auge: Es macht einem alles nach, schaut aber von selbst zu Mina. Man führt seinen Blick von ihr weg zu den Lichtern am Himmel */
-async function lenken(o,D){const auge=o.art==='auge',ziele=auge?[.75,-.1,.5]:(z=>[z,-z,z*.6])(wuerfel()<.5?-.75:.75),p=G.p;let g=auge?-.3:0;G.flug=false;
-  if(auge&&!zweite){setze('Mina','Es macht dir alles nach! Führ seinen Blick weg von mir, zu den Lichtern!');await warte(1.2)}
-  for(const[j,ziel]of ziele.slice(0,o.n||3).entries()){let t=0,h=0,aus=null,weh=0;fx.ansage();
+async function lenken(o,D){const auge=o.art==='auge',ziele=(auge?[.75,-.1,.5,.2]:(z=>[z,-z,z*.6,-z*.6,z])(wuerfel()<.5?-.75:.75)).slice(0,o.n||3),p=G.p;let g=auge?-.3:0;G.flug=false;
+  const mal=D.lenkMal=(D.lenkMal||0)+1,leicht=()=>mal>2||(D.lenkFehl||0)>1; // nach dem zweiten Scheitern zieht es schwächer, und die Richtung steht immer da
+  if(mal>1){setze('Mina',auge?'Zieh seinen Blick zur Seite. Ich zeig dir, wohin!':'Schau zum Licht. Sie kommen mit!');await warte(.8)}else if(auge&&!zweite){setze('Mina','Es macht dir alles nach! Führ seinen Blick weg von mir, zu den Lichtern!');await warte(1.2)}
+  for(const[j,ziel]of ziele.entries()){let t=0,h=0,aus=null,weh=0;fx.ansage();
     await bis(dt=>{if(!Z.da)return false;t+=dt;const ein=(ist('rechts')?1:0)-(ist('links')?1:0);
-      if(auge)g=mitGesicht()?g+(Math.max(-1,Math.min(1,F.steer*1.5-.7-j*.1))-g)*Math.min(1,dt*3):g+(ein*1.7-.55-j*.1)*dt;
+      const zug=leicht()?.5:1;if(auge)g=mitGesicht()?g+(Math.max(-1,Math.min(1,F.steer*1.5-(.7+j*.1)*zug))-g)*Math.min(1,dt*3):g+(ein*1.7-(.55+j*.1)*zug)*dt;
       else g=mitGesicht()?g+(Math.max(-.8,Math.min(.8,F.steer))-g)*Math.min(1,dt*4):g+ein*1.25*dt; // ganz gedrehter Kopf landet genau am äußeren Licht, nicht dahinter
-      g=Math.max(-1,Math.min(1,g));const nah=Math.abs(g-ziel)<(mitGesicht()?.26:.2),gefahr=auge?g<-.6:Math.abs(g)<.22;h=nah?h+dt:Math.max(0,h-dt*2);
+      g=Math.max(-1,Math.min(1,g));const nah=Math.abs(g-ziel)<(mitGesicht()?.26:.2)+(leicht()?.1:0),gefahr=auge?g<-.6:Math.abs(g)<.22;h=nah?h+dt:Math.max(0,h-dt*2);
       if(gefahr&&t>1.2&&!hilft(D)){weh+=dt;signal(G.signal-dt*(auge?9:7)*S.schaden*(G.haerte||1))}
-      p.lenk={g,ziel,k:Math.min(1,h/1),gefahr:gefahr&&t>1.2};const w=nah?'ruhig':g<ziel?'rechts':'links',hilfe=sanft||Gross.an||!j&&!zweite||t>5;
+      p.lenk={g,ziel,k:Math.min(1,h/1),gefahr:gefahr&&t>1.2};const w=nah?'ruhig':g<ziel?'rechts':'links',hilfe=sanft||Gross.an||leicht()||!j&&!zweite||t>5;
       banner(hilfe?w:'ruhig',Math.min(1,h/1),true,nah,auge?'Führ seinen Blick zum Licht':'Führ den Schwarm zum Licht');G.soll=w;if(!hilfe)markiere(null);
-      if(G.signal<=0)aus='tot';else if(h>=1)aus=weh>.4||t>5?'gut':'perfekt';else if(t>11)aus='daneben';return aus!==null});
-    banner();if(aus==='tot'){p.lenk=null;return'tot'}urteil(aus,'ruhig',D,aus==='daneben'?'Entwischt!':aus==='perfekt'?'Geführt!':'Hingekriegt!');D.fort((j+1)/ziele.length);if(G.signal<=0){p.lenk=null;return'tot'}await warte(.5)}
+      if(G.signal<=0)aus='tot';else if(h>=1)aus=weh>.4||t>5?'gut':'perfekt';else if(t>8)aus='daneben';return aus!==null});
+    if(aus==='daneben')D.lenkFehl=(D.lenkFehl||0)+1;banner();if(aus==='tot'){p.lenk=null;return'tot'}urteil(aus,'ruhig',D,aus==='daneben'?'Entwischt!':aus==='perfekt'?'Geführt!':'Hingekriegt!');D.fort((j+1)/ziele.length);if(G.signal<=0){p.lenk=null;return'tot'}await warte(.5)}
   p.lenk=null}
 const MODI={parade,ampel,blinzeln,echo,spucken,kraft,kuh,schein,lesen,erinnern,antwort,lenken};
 const helferAnzeige=D=>{const e=$('helfer');e.hidden=!D||D.d.sanft;if(D)e.textContent=Ü('Mina hilft noch: {0}x',D.mina)};
@@ -559,9 +578,12 @@ const helferAnzeige=D=>{const e=$('helfer');e.hidden=!D||D.d.sanft;if(D)e.textCo
 const klemme=st=>{const l=(typeof st[1]==='string'?(st[2].m||[st[0]==='ampel'?'freundlich':st[0]==='spucken'?'spuck':'']).flatMap(x=>x.split('+')):[st[0]]).map(ersatz).filter(w=>TIPPS[w]&&geht(w)&&darfWeg(w));return new Set(l).size===1?l[0]:null};
 /* Zweite Sendung: dieselbe Geschichte, aber keiner sagt mehr an. Die Gegner zeigen es nur noch selbst, und zwischen den Kapiteln spricht jemand von der anderen Seite des Flusses */
 let zweite=lese('zweite','0')==='1';const setzeZweite=v=>{zweite=v;merke('zweite',v?'1':'0')};
+/* In der Zweiten Sendung schweigt Mina, aber jedes Mal mit anderen Worten */
+const STILL=['Den kennst du. Ich sag nichts.','Ich halt den Mund. Du hast Augen.','Guck du. Ich guck nur zu.','Das hatten wir schon. Diesmal ohne mich.','Pst. Der verrät sich gleich selbst.','Ich zähl nur mit. Lesen musst du.','Du brauchst mich hier nicht. Fast schade.'];let stillNr=0;const still=()=>STILL[stillNr++%STILL.length];
 function stumm(d){const lies=d.schritte.find(q=>q[0]==='lesen'&&q[2].z[0].lern);let erst=true;const ohne=z=>z.map(({lern,...q})=>q);
-  return{...d,schritte:d.schritte.map(q=>{if(q[0]==='antwort')return['antwort','Mina: Den kennst du. Ich sag nichts.',q[2]];if(q[0]==='lesen')return['lesen',q[1],{...q[2],n:q[2].n+1,tempo:(q[2].tempo||3.1)*.86,z:ohne(q[2].z),los:q[2].los||'Den kennst du. Ich sag nichts.'}];
-    if(lies&&erst&&q[0]==='parade'){erst=false;return['lesen',q[1],{n:3,tempo:3,z:ohne(lies[2].z),los:'Den kennst du. Ich sag nichts.'}]}return q})
+  // Ein ersetzter Ring-Schritt bekommt auch einen neuen Satz: Der alte würde etwas anderes ansagen, als jetzt gilt
+  return{...d,schritte:d.schritte.map(q=>{if(q[0]==='antwort')return['antwort','Mina: '+still(),q[2]];if(q[0]==='lesen')return['lesen',q[1],{...q[2],n:q[2].n+1,tempo:(q[2].tempo||3.1)*.86,z:ohne(q[2].z),los:q[2].los||still()}];
+    if(lies&&erst&&q[0]==='parade'&&!q[2].gegen&&!q[2].stumm){erst=false;return['lesen','Mina: '+still(),{n:3,tempo:3,z:ohne(lies[2].z),los:still()}]}return q})
     // Gestrafft: Es bleiben das Lesen, die eigene Regel des Gegners, die Wahl und der letzte Schritt. So kommt man in der Zweiten Sendung schneller ans Ufer
     .filter((q,i,l)=>d.sanft||i===l.length-1||['lesen','antwort','lenken','ampel','schein','kraft'].includes(q[0])||q[2]?.gegen||q[0]==='ruhig'&&l.findIndex(x=>x[0]==='ruhig')===i)}}
 /* Mina sagt es jedes Mal anders: wenn man allein lesen soll, und wenn man kein Zeichen verpasst hat */
@@ -625,6 +647,7 @@ async function duell(d){
     if(neu&&mina&&st[0]==='parade'&&st[2].m.some(x=>ersatz(x)!==x))saetze[0]='Mach die Miene, die unten steht, wenn der Ring zugeht!';
     const wer=d.name==='Motten'||mina?'Mina':/^(Rost |Wuff)/.test(saetze[0])?'':d.name;
     if(d.laut)fx[d.laut]();fx.ansage();if(neu)banner();else banner(ersatz(st[0]),0);
+    if(st[0]==='lenken'&&D.lenkMal)saetze[0]=st[2].art==='auge'?'NOCH EINMAL.':'Da sind sie wieder!'; // beim Wiederholen nicht denselben langen Satz
     let reden=tippe(wer,saetze[0],true),teil=0;
     await warte(neu?Math.max(1.9,Ü(saetze[0]).length*.045):sanft||d.sanft?1.9:1.3);
     D.fort=k=>{G.p.hp=1-(i+k)/N;Musik.druck((i+k)/N)};D.zeile=q=>{if(saetze[teil+1]&&q>.42){teil++;reden=tippe(wer,saetze[teil],true)}};
@@ -847,9 +870,9 @@ async function gedanke(neu,mitte,a,b){
   await sag(offen[i][0],offen[i][1]);
   $('marken').textContent='';G.name=zurueck;G.p=alt;document.body.classList.toggle('weit',weit);
 }
-function beschrifte(){$('marken').replaceChildren(...G.punkte.map(p=>{const s=document.createElement('span');s.textContent=Ü(p.t);const b=$('bild'),r=b.clientWidth/b.clientHeight/(4/3);
+function beschrifte(){$('marken').replaceChildren(...G.punkte.map(p=>{const s=document.createElement('span');s.textContent=Ü(p.t);const b=$('bild'),r=b.clientWidth/b.clientHeight/(4/3),am=getComputedStyle($('szene')).objectFit==='contain'?Math.min:Math.max;
   // Das Bild füllt den Rahmen wie object-fit: cover
-  s.style.left=50+(p.x-.5)*100*Math.max(1,1/r)+'%';s.style.top=50+(p.y-.5)*100*Math.max(1,r)+'%';return s}))}
+  s.style.left=50+(p.x-.5)*100*am(1,1/r)+'%';s.style.top=50+(p.y-.5)*100*am(1,r)+'%';return s}))}
 addEventListener('resize',()=>{if(G.name==='karte')beschrifte()});
 
 /* ---------- Einmessen ---------- */
@@ -979,7 +1002,7 @@ async function spiegel(){
   if(id!==G.lauf)return;
   const d=$('deckel');d.hidden=false;d.className='zu';fx.gong();setze('','');await warte(1.1);echtWeg();G.name='dunkel';G.p.prog=0;await warte(.8);
 }
-const K={p:null,held:G.held,wecken,vormachen,gib,zieh,morsen,leuchten,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke:(...a)=>zweite?null:gedanke(...a),einmessen:messend(einmessen),fx:n=>fx[n](),musik:n=>Musik.spiele(n),
+const K={p:null,held:G.held,wecken,vormachen,gib,zieh,morsen,leuchten,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,lausche,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke:(...a)=>zweite?null:gedanke(...a),einmessen:messend(einmessen),fx:n=>fx[n](),musik:n=>Musik.spiele(n),
  szene(n,p={}){document.body.classList.toggle('weit',n==='halde');document.body.classList.toggle('zart',n==='kueche');G.name=n;G.p=K.p={hp:1,hit:0,talk:0,...p}},
  async rang(){const f=G.rangSpaeter;G.rangSpaeter=null;if(f&&!kurz)await f()},
  zweite:()=>zweite,
@@ -1000,7 +1023,7 @@ function weitBis(){return Math.max(0,Math.min(7,+lese('weit',0)|0))}
 async function codeKarte(n){merke('weit',Math.max(n,weitBis()));setze('','');const k=$('kapitel'),b=document.createElement('b'),o=document.createElement('small'),u=document.createElement('small');o.textContent=Ü('Dein Code für Kapitel {0}',n+1);b.textContent=CODES[n];b.className='S';b.style.fontFamily='VT323,monospace';b.style.fontSize='clamp(84px,28vw,150px)';b.style.letterSpacing='.08em';u.textContent=Ü('Damit geht es hier weiter, auch auf einem anderen Gerät.');k.replaceChildren(o,b,u);k.hidden=false;fx.faden();await warte(3.2);k.hidden=true}
 async function titelkarte(gross,klein,s=2.4){setze('','');const k=$('kapitel');k.replaceChildren(Ü(gross),Object.assign(document.createElement('small'),{textContent:Ü(klein)}));k.hidden=false;await warte(s);k.hidden=true}
 addEventListener('pagehide',()=>{G.sichere?.();Film.sichere()});
-function raeume(){dunkler();Post.zu();Abspann.zu();G.imDuell=G.still=G.misst=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick','antwort');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
+function raeume(){lauscht=null;echoNr++;{const e=$('echo');if(e)e.style.opacity=0}dunkler();Post.zu();Abspann.zu();G.imDuell=G.still=G.misst=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick','antwort');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
 function starte(n,nurMessen){return fange(laufKapitel(n,nurMessen))}
 async function laufKapitel(n,nurMessen){$('anmachen').hidden=true;
   wiederMerken();G.dauer=false;raeume();zuletzt=Z.modus;merke('art',zuletzt);if(zweite)L.blind=true;const id=G.lauf;$('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
@@ -1183,7 +1206,9 @@ addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...document.quer
 /* Kommt die Kamera erst, wenn man schon wieder im Menü ist, geht sie gleich wieder aus */
 function unnoetig(){if(G.kap<0&&!laeuft)Eingabe.stopp()}
 /* Vollbild und Größe: Auf großen Bildschirmen wachsen Schrift und Knöpfe mit */
-const groesse=()=>{const w=innerWidth,h=innerHeight,z=Math.max(1,Math.min(3,w>h?Math.min(h/760,w/1250):Math.min(w/600,h/900)));document.documentElement.style.setProperty('--z',z);$('spiel').style.zoom=z};
+const groesse=()=>{const w=innerWidth,h=innerHeight,z=Math.max(1,Math.min(3,w>h?Math.min(h/760,w/1250):Math.min(w/600,h/900)));document.documentElement.style.setProperty('--z',z);$('spiel').style.zoom=z;const d=document.documentElement.style;d.setProperty('--H',$('spiel').clientHeight+'px');
+  /* Vom Home-Bildschirm aus endet die Seite auf iPhones manchmal um die Statusleiste zu früh. Der Streifen darunter ist dann schon Abstand genug zum Balken unten */
+  const luecke=navigator.standalone&&h>w?screen.height-h:0;luecke>=20&&luecke<80?d.setProperty('--unten','0px'):d.removeProperty('--unten')};
 addEventListener('resize',groesse);groesse();
 /* Hinweise liegen über dem Spiel, damit die Musik weiterläuft. Umschaltgeräusch beim Öffnen und beim Zurück */
 const hinweis=$('hinweis');let hinTxt='';
