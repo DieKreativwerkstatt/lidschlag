@@ -44,13 +44,13 @@ function rahmen(jetzt){
   Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;erwische(roh);menue(roh);
   if(!G.pause){
     wucht(roh);
-    if(G.kap>=0)G.zeit+=dt;if(G.kap>=0&&!G.dauer&&!G.messen)Film.merk(dt,G.name,F,Z.da);
+    if(G.kap>=0)G.zeit+=dt;if(G.kap>=0&&!G.dauer&&!G.messen)Film.merk(dt,G.name,F,Z.da);if(G.dauer==='minute')Post.merk(dt);
     G.p.hit=Math.max(0,G.p.hit-dt*2);G.p.rausch=Math.max(0,(G.p.rausch||0)-dt*1.6);
     // Nach dem Weiterspielen erst los, wenn der Mund wieder zu ist, mit dem man gerade gedrückt hat
     if(G.nach>0){G.nach-=dt;if(G.nach<1.5&&F.mund<.35)G.nach=0}else{const l=G.warte;G.warte=[];for(const w of l){let f=false;try{f=w.fn(dt)}catch(e){console.error(e)}if(f)w.ok();else G.warte.push(w)}}
     tipp=false;
   }
-  if(jetzt-bildZeit>48){bildZeit=jetzt;if(!sendungAus||G.pause)male()}
+  if(jetzt-bildZeit>48){bildZeit=jetzt;if(!sendungAus&&!Post.offen()||G.pause)male()}
 }
 /* Eine Minute: Uhr im Bild, zum Schluss zählt alles doppelt */
 function uhr(){const e=$('uhr'),r=G.uhr==null?0:Math.max(0,G.uhr-G.zeit);e.hidden=G.uhr==null||!$('kapitel').hidden;if(e.hidden)return;const t=r>0?String(Math.ceil(r)):Ü('Letzte!');if(e.textContent!==t)e.textContent=t;e.classList.toggle('eng',r<=15);
@@ -151,7 +151,7 @@ function streifen(fr){
   const l=Object.values(fr||{}).sort((a,b)=>b.k-a.k).slice(0,4);if(l.length<2)return null;
   const c=document.createElement('canvas');c.width=l.length*60-4;c.height=60;c.setAttribute('role','img');c.setAttribute('aria-label',Ü('Deine stärksten Mienen'));const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff3cf';g.fillRect(0,0,c.width,60);
   l.forEach(({f},i)=>{g.save();g.translate(i*60+2,2);g.beginPath();g.rect(0,0,52,56);g.clip();B.gesicht(g,52,56,{...f,steer:f.steer*.45},0,100,false);g.restore()});B.raster(g,c.width,60);return c}
-function anzeige(R){const x=mal(R);$('punkte').textContent=zahl(R.punkte);$('kombo').hidden=x<2;$('kombo').textContent='x'+x}
+function anzeige(R){if(G.still){$('punkte').textContent='';$('kombo').hidden=true;return}const x=mal(R);$('punkte').textContent=zahl(R.punkte);$('kombo').hidden=x<2;$('kombo').textContent='x'+x}
 /* Würfel: im Tagesglotzen und zu zweit mit fester Saat, damit alle dieselben Angriffe bekommen */
 let wuerfel=Math.random,L={};
 const saat=n=>{let a=n>>>0;wuerfel=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -489,10 +489,10 @@ function stumm(d){const lies=d.schritte.find(q=>q[0]==='lesen'&&q[2].z[0].lern);
 const BRIEFE=['Ist da wer? Ich hab hier ein altes Radio. Es rauscht so freundlich.','Ich hatte mal ein Mädchen mit einer orangen Jacke. Die war ihr viel zu groß.','Sie sollte reinwachsen. Das hat sie bestimmt längst.','Abends leuchtet etwas auf eurer Seite. Ganz klein. Seid ihr das?','Ich hab das Lied nicht vergessen. Ich summe es beim Abwasch. Falsch, wie immer.','Die Fähre fährt schon lange nicht mehr. Ich geh trotzdem jeden Abend ans Ufer.','Siehst du den kleinen Stern? Ich hab doch gesagt: Ich guck auch.'];
 async function brief(n){Musik.spiele('knister');fx.aus();G.p.rausch=ruhe?.15:.9;await warte(.7);await K.sag('','Zwischen zwei Sendern spricht jemand. Ganz leise.');await K.sag('Eine Stimme',BRIEFE[n]);fx.an();await warte(.5)}
 async function duell(d){
-  G.imDuell=true;if(zweite&&!G.dauer)d=stumm(d);
+  G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
   G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
   // Umgeschaltet wird, wenn man nicht damit rechnet: einmal zwischen zwei Aufgaben, einmal mitten in einer. Bei Oma Edda bleibt es ruhig
-  const ernst=d.name==='Das Auge',wo=d.sanft?-1:1+zufall([...Array(N-2).keys()]);D.ueber=d.sanft||ernst?0:1; // im Finale gibt es keine Scherzkanäle, nur Kanal 0
+  const ernst=d.name==='Das Auge',erstes=!enden.length&&!G.dauer,wo=d.sanft||erstes&&G.kap<3?-1:1+zufall([...Array(N-2).keys()]);D.ueber=d.sanft||ernst||erstes?0:1; /* Beim ersten Mal lernt man die Gegner erst kennen: falsche Kanäle ab Kapitel 4, höchstens einer je Kampf */ // im Finale gibt es keine Scherzkanäle, nur Kanal 0
   $('stufen').innerHTML=d.schritte.map(()=>'<i></i>').join('');$('stufen').hidden=false;
   for(let i=0;i<N;i++){
     D.st=Math.min(D.st??stufe,stufe); // es zählt die leichteste Stufe, die im Kampf an war
@@ -526,12 +526,12 @@ async function duell(d){
     D.patzer=0;D.tatS=0;G.p.hit=1;fx.treffer();$('stufen').children[i].className='weg';signal(G.signal+12);banner();await warte(.7);
     if(i===wo)await zapp(D,ernst?'auge':undefined);
   }
-  G.imDuell=false;S=STUFEN[stufe];sanft=stufe===0;G.p.hp=0;$('stufen').hidden=true;$('kombo').hidden=true;signal(100);helferAnzeige();
+  G.imDuell=G.still=false;S=STUFEN[stufe];sanft=stufe===0;G.p.hp=0;$('stufen').hidden=true;$('kombo').hidden=true;signal(100);helferAnzeige();
   // Rang: Anteil der sauberen Aktionen, Niederlagen kosten
   const genau=D.R.genN?D.R.gen/D.R.genN:1,R=D.R,q=(R.perfekt+R.gut*.6)/Math.max(1,R.perfekt+R.gut+R.daneben);let r=Math.max(0,nieder?Math.min(2,(q>.75?2:q>.5?1:0)):R.daneben===0&&R.gut===0&&genau>=.55?4:q>=.85?3:q>=.65?2:1);const k=G.kap,zuschauer=R.tat<2;
   if(R.hilfe)r=Math.min(r,R.hilfe>1?2:3);if(zuschauer)r=0; // Gewinnen darf jeder, einen guten Rang gibt es nur fürs Mitspielen
   G.p.deko=[]; // die Scherz-Aufkleber fallen ab, bevor es ernst wird
-  const karte=()=>{fx.rang(r);return rangkarte(RANG[r],`${zuschauer?Ü('Nur zugeschaut? Mach mit für mehr!')+'\n':''}${Ü('{0} Punkte',zahl(R.punkte))}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',R.perfekt,R.gut,R.daneben)}\n${Ü('Bester Verstärker x{0}',Math.max(1,R.max))}${r===3&&!R.daneben?'\n'+Ü('Für S: noch genauer auf den Ring!'):''}${lachtext(lachAb)}`,2.8,D.fr)};if(!d.sanft){if(kurz&&d.name!=='Das Auge')await karte();else if(k>0)G.rangSpaeter=karte} // erst der stille Moment, dann die Punkte am Kapitelende
+  const karte=()=>{fx.rang(r);return rangkarte(RANG[r],`${zuschauer?Ü('Nur zugeschaut? Mach mit für mehr!')+'\n':''}${Ü('{0} Punkte',zahl(R.punkte))}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',R.perfekt,R.gut,R.daneben)}\n${Ü('Bester Verstärker x{0}',Math.max(1,R.max))}${r===3&&!R.daneben&&enden.length?'\n'+Ü('Für S: noch genauer auf den Ring!'):''}${lachtext(lachAb)}`,2.8,D.fr)};if(!d.sanft&&d.name!=='Das Auge'&&k>0)await karte(); // gleich nach dem Kampf. Danach gehört das Kapitel der Geschichte, und beim Auge wartet eine Entscheidung
   if(k>0&&RANG.indexOf(raenge[rk(k,D.st)])<r){raenge[rk(k,D.st)]=RANG[r];merke('raenge',JSON.stringify(raenge))}
   if(r===4)erfolg('rangs');if([1,2,3,4,5,6,7].every(i=>raenge[rk(i)]==='S'))erfolg('alles');
   if(!R.daneben&&!nieder){if(d.name==='Argus 7')erfolg('wimper');if(d.name==='Onkel Funk')erfolg('poker')}
@@ -592,6 +592,11 @@ async function runden(D,{orte=ORTE,ende=Infinity,start=null,sammeln=true,sek=0})
   }
   G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;delete L.risiko;delete L.boss;const tot=aus==='tot';aufraeumen();banner();if(tot){fx.aus();G.aus=1;G.p.rausch=ruhe?.15:1;await warte(1);G.aus=0}else fx.sieg();$('kombo').hidden=true;return{runde:tot?runde+1:runde,noten,tot};
 }
+/* Herausforderung aus einer Blickpost: dieselbe Minute mit denselben Gegnern */
+let forderung=null;
+/* Tagesglotzen an mehreren Tagen nacheinander */
+const tagZahl=nr=>Math.round(Date.UTC(nr/1e4|0,(nr/100|0)%100-1,nr%100)/864e5),serieRoh=()=>{try{const q=JSON.parse(lese('serie','null'));return q&&q.nr>0&&q.tage>0?q:null}catch{return null}},serie=()=>{const q=serieRoh();return q&&tagZahl(heute().nr)-tagZahl(q.nr)<=1?q.tage:0};
+function serieWeiter(nr){const q=serieRoh();if(q?.nr===nr)return;merke('serie',JSON.stringify({nr,tage:serie()+1}))}
 async function dauer(art='dauer'){$('anmachen').hidden=true;
   wiederMerken();raeume();const id=G.lauf;zuletzt=Z.modus;merke('art',zuletzt);G.kap=0;G.dauer=art;G.starr=0;
   $('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
@@ -604,14 +609,15 @@ async function dauer(art='dauer'){$('anmachen').hidden=true;
   const D={d:{name:''},R:neuWertung(),patzer:0,fort(){}},tag=art==='tag'?heute():null;let orte=ORTE;
   const tagErst=()=>{try{const e=JSON.parse(lese('tagerst','null'));return e?.nr===tag.nr?e:null}catch{return null}},ersterLauf=tag&&!tagErst();if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:0}));
   if(tag){saat(tag.nr);orte=mischeOrte();const k=zufall(Object.keys(ROEHREN));L[k]=true;Musik.spiele('kampf');K.szene('halde',{an:1,mina:1});await titelkarte('Tagesglotzen',`${tag.text}\n${Ü('Röhre des Tages: {0}. {1}',Ü(ROEHREN[k][0]),Ü(ROEHREN[k][1]))}`,3)}
-  const mini=art==='minute',rekordAlt=liste(art)[0]?.p||0,nr=Date.now();if(mini&&rekordAlt)orte=mischeOrte();if(art==='dauer')G.sichere=()=>{const P=Math.round(D.R.punkte);if(D.R.tat>1&&P>0)eintrag('dauer',nr,P,D.runde||1)};
-  const e=await runden(D,{orte,ende:tag?6:Infinity,start:tag?tag.nr:null,...(mini?{sek:60,sammeln:false}:{})});Musik.spiele('titel');
+  const mini=art==='minute',rekordAlt=liste(art)[0]?.p||0,nr=Date.now();let mnr=0;if(mini){Post.frisch();mnr=forderung?.nr||1+Math.random()*9e8|0;saat(mnr)}if(!tag&&(rekordAlt||forderung))orte=mischeOrte();if(art==='dauer')G.sichere=()=>{const P=Math.round(D.R.punkte);if(D.R.tat>1&&P>0)eintrag('dauer',nr,P,D.runde||1)};
+  const e=await runden(D,{orte,ende:tag?6:Infinity,start:tag?tag.nr:mini?mnr:null,...(mini?{sek:60,sammeln:false}:{})});Musik.spiele('titel');
   const P=Math.round(D.R.punkte),alt=tag?heutiges()?.punkte||0:rekordAlt,neu=P>alt&&D.R.tat>1;G.sichere=null;
   if(neu||!e.tot)Name.spiele(0,{wann:.7});
-  if(tag){if(!e.tot)erfolg('tag');if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:P}));const erst=tagErst()?.p||0;if(neu)merke('tag',JSON.stringify({nr:tag.nr,punkte:P,text:`Lidschlag ${Ü('Tagesglotzen')} ${tag.text}\n${Array.from({length:6},(_,i)=>['🟩','🟨','🟥'][e.noten[i]]||'⬛').join('')} ${Ü('{0} Punkte',zahl(P))} (${Ü(S.n)}${mitGesicht()?'':', '+Ü('mit Tasten')}${ohneMiene.length?', '+Ü('Ohne: {0}',ohneMiene.map(name).join(', ')):''}). ${Ü('Erster Versuch: {0}',zahl(erst))}${LINK?'\n'+LINK:''}`}))}
+  if(tag){if(D.R.tat>1)serieWeiter(tag.nr);if(!e.tot)erfolg('tag');if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:P}));const erst=tagErst()?.p||0;if(neu)merke('tag',JSON.stringify({nr:tag.nr,punkte:P,text:`Lidschlag ${Ü('Tagesglotzen')} ${tag.text}\n${Array.from({length:6},(_,i)=>['🟩','🟨','🟥'][e.noten[i]]||'⬛').join('')} ${Ü('{0} Punkte',zahl(P))} (${Ü(S.n)}${mitGesicht()?'':', '+Ü('mit Tasten')}${ohneMiene.length?', '+Ü('Ohne: {0}',ohneMiene.map(name).join(', ')):''}). ${Ü('Erster Versuch: {0}',zahl(erst))}${LINK?'\n'+LINK:''}`}))}
   else if(D.R.tat>1&&P>0)eintrag(art,nr,P,e.runde);
   const platz=tag?0:liste(art).findIndex(x=>x.id===nr)+1;
-  await rangkarte(zahl(P),`${neu&&Name.von(0)?Name.von(0)+': ':''}${neu?Ü(tag?'Dein bester Lauf heute!':'Neuer Rekord!'):tag?Ü('Heute am besten: {0}',zahl(alt)):(platz>1?Ü('Platz {0}.',platz)+' ':'')+Ü('Zum Rekord fehlen {0}',zahl(alt-P+1))}\n${mini?Ü(e.tot?'Bild weg vor der Zeit':'Eine Minute geglotzt'):tag&&!e.tot?Ü('Alle 6 Runden geschafft'):Ü('Runde {0}',e.runde)}, ${Ü('Verstärker x{0}',Math.max(1,D.R.max))}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',D.R.perfekt,D.R.gut,D.R.daneben)}${art==='dauer'?titelText(e.runde):''}${bilanz(D)}${lachtext(0)}`,4.2,D.fr);await mitnehmen();
+  await rangkarte(zahl(P),`${neu&&Name.von(0)?Name.von(0)+': ':''}${neu?Ü(tag?'Dein bester Lauf heute!':'Neuer Rekord!'):tag?Ü('Heute am besten: {0}',zahl(alt)):(platz>1?Ü('Platz {0}.',platz)+' ':'')+Ü('Zum Rekord fehlen {0}',zahl(alt-P+1))}\n${mini?Ü(e.tot?'Bild weg vor der Zeit':'Eine Minute geglotzt'):tag&&!e.tot?Ü('Alle 6 Runden geschafft'):Ü('Runde {0}',e.runde)}, ${Ü('Verstärker x{0}',Math.max(1,D.R.max))}${mini&&forderung?'\n'+(P>forderung.punkte?Ü('{0} geschlagen!',forderung.name||Ü('Herausforderung')):Ü('Bis {0} fehlen {1}',forderung.name||Ü('Herausforderung'),zahl(forderung.punkte-P+1))):''}${tag&&serie()>1?'\n'+Ü('{0} Tage hintereinander',serie()):''}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',D.R.perfekt,D.R.gut,D.R.daneben)}${art==='dauer'?titelText(e.runde):''}${bilanz(D)}${lachtext(0)}`,4.2,D.fr);await mitnehmen();
+  if(mini&&P>0&&D.R.tat>1&&Post.hat()){const f=$('fotoKnopf');f.textContent=Ü('Freunde herausfordern');f.hidden=false;f.onclick=()=>{const q=mnr;titel();void Post.fordern(q,P)}}
   const a=await wahl(Ü(mini?'{0} Punkte. Noch eine Minute?':'{0} Punkte. Noch eine Runde?',zahl(P)),'Noch mal','Zum Titel');if(id!==G.lauf)return;a===0?dauer(art):titel();
 }
 /* Titel für die erreichte Runde: Es gibt immer einen nächsten */
@@ -828,15 +834,16 @@ const K={p:null,held:G.held,zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,n
   if(G.held.krall)erfolg('seele');
   const m=G.zeit/60|0,s=String(G.zeit%60|0).padStart(2,'0');
   if(!enden.includes(G.held.ende))enden.push(G.held.ende);merke('enden',JSON.stringify(enden));if(enden.length===3)erfolg('enden');await titelkarte('Ende','Bis zum nächsten Lidschlag',4);
+  merke('kapitel','0');Film.sichere();if(G.bild)merke('filmfoto',JSON.stringify(G.bild));await sendung();
   setze('',mitGesicht()?Ü('Gespielt {0}. Geblinzelt: {1}x. Längster Blick {2} Sekunden. Gesamtrang {3}. Enden gesehen: {4} von 3.',m+':'+s,G.geblinzelt,dez(G.rekord,1),gesamt(),enden.length):Ü('Gespielt {0}. Gesamtrang {1}. Enden gesehen: {2} von 3.',m+':'+s,gesamt(),enden.length));
-  merke('kapitel','0');Film.sichere();if(G.bild)merke('filmfoto',JSON.stringify(G.bild));await sendung();fotoKnopf();await warte(2);const neu=!zweite;merke('zweiteAuf','1');await wahl(neu?Ü('Neu: die Zweite Sendung. Keiner sagt mehr an. Dafür spricht jemand zwischen den Sendern. Code: ZWO'):$('satz').textContent,neu?'Zweite Sendung':'Noch mal von vorn','Zum Titel').then(r=>{setzeZweite(r===0&&neu);if(r===0)starte(0);else titel()});
+  fotoKnopf();await warte(2);const neu=!zweite;merke('zweiteAuf','1');await wahl(neu?Ü('Neu: die Zweite Sendung. Keiner sagt mehr an. Dafür spricht jemand zwischen den Sendern. Code: ZWO'):$('satz').textContent,neu?'Zweite Sendung':'Noch mal von vorn','Zum Titel').then(r=>{setzeZweite(r===0&&neu);if(r===0)starte(0);else titel()});
   await bis(()=>false);
  }};
 /* Nach jedem Kapitel der Code fürs nächste */
 async function codeKarte(n){merke('weit',Math.max(n,+lese('weit',0)));setze('','');const k=$('kapitel'),b=document.createElement('b'),o=document.createElement('small'),u=document.createElement('small');o.textContent=Ü('Dein Code für Kapitel {0}',n+1);b.textContent=CODES[n];b.className='S';b.style.fontFamily='VT323,monospace';b.style.fontSize='clamp(84px,28vw,150px)';b.style.letterSpacing='.08em';u.textContent=Ü('Damit geht es hier weiter, auch auf einem anderen Gerät.');k.replaceChildren(o,b,u);k.hidden=false;fx.faden();await warte(3.2);k.hidden=true}
 async function titelkarte(gross,klein,s=2.4){setze('','');const k=$('kapitel');k.replaceChildren(Ü(gross),Object.assign(document.createElement('small'),{textContent:Ü(klein)}));k.hidden=false;await warte(s);k.hidden=true}
 addEventListener('pagehide',()=>{G.sichere?.();Film.sichere()});
-function raeume(){G.imDuell=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
+function raeume(){Post.zu();G.imDuell=G.still=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
 async function starte(n,nurMessen){$('anmachen').hidden=true;
   wiederMerken();G.dauer=false;raeume();zuletzt=Z.modus;merke('art',zuletzt);if(zweite)L.blind=true;const id=G.lauf;$('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(n===0)G.blitz=false;const vonVorn=n===0;
@@ -860,13 +867,13 @@ const zeigeMehr=()=>{$('mehrFach').classList.toggle('auf',artenAuf);$('mehrAuf')
 $('mehrAuf').onclick=()=>{artenAuf=!artenAuf;zeigeMehr();if(artenAuf)$('mehrFach').scrollIntoView({block:'nearest'})};
 const zweiteAuf=()=>enden.length>0||lese('zweiteAuf','')==='1',starteZweite=()=>{setzeZweite(true);modus(0)};
 function titel(){
-  $('toast').hidden=true;
+  forderung=null;$('toast').hidden=true;
   raeume();document.body.classList.remove('frei','tastend');G.kap=-1;$('einstellungen').hidden=true;K.szene('titel');G.punkte=[];$('start').hidden=false;$('sprachen').hidden=false;$('titel').hidden=false;$('pause').hidden=true;$('tasten').hidden=true;$('worum').hidden=false;
   gewaehlt=false;G.blitz=false;$('mitGesicht').dataset.u=Ü('gleich zu Rost');$('mitStory').dataset.u=Ü('von Anfang an');{$('mitGesicht').textContent=Ü('Sofort loslegen');delete $('mitGesicht').dataset.nur;$('mitGesicht').title='';}$('mitStory').hidden=false;$('mitStory').onclick=()=>{setzeZweite(false);gesicht(0)};$('mitTasten').hidden=false;$('mitTasten').textContent=Ü('Mit Tasten spielen');$('mitGesicht').onclick=()=>{setzeZweite(false);gesicht(1,false,true)};$('mitTasten').onclick=()=>{setzeZweite(false);melde('');Eingabe.stopp();wach();Musik.wecke();Name.spiele(0,{wann:.6});starte(0)};
   $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=+lese('weit',0);zeigeMenue();
   $('arten').hidden=false;zeigeMehr();$('weiterKap')?.remove();if(w>0){const b=knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t))+(zweite?' ②':''),()=>modus(Math.min(w,7)));b.id='weiterKap';Pikto(b,'play');$('neben').prepend(b)}
   $('codeKnopf')?.remove();{const b=knopf('Code eingeben',()=>codeAuf());b.id='codeKnopf';$('mehrAuf').after(b)}
-  $('mehr').replaceChildren(...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',sendung)]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei')),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
+  $('mehr').replaceChildren(knopf('Blickpost',()=>Post.neu()),...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',sendung)]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):'')+(serie()>1?' · '+Ü('{0} Tage',serie()):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei')),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
   kapitelBau();
   Eingabe.Z.da=true;
 }
@@ -900,7 +907,7 @@ async function verbinde(n,neu,blitz){
   melde('');Z.modus='gesicht';wach();Musik.wecke();if(n!=='kali'&&n!=='zwei')Name.spiele(0,{wann:.6});G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
 }
 /* ---------- Code eingeben: tippen, mit dem Blick zeigen oder morsen ---------- */
-let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus;
+let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus||Post.offen();
 function codeZu(){if(!codeFach)return;codeLauf++;if(codeFach.dataset.kamera)NAMENSAUGE.stopp();codeFach.remove();codeFach=null}
 function codeAuf(von=''){
   if(codeFach)return;const el=(art,text,k)=>{const e=document.createElement(art);if(text)e.textContent=text;if(k)e.className=k;return e},f=codeFach=el('div','','');f.id='codeFach';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',Ü('Code eingeben'));
@@ -961,7 +968,7 @@ function pausiere(){
 $('wegTasten').onclick=()=>{const n=G.kap;melde('');Eingabe.stopp();G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n)};
 $('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>{})});
 /* Kamera abgezogen oder entzogen: anhalten und sagen, was los ist */
-Z.beiEnde=()=>{if(laeuft)return;if(G.kap<0){if(codeFach){codeZu();titel()}else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();melde('Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.')};
+Z.beiEnde=()=>{if(laeuft)return;if(G.kap<0){if(Post.offen())titel();else if(codeFach){codeZu();titel()}else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();melde('Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.')};
 /* Kommt die Kamera erst, wenn man schon wieder im Menü ist, geht sie gleich wieder aus */
 function unnoetig(){if(G.kap<0&&!laeuft)Eingabe.stopp()}
 /* Vollbild und Größe: Auf großen Bildschirmen wachsen Schrift und Knöpfe mit */
@@ -1061,6 +1068,9 @@ const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach
 addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte('links');else if(e.key==='ArrowRight')halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
+Post.binde({F,Z,bis,knopf,fx,ruhe:()=>ruhe,titel,frei:()=>G.kap<0&&!belegt()&&!laeuft,annehmen:p=>{forderung=p;modus('minute')},kamera:f=>NAMENSAUGE.start(f),kameraAus:()=>{if(Post.offen())NAMENSAUGE.stopp()}});
 alles();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);setTimeout(anmachen,250);if(Sprung.hole()==='code')codeAuf('koop.html');
+/* Kam jemand über einen Blickpost-Link, geht die Post nach dem ersten Tipp auf */
+if(Post.wartet())setTimeout(()=>{const u=setInterval(()=>{if(!$('anmachen').hidden||belegt())return;clearInterval(u);Post.oeffne()},120)},600);
 window.lidschlag={tonArt:()=>tonArt,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
 }

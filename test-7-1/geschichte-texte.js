@@ -216,3 +216,42 @@ for(const[d,...u]of[
 ["gleich zu Rost", "straight to Rost", "direct chez Rost", "meteen naar Rost", "od razu do Rosta", "direct la Rost", "subito da Rost", "directo con Rost", "direto ao Rost"],
 ["von Anfang an", "from the start", "depuis le début", "vanaf het begin", "od początku", "de la început", "dall'inizio", "desde el principio", "desde o início"]
 ])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>{TEXTE[k][d]??=u[i]});
+/* Blickpost */
+for(const[d,...u]of[
+["Blickpost", "Face mail", "Courrier du regard", "Blikpost", "Poczta spojrzeń", "Poșta privirilor", "Posta degli sguardi", "Correo de miradas", "Correio de olhares"],
+["Ich guck dich an. Von hier aus.", "I'm looking at you. From here.", "Je te regarde. D'ici.", "Ik kijk naar je. Vanaf hier.", "Patrzę na ciebie. Stąd.", "Mă uit la tine. De aici.", "Ti guardo. Da qui.", "Te miro. Desde aquí.", "Estou a olhar para ti. Daqui."],
+["Ich hab an dich gedacht.", "I was thinking of you.", "J'ai pensé à toi.", "Ik dacht aan je.", "Myślę o tobie.", "M-am gândit la tine.", "Ti ho pensato.", "He pensado en ti.", "Pensei em ti."],
+["Du fehlst mir.", "I miss you.", "Tu me manques.", "Ik mis je.", "Brakuje mi ciebie.", "Mi-e dor de tine.", "Mi manchi.", "Te echo de menos.", "Tenho saudades tuas."],
+["Nicht lachen. Wer lacht, antwortet.", "Don't laugh. Whoever laughs, replies.", "Ne ris pas. Qui rit répond.", "Niet lachen. Wie lacht, antwoordt.", "Nie śmiej się. Kto się śmieje, odpisuje.", "Nu râde. Cine râde răspunde.", "Non ridere. Chi ride risponde.", "No te rías. Quien se ríe, contesta.", "Não te rias. Quem ri, responde."],
+["Danke. Einfach so.", "Thank you. Just because.", "Merci. Comme ça.", "Dank je. Zomaar.", "Dziękuję. Tak po prostu.", "Mulțumesc. Pur și simplu.", "Grazie. Così, e basta.", "Gracias. Porque sí.", "Agradeço-te. Só porque sim."],
+["Tut mir leid.", "I'm sorry.", "Pardon.", "Het spijt me.", "Przepraszam.", "Îmi pare rău.", "Scusa.", "Lo siento.", "Desculpa."],
+["Guten Morgen. Oder wann immer du guckst.", "Good morning. Or whenever you're looking.", "Bonjour. Ou quelle que soit l'heure où tu regardes.", "Goedemorgen. Of wanneer je ook kijkt.", "Dzień dobry. Albo kiedykolwiek patrzysz.", "Bună dimineața. Sau oricând te uiți.", "Buongiorno. O a qualunque ora tu guardi.", "Buenos días. O cuando sea que mires.", "Bom dia. Ou a qualquer hora que olhes."],
+["Gute Nacht. Ich mach die Augen zuerst zu.", "Good night. I'll close my eyes first.", "Bonne nuit. Je ferme les yeux en premier.", "Welterusten. Ik doe mijn ogen het eerst dicht.", "Dobranoc. Najpierw ja zamknę oczy.", "Noapte bună. Închid eu ochii întâi.", "Buonanotte. Comincio io a chiudere gli occhi.", "Buenas noches. Yo cierro los ojos primero.", "Boa noite. Eu fecho os olhos primeiro."],
+["Ich hab zurückgeguckt.", "I looked back.", "Je t'ai regardé aussi.", "Ik heb teruggekeken.", "Spojrzenie w odpowiedzi.", "M-am uitat și eu la tine.", "Ti ho guardato anch'io.", "Te he devuelto la mirada.", "Olhei de volta para ti."],
+["Mit Gesicht", "With my face", "Avec mon visage", "Met mijn gezicht", "Twarzą", "Cu fața mea", "Con il viso", "Con mi cara", "Com a cara"],
+["Mit Tasten", "With buttons", "Avec les touches", "Met knoppen", "Przyciskami", "Cu butoane", "Con i tasti", "Con botones", "Com botões"],
+["Die Kamera will nicht. Dann eben mit Tasten.", "The camera won't play along. Buttons it is, then.", "La caméra ne veut pas. Alors avec les touches.", "De camera wil niet. Dan maar met knoppen.", "Kamera nie chce. No to przyciskami.", "Camera nu vrea. Atunci cu butoane.", "La fotocamera non vuole. Allora con i tasti.", "La cámara no quiere. Pues con botones.", "A câmara não quer. Então com botões."],
+["Aufnahme", "Recording", "Enregistrement", "Opname", "Nagrywanie", "Înregistrare", "Registrazione", "Grabando", "A gravar"],
+["Anderer Satz", "Another line", "Une autre phrase", "Andere zin", "Inne zdanie", "Altă frază", "Un'altra frase", "Otra frase", "Outra frase"],
+["Abschicken", "Send", "Envoyer", "Versturen", "Wyślij", "Trimite", "Invia", "Enviar", "Enviar"],
+["Link kopiert", "Link copied", "Lien copié", "Link gekopieerd", "Link skopiowany", "Link copiat", "Link copiato", "Enlace copiado", "Link copiado"],
+["Ich hab dir mein Gesicht geschickt. Guck mal.", "I've sent you my face. Take a look.", "Je t'ai envoyé mon visage. Regarde.", "Ik heb je mijn gezicht gestuurd. Kijk eens.", "Wysyłam ci swoją twarz. Zobacz.", "Ți-am trimis fața mea. Uită-te.", "Ti ho mandato la mia faccia. Guarda.", "Te he enviado mi cara. Mira.", "Mandei-te a minha cara. Olha."],
+["Guck, wie du magst.", "Look however you like.", "Regarde comme tu veux.", "Kijk zoals je wilt.", "Patrz, jak chcesz.", "Uită-te cum vrei.", "Guarda come ti pare.", "Mira como quieras.", "Olha como quiseres."],
+["Guck einfach zurück.", "Just look back.", "Regarde en retour, c'est tout.", "Kijk gewoon terug.", "Po prostu odwzajemnij spojrzenie.", "Uită-te înapoi, atât.", "Guarda e basta.", "Devuélvele la mirada.", "Olha só de volta."],
+["Mina: „Ist unterwegs. Jetzt warten wir.“", "Mina: “It's on its way. Now we wait.”", "Mina : « C'est parti. Maintenant, on attend. »", "Mina: “Het is onderweg. Nu wachten we.”", "Mina: „Już leci. Teraz czekamy.”", "Mina: „E pe drum. Acum așteptăm.”", "Mina: «È in viaggio. Adesso aspettiamo.»", "Mina: «Va de camino. Ahora esperamos.»", "Mina: «Já vai a caminho. Agora esperamos.»"],
+["Mina: „Wen hast du lange nicht angeguckt?“", "Mina: “Who haven't you looked at in ages?”", "Mina : « Qui n'as-tu pas regardé depuis longtemps ? »", "Mina: “Wie heb je al lang niet aangekeken?”", "Mina: „Kto dawno nie widział twojego spojrzenia?”", "Mina: „La cine nu te-ai mai uitat de mult?”", "Mina: «Chi non guardi da tanto tempo?»", "Mina: «¿A quién no miras hace tiempo?»", "Mina: «Para quem não olhas há muito tempo?»"],
+["Mina: „Post für dich. Da guckt dich jemand an.“", "Mina: “Mail for you. Someone's looking at you.”", "Mina : « Du courrier pour toi. Quelqu'un te regarde. »", "Mina: “Post voor je. Er kijkt iemand naar je.”", "Mina: „Poczta do ciebie. Ktoś na ciebie patrzy.”", "Mina: „Ai poștă. Se uită cineva la tine.”", "Mina: «Posta per te. Qualcuno ti guarda.»", "Mina: «Correo para ti. Alguien te mira.»", "Mina: «Correio para ti. Alguém está a olhar para ti.»"],
+["Zurückgucken", "Look back", "Regarder en retour", "Terugkijken", "Spójrz też", "Privește înapoi", "Ricambia lo sguardo", "Devolver la mirada", "Olhar de volta"],
+["Mina: „Dein Gesicht dabei hab ich aufgehoben.“", "Mina: “I kept the face you made.”", "Mina : « J'ai gardé la tête que tu as faite. »", "Mina: “Het gezicht dat je trok heb ik bewaard.”", "Mina: „Zachowałam twoją minę.”", "Mina: „Am păstrat fața pe care ai făcut-o.”", "Mina: «Ho tenuto la faccia che hai fatto.»", "Mina: «He guardado la cara que has puesto.»", "Mina: «Guardei a cara que fizeste.»"]
+])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>{TEXTE[k][d]??=u[i]});
+/* Herausforderung und Serie */
+for(const[d,...u]of[
+["{0} Punkte in einer Minute. Und du?", "{0} points in one minute. And you?", "{0} points en une minute. Et toi ?", "{0} punten in één minuut. En jij?", "{0} punktów w minutę. A ty?", "{0} puncte într-un minut. Și tu?", "{0} punti in un minuto. E tu?", "{0} puntos en un minuto. ¿Y tú?", "{0} pontos num minuto. E tu?"],
+["Annehmen", "Accept", "Accepter", "Aannemen", "Przyjmij", "Acceptă", "Accetta", "Aceptar", "Aceitar"],
+["Freunde herausfordern", "Challenge friends", "Défier des amis", "Vrienden uitdagen", "Rzuć wyzwanie", "Provoacă prieteni", "Sfida gli amici", "Retar a amigos", "Desafiar amigos"],
+["Herausforderung", "Challenge", "Défi", "Uitdaging", "Wyzwanie", "Provocare", "Sfida", "Reto", "Desafio"],
+["{0} geschlagen!", "Beat {0}!", "{0} : battu !", "{0} verslagen!", "{0}: pokonane!", "{0}: învins!", "{0}: superato!", "¡{0}: superado!", "{0}: superado!"],
+["Bis {0} fehlen {1}", "{1} short of {0}", "Il manque {1} pour {0}", "Nog {1} tot {0}", "Do {0} brakuje {1}", "Până la {0} mai sunt {1}", "A {0} mancano {1}", "Faltan {1} para {0}", "Faltam {1} para {0}"],
+["{0} Tage hintereinander", "{0} days in a row", "{0} jours d'affilée", "{0} dagen achter elkaar", "{0} dni z rzędu", "{0} zile la rând", "{0} giorni di fila", "{0} días seguidos", "{0} dias seguidos"],
+["{0} Tage", "{0} days", "{0} jours", "{0} dagen", "{0} dni", "{0} zile", "{0} giorni", "{0} días", "{0} dias"]
+])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>{TEXTE[k][d]??=u[i]});

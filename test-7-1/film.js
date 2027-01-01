@@ -7,8 +7,8 @@ const Film=(()=>{
   const hoechst=9;let clips={},puffer=[],wo='',takt=0,neu=false,spar=0,zaehl=0;
   const pack=l=>l.map(f=>FELD.map(k=>{const v=k==='steer'||k==='nick'?((f[k]||0)+1)/2:f[k]||0;return Math.round(Math.max(0,Math.min(1,v))*35).toString(36)}).join('')).join('');
   /* Kleine Mienen reichen auch hier: Ist der stärkste Moment einer Szene zart, zeigt der Film ihn deutlicher */
-  const kraft=new Map,staerker=s=>{if(!kraft.has(s)){let m=0;for(let i=0;i<N;i++)for(let j=0;j<4;j++)m=Math.max(m,parseInt(s[i*8+j],36)/35);kraft.set(s,m>.15?Math.min(2.4,Math.max(1,.85/m)):1)}return kraft.get(s)};
-  const aus=(s,t)=>{const o={spuck:0},x=Math.max(0,Math.min(N-1.001,t*10)),i=x|0,k=x-i;FELD.forEach((n,j)=>{const a=parseInt(s[i*8+j],36)/35,b=parseInt(s[Math.min(N-1,i+1)*8+j],36)/35,v=a+(b-a)*k;o[n]=j<4?Math.min(1,v*staerker(s)):n==='steer'||n==='nick'?v*2-1:v});return o};
+  const kraft=new Map,staerker=s=>{if(!kraft.has(s)){let m=0;for(let i=0;i<s.length/8;i++)for(let j=0;j<4;j++)m=Math.max(m,parseInt(s[i*8+j],36)/35);kraft.set(s,m>.15?Math.min(2.4,Math.max(1,.85/m)):1)}return kraft.get(s)};
+  const aus=(s,t)=>{const o={spuck:0},n0=s.length/8,x=Math.max(0,Math.min(n0-1.001,t*10)),i=x|0,k=x-i;FELD.forEach((n,j)=>{const a=parseInt(s[i*8+j],36)/35,b=parseInt(s[Math.min(n0-1,i+1)*8+j],36)/35,v=a+(b-a)*k;o[n]=j<4?Math.min(1,v*staerker(s)):n==='steer'||n==='nick'?v*2-1:v});return o};
   const wert=(l,was)=>{const e=l.map(f=>Math.max(f.boese,f.freundlich,f.staunen,f.mund)),sp=a=>Math.max(...a)-Math.min(...a);let w=sp(e)+e.reduce((a,b)=>a+b)/N+sp(l.map(f=>f.steer))*.3;
     if(was==='zu')w+=3*sp(l.map(f=>Math.min(f.lidL,f.lidR)));if(was==='eins')w+=3*Math.max(...l.map(f=>Math.abs(f.lidL-f.lidR)));return w};
   const sichere=()=>{if(neu)merkeF();neu=false};const lies=()=>{try{const o=JSON.parse(localStorage.getItem('lidschlag6-film')||'{}');for(const k in o)if(SZENEN[k]&&Array.isArray(o[k])&&typeof o[k][1]==='string'&&o[k][1].length===N*8&&/^[0-9a-z]+$/.test(o[k][1]))clips[k]=[+o[k][0]||0,o[k][1]]}catch{}};
@@ -43,11 +43,16 @@ const Film=(()=>{
     if(art==='ende'){const a=Math.min(1,s/.5);h.fillStyle=`rgba(23,13,34,${.94*a})`;h.fillRect(0,0,W*Z,H*Z);if(a>.6){h.globalAlpha=(a-.6)/.4;T('LIDSCHLAG',W*Z/2,560,84,'#fffbe8','S');T(Ü('Gespielt mit dem eigenen Gesicht'),W*Z/2,670,48,'#f0a062','J');T('diekreativwerkstatt.github.io/lidschlag',W*Z/2,760,34,'#b4e6c6');h.globalAlpha=1}}
   }
   const leer0={boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0,nick:0};
+  /* Eine einzelne Tafel für die Blickpost: Szene oben, Gesicht im Fernseher, Schild und Satz */
+  function tafel(ziel,t,{szene,p={},f=leer0,weg=false,schild='',satz=''},ruhe){const h=ziel.getContext('2d'),q={...leer0,...f};B.male(sz,szene,t,{hp:1,hit:0,talk:0,F:q,steer:(p.F||q).steer,lid:(q.lidL+q.lidR)/2,...p,ruhe});g.fillStyle='#170d22';g.fillRect(0,0,W,H);glow(g,128,350,170,'#5a2a5a',.5);g.drawImage(bild,0,34);R(g,'#5a2a5a',0,32,W,2);R(g,'#5a2a5a',0,226,W,2);apparat(g,q,t,weg,ruhe);
+    h.imageSmoothingEnabled=false;h.drawImage(klein,0,0,W*Z,H*Z);h.textBaseline='middle';h.textAlign='left';h.fillStyle='#fffbe8';h.font='40px VT323, monospace';h.fillText('PLAY ▶ SP 0:00:'+String(t%60|0).padStart(2,'0'),24,52);
+    if(schild){h.font='52px "Jersey 15", monospace';const b=Math.min(W*Z-60,h.measureText(schild).width+36);h.save();h.translate(W*Z-24-b/2,628);h.rotate(-.035);h.fillStyle='#f0a062';h.fillRect(-b/2,-34,b,68);h.textAlign='center';h.fillStyle='#241333';h.fillText(schild,0,0,b-24);h.restore()}
+    if(satz){h.textAlign='center';h.font='46px VT323, monospace';const l=[''];for(const w of satz.split(' ')){const n=(l.at(-1)+' '+w).trim();if(h.measureText(n).width>W*Z-60&&l.at(-1))l.push(w);else l[l.length-1]=n}const y=l.length>1?100:709;if(l.length>1){h.fillStyle='#170d22e0';h.fillRect(0,y-8,W*Z,l.length*48+16)}h.fillStyle='#fff3cf';l.forEach((z,i)=>h.fillText(z,W*Z/2,l.length>1?y+24+i*48:y))}}
   /* Aufnahme: Bild und Ton zusammen. Kann der Browser das nicht, bleibt es beim Ansehen */
   function aufnahme(c){if(!window.MediaRecorder||!c.captureStream)return null;const art=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(a=>{try{return MediaRecorder.isTypeSupported(a)}catch{return false}});if(!art)return null;
     let ton=null;try{const s=c.captureStream(30);ton=Musik.mitschnitt();if(ton)for(const x of ton.strom.getAudioTracks())s.addTrack(x);const r=new MediaRecorder(s,{mimeType:art,videoBitsPerSecond:4e6}),teile=[];r.ondataavailable=e=>e.data.size&&teile.push(e.data);r.start(1000);
       const zu=()=>{ton?.weg();s.getTracks().forEach(x=>x.stop())};
       return{halt:h=>{try{if(h&&r.state==='recording')r.pause();else if(!h&&r.state==='paused')r.resume()}catch{}},weg(){try{r.ondataavailable=null;r.stop()}catch{}zu()},fertig:()=>new Promise(ok=>{const ende=()=>{zu();const typ=art.split(';')[0];ok(teile.length?new File(teile,'lidschlag-sendung.'+(typ==='video/mp4'?'mp4':'webm'),{type:typ}):null)};r.onstop=ende;r.onerror=ende;try{r.stop()}catch{ende()}})}
     }catch{ton?.weg();return null}}
-  return{merk,sichere,da:()=>liste().length>0,leeren(){clips={};puffer=[];neu=false;merkeF()},ablauf,dauer,male,aufnahme,W:W*Z,H:H*Z,clips:()=>clips};
+  return{merk,sichere,tafel,packe:pack,miene:aus,get leer(){return leer0},da:()=>liste().length>0,leeren(){clips={};puffer=[];neu=false;merkeF()},ablauf,dauer,male,aufnahme,W:W*Z,H:H*Z,clips:()=>clips};
 })();
