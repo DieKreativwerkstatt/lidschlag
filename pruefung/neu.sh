@@ -25,7 +25,7 @@ python3 - <<'P'
 import re,json,hashlib,os
 for ort,kopf in(('.','lidschlag'),('volle-roehre','lidschlag6'),('volle-roehre-7','lidschlag7')):
     X={'.nojekyll','sw.js','README.md','.gitignore','CLAUDE.md'}
-    f=sorted(os.path.relpath(os.path.join(d,x),ort)for d,_,xs in os.walk(ort)if not re.match(r'\./(\.git|pruefung|lizenzen|_seite|medien|volle-roehre|artbook|offline)',d)for x in xs if x not in X)
+    f=sorted(os.path.relpath(os.path.join(d,x),ort)for d,_,xs in os.walk(ort)if not re.match(r'\./(\.git|\.claude|pruefung|lizenzen|_seite|medien|volle-roehre|artbook|offline)',d)for x in xs if x not in X)
     h=hashlib.sha1(b''.join(open(os.path.join(ort,x),'rb').read()for x in f)).hexdigest()[:8]
     n=os.path.join(ort,'sw.js');w=open(n).read()
     g=hashlib.sha1(b''.join(open(os.path.join(ort,x),'rb').read()for x in f if x.startswith('gesicht/'))).hexdigest()[:8];w=re.sub(kopf+r'-modell-[0-9a-f]{8}',kopf+'-modell-'+g,w);t=hashlib.sha1(b''.join(open(os.path.join(ort,x),'rb').read()for x in f if x.startswith('ton/'))).hexdigest()[:8];w=re.sub(kopf+r'-ton-[0-9a-f]{8}',kopf+'-ton-'+t,w);w=re.sub(kopf+r'-[0-9a-f]{8}',kopf+'-'+h,w,count=1);w=re.sub(r'(?m)^const P=\{.*?\};',lambda m:'const P='+json.dumps({x:hashlib.sha256(open(os.path.join(ort,x),'rb').read()).hexdigest()for x in f})+';',w,count=1);open(n,'w').write(re.sub(r'D=\[.*?\];',lambda m:'D='+json.dumps(['./']+f)+';',w,count=1))
