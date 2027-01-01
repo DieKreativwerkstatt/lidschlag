@@ -1,0 +1,5 @@
+/* Übersetzungen für die ASMR-Geräusche. Reihenfolge: Deutsch, dann en, fr, nl, pl, ro, it, es, pt */
+for(const[d,...u]of [
+["ASMR-Geräusche", "ASMR sounds", "Sons ASMR", "ASMR-geluiden", "Dźwięki ASMR", "Sunete ASMR", "Suoni ASMR", "Sonidos ASMR", "Sons ASMR"],
+["Knistern, Tippen, Rascheln, ganz nah und weich. Am schönsten mit Kopfhörern.", "Crackling, tapping, rustling, very close and soft. Loveliest with headphones.", "Crépitements, tapotements, froissements, tout près et tout doux. Encore plus beau au casque.", "Knisperen, tikken, ritselen, heel dichtbij en zacht. Het mooist met een koptelefoon.", "Trzaski, stukanie, szelest, bardzo blisko i miękko. Najpiękniej w słuchawkach.", "Pocnituri, bătăi ușoare, foșnete, foarte aproape și blând. Cel mai frumos cu căști.", "Crepitii, tocchi, fruscii, vicinissimi e morbidi. Il massimo con le cuffie.", "Crujidos, golpecitos, susurros de tela, muy cerca y muy suaves. Mejor aún con auriculares.", "Estalidos, toques, roçares, muito perto e muito suaves. Ainda mais bonito com auscultadores."]
+])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>TEXTE[k][d]=u[i]);
