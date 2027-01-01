@@ -68,7 +68,8 @@ function spiel({n,p,b,t}){
   const s=STUECK[n],q=ac.createBufferSource(),g=ac.createGain(),w=ac.createGain(),f=ac.createBiquadFilter(),l={n,q,g,weg:w,f,t0:t,ab:b,block:0,dauer:p.u.duration};
   q.buffer=p.u;f.type='lowpass';f.frequency.value=18000;f.Q.value=.5;const ein=ac.createGain();q.connect(f);f.connect(g);g.connect(w);w.connect(ein);ein.connect(mu);ein.gain.value=0;ein.gain.setValueAtTime(0,t);ein.gain.linearRampToValueAtTime(1,t+(s.bpm?b?.35:.03:.01));
   if(s.bpm){const T=takt(n);q.loop=true;q.loopStart=p.ab;q.loopEnd=p.ab+s.takte*T;q.start(t,p.ab+b*T);l.block=Math.floor(b/s.block);g.gain.setValueAtTime(10**(s.db[l.block%s.db.length]/20),t)}
-  else{q.start(t);q.onended=()=>{if(lauf===l){lauf=null;melde?.(null);if(nur)naechstes(n)}}}
+  else{q.start(t);q.onended=()=>{if(lauf===l){lauf=null;melde?.(null);if(nur||document.hidden)naechstes(n)}}}
+  if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:'Linie 9',artist:'DieKreativwerkstatt',album:'Lidschlag 7.1'})}catch{}
   lauf=l;if(melde)setTimeout(()=>lauf===l&&melde(n),Math.max(0,t-ac.currentTime)*1000);
 }
 function regle(l,bis){ // Lautheit je Block: leiser werden vor der lauten Stelle, lauter werden erst nach ihr
@@ -119,7 +120,8 @@ function stelle(){ // alles auf die aktuelle Haltestelle einstellen
   offen=false;const n=PLAN[i];if(i===7){if(lauf?.n!=='knister')will('knister',72)}else will(n);
   const d=PLAN.slice(i+1).find(x=>x&&x!==n);setTimeout(()=>{if(an&&PLAN[i]===n&&d&&ac.state==='running')lade(d).catch(()=>{})},2500); // das nächste Stück schon holen
 }
-const hoerbar=()=>an&&(!document.hidden||nur);
+/* Auch wenn die Seite nicht zu sehen ist, fährt die Musik weiter, wie im ersten Artbook: minimieren, etwas anderes tun, zuhören. Aus geht sie nur mit dem Tonknopf */
+const hoerbar=()=>an;
 function schalte(){ // leise und wieder laut ohne Knacken, danach schläft der Ton ganz
   if(!ac)return;if(hoerbar()){ac.resume()?.catch?.(()=>{});zu(aus.gain,PEGEL,.12)}else{zu(aus.gain,0,.04);setTimeout(()=>{if(!hoerbar())ac.suspend()?.catch?.(()=>{})},280)}
 }

@@ -4,8 +4,8 @@ const Abspann=(()=>{
   const B=Bilder;let H={},fach=null,wache=0,lauf=0;
   /* Sekunden im Musikstück: großer Einsatz, Wechsel nach Dur, letzter Ton, Ende */
   const Z={titel:30.7,hell:41.3,schluss:63.6,ende:78.6};
-  /* Was das ganze Projekt verbraucht hat. Bleibt leer, bis es am Schluss gemessen ist */
-  const VERBRAUCH=null;
+  /* Was das ganze Projekt bis zur 7.1 verbraucht hat: Tokens gezählt und gerundet, der Strom ist nur geschätzt, möglich sind 20 bis 210 */
+  const VERBRAUCH=[2e9,100];
   const karten=()=>[['','Das war eine Sendung von Halde 9.'],['In der Hauptrolle',H.name()||'du',H.gesicht()?'Gespielt mit dem eigenen Gesicht':'Gespielt mit den eigenen Fingern'],['Mit','Mina, Rost und Oma Edda'],['Mastermind','Die Kreativwerkstatt','Idee und Herz']];
   const rolle=()=>[
     ['Es spielten',[['Mina','zieht den Bollerwagen'],['Rost','bellt, meint es aber nicht so'],['Oma Edda','klebt Pflaster auf Scheiben'],['Frau Krall','hat das Formular noch'],['Argus Sieben','hat alles gesehen'],['Onkel Funk','redet noch'],['Das Auge','blinzelt jetzt auch'],['Eine Kuh','Wirklich.']]],
@@ -13,7 +13,7 @@ const Abspann=(()=>{
     ['Streng geprüft von','einem Scout, der selten lächelt, und einer Jury mit frischen Augen'],
     ['Getestet von','der Kreativwerkstatt, mit echtem Gesicht. Und von dir.'],
     ['Danke an','MediaPipe von Google, die Schriften Jersey 15, VT323 und Sixtyfour und das Orchester aus FluidR3 GM'],
-    ...(VERBRAUCH?[['Verbraucht wurden',Ü('rund {0} Tokens und ungefähr {1} Kilowattstunden Strom. Danke, ihr Tokens. Ihr wart viele.',...VERBRAUCH)]]:[]),
+    ...(VERBRAUCH?[['Verbraucht wurden',Ü('rund {0} Tokens und ungefähr {1} Kilowattstunden Strom. Danke, ihr Tokens. Ihr wart viele.',...VERBRAUCH.map(z=>z.toLocaleString(Sprache())))]]:[]),
     ['Nicht gespeichert wurde','in dieser Geschichte auch nur ein einziges Kamerabild.']];
   const el=(a,t,k)=>{const e=document.createElement(a);if(t)e.textContent=Ü(t);if(k)e.className=k;return e};
   const zu=()=>{lauf++;clearInterval(wache);Musik.einmalAus();fach?.remove();fach=null};

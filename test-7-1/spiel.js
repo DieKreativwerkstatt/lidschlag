@@ -95,7 +95,7 @@ function schrift(text=ganz){ganz=text;const s=$('satz'),b=$('text');if(G.kap<0||
   s.dataset.rest=text.slice(da);s.style.maxHeight='';let g=von+1;do{g--;s.style.setProperty('font-size',g+'px','important');s.style.setProperty('line-height',zeile(g)+'px','important');eng=s.scrollHeight>s.clientHeight+2||b.scrollHeight>b.clientHeight+2}while(eng&&g>bis);
   const z=zeile(g);if(eng){s.style.maxHeight=Math.max(1,Math.floor((s.clientHeight+1)/z))*z+'px';s.dataset.rest='';s.scrollTop=s.scrollHeight}else s.scrollTop=0}
 /* Der Nebenhinweis bleibt auf einer Zeile und wird dafür notfalls kleiner */
-function winkSchrift(){const w=$('wink');w.style.fontSize='';if(G.kap<0||!w.textContent||getComputedStyle(w).whiteSpace!=='nowrap')return;let g=parseFloat(getComputedStyle(w).fontSize);while(w.scrollWidth>w.clientWidth+1&&g>13)w.style.fontSize=--g+'px'}
+function winkSchrift(){const w=$('wink');w.style.fontSize='';if(G.kap<0||!w.textContent||getComputedStyle(w).whiteSpace!=='nowrap')return;let g=parseFloat(getComputedStyle(w).fontSize);while(w.scrollWidth>w.clientWidth+1&&g>12)w.style.fontSize=--g+'px'}
 new MutationObserver(winkSchrift).observe($('wink'),{childList:true});new ResizeObserver(()=>{schrift();winkSchrift()}).observe($('text'));
 function setze(wer,text){wer=Ü(wer);text=Ü(text);$('wer').textContent=wer;$('satz').textContent=text;$('satz').className=wer?'':'erzaehlt';$('wink').textContent='';schrift(text);if(text)$('ansage').textContent=(wer?wer+': ':'')+text}
 let satzNr=0,offen=0,rand=0;
@@ -1103,8 +1103,8 @@ function starte(n,nurMessen){return fange(laufKapitel(n,nurMessen))}
 async function laufKapitel(n,nurMessen){$('anmachen').hidden=true;
   wiederMerken();G.dauer=false;raeume();zuletzt=Z.modus;merke('art',zuletzt);if(zweite)L.blind=true;const id=G.lauf;$('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(n===0)G.blitz=false;const vonVorn=n===0;
-  /* Das Label vor der Geschichte, ein Tipp überspringt es */
-  if(vonVorn&&!kurz&&!nurMessen){Musik.leiser(0);await new Promise(r=>Tarius.zeig({danach:r}));Musik.leiser(1);if(id!==G.lauf)return}
+  /* Das Label vor der Geschichte, ein Tipp überspringt es. kap steht schon auf 0, sonst hielte start.js das für den Titel und lüde mittendrin eine neue Fassung */
+  if(vonVorn&&!kurz&&!nurMessen){G.kap=0;Musik.leiser(0);await new Promise(r=>Tarius.zeig({danach:r}));Musik.leiser(1);if(id!==G.lauf)return}
   if(n===0||G.blitz&&n===1){G.geblinzelt=0;G.zeit=0;G.rekord=0;for(const k in G.held)delete G.held[k];Film.leeren()}
   G.starr=0;
   G.punkte=[];const vorher=[['ich','mina','iris'],['rost'],['krall'],['lampe'],['knister'],['oma']].slice(0,n).flat();for(const i of vorher)G.punkte.push({id:i,...GEDANKEN[i]});
