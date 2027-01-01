@@ -46,7 +46,7 @@ body:has(#karte.auftakt:not([hidden])) #ruf{visibility:hidden}@media(orientation
 @media(max-width:480px){.bahnen button{font-size:20px}#karte.ziel{gap:10px}#karte.ziel p{font-size:20px}}@media(orientation:landscape) and (max-height:480px){#karte.auftakt{gap:7px;padding:12px 12px 14px}#karte.auftakt p{font-size:19px;max-width:740px}.bahnen button{padding:6px 8px;min-height:44px}}
 #karte.auftakt.zelt{background:linear-gradient(#170d2200 30%,#170d22b8 52%,#170d22f2 72%)}@media(orientation:portrait){#karte.auftakt.zelt{background:linear-gradient(#170d2200 18%,#170d22e0 40%,#170d22f5 58%)}}@media(orientation:landscape) and (max-height:480px){#karte.auftakt.zelt{background:#170d22b8}}
 /* Das Zelt: keine Punkte, Ansagen unten, damit das Herz frei bleibt */
-body.herz #signal,body.herz #pop{display:none}body.herz #ruf{top:auto;bottom:1.5%;font-size:clamp(19px,4.2vh,36px)}body.herz #ruf.rede{font-size:clamp(18px,3.6vh,32px)}body:has(#karte:not([hidden])).herz #ruf{visibility:hidden}
+body.duell #signal{visibility:hidden}#karte .stand{font:clamp(26px,5vh,44px) 'Jersey 15',monospace;color:var(--glut)}body.herz #signal,body.herz #pop{display:none}body.herz #ruf{top:auto;bottom:1.5%;font-size:clamp(19px,4.2vh,36px)}body.herz #ruf.rede{font-size:clamp(18px,3.6vh,32px)}body:has(#karte:not([hidden])).herz #ruf{visibility:hidden}
 .herz .tasten button:nth-child(4){display:none}.herz .tasten button:nth-child(3){order:1}.herz .tasten button:nth-child(6){order:2;grid-column:1/3}</style></head><body>
 <main id="spiel"><section class="wer" id="w0"><b>Fernseher</b><canvas width="72" height="60" role="img" aria-label="Gesicht im Fernseher"></canvas><p></p><div class="tasten"></div></section>
 <div id="bild"><canvas id="szene" width="256" height="192" role="img" aria-label="Die Straße zur Raffinerie"></canvas><div id="signal"><span id="punkte">0</span><i><i></i></i><span id="kette"></span></div><div id="pop" aria-hidden="true"></div><div id="ruf" aria-live="polite"></div></div>
@@ -55,7 +55,7 @@ body.herz #signal,body.herz #pop{display:none}body.herz #ruf{top:auto;bottom:1.5
 <div id="karte"></div><div id="knoepfe"><button id="halt" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg></button></div><video id="kamera" playsinline muted></video>
 <script src="sprachen.js?v=77c6ad06" integrity="sha256-d8atBopKfpfv+51yhaY1IRrU1nx6oSi+YxQKE/Ysxe4="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="koop-texte.js?v=6d436945" integrity="sha256-bUNpRakSm9XYbJnvmWEbULdyb+MQ5l6qCEBB5W8yt2E="></script>
+<script src="koop-texte.js?v=b3be8669" integrity="sha256-s76GacVJlDtI/iyrsIUKyBU9ywOkXAjIUFLVl52s7BY="></script>
 <script src="bilder.js?v=8f630aae" integrity="sha256-j2MKrr40Jy7OpMdfAAIGOuPqciYO0JDen1aRFXWeFgA="></script>
 <script src="musik.js?v=8f7d2dbc" integrity="sha256-j30tvLe6z/CvXEmxhk4VNpEzYPSB/njMHRafVrD1eVk="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
@@ -68,7 +68,7 @@ body.herz #signal,body.herz #pop{display:none}body.herz #ruf{top:auto;bottom:1.5
 <script src="name.js?v=cd112d38" integrity="sha256-zREtOBlF14QRY/DF+Nzvw4apmzniiyE4N6DtQsdduBo="></script>
 <script src="nachtlicht-texte.js?v=ac02792d" integrity="sha256-rAJ5LW6huQrkA/6eNuLUA7GlbPBcKvAa1wJladJgRaY="></script>
 <script src="nachtlicht.js?v=023e79e0" integrity="sha256-Aj554He8vJ98nGa55M3AWxKFI4A0bkPzcWVbzd5KazI="></script>
-<script src="pikto.js?v=d939dcf5" integrity="sha256-2Tnc9coo2r+qgElig3l0E7R3MFxxSOwvW8sGk6/KAas="></script>
+<script src="pikto.js?v=d6873eb1" integrity="sha256-1oc+sQ1WSZ5xZUhlSjRV/E29aMzriG8026tFCrB27Yg="></script>
 <script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
-<script src="koop.js?v=6fc86e82" integrity="sha256-b8huguy2JM4294j6VI+xMuIeQWeVje7//sHb/AmXL+4="></script>
+<script src="koop.js?v=e1197e0d" integrity="sha256-4Rl+DT9QehonC72Zddt8DK9Rhcoprq/maA7niF5JbW0="></script>
 <script src="anmachen.js?v=e3bc4264" integrity="sha256-47xCZFWwG2LF17pyX9q9J3JbzgVznpuKFMSQml+iPZs="></script></body></html>

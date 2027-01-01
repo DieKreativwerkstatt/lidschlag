@@ -1,6 +1,6 @@
 /* Zu zweit, live: drei Strecken, zwei Gesichter. Der Fernseher schaut, Mina lenkt. Allein lenkt Mina selbst und fragt nach dem Weg. Alle Texte laufen über Ü */
 (()=>{
-const {R,P,E,L,lin,rad,glow,himmel,sterne,werk,rauch,schlot,selbst,kuh,hund,hash,mix,clamp}=Bilder.T,{Z,taste}=Zwei,$=i=>document.getElementById(i),fx=Musik.fx;
+const {R,P,E,L,lin,rad,glow,himmel,sterne,werk,rauch,schlot,selbst,kuh,hund,hash,mix,clamp,augeGross}=Bilder.T,{Z,taste}=Zwei,$=i=>document.getElementById(i),fx=Musik.fx;
 const NAME={boese:'Böse gucken',freundlich:'Freundlich gucken',staunen:'Brauen hoch',kopf:'Kopf drehen'},VOR=3.4;
 /* Die Strecke wird vor jeder Fahrt neu gemischt. Fest sind nur die Stellen, an denen beide zusammen gucken.
    t: Sekunde der Ankunft, a: Art, s: Spuren von -1 bis 1, w: verlangte Miene, sek: so lange halten, frage: allein fragt Mina hier nach dem Weg */
@@ -341,7 +341,7 @@ const ZEICHEN={tor:'#83395f',echo:'#67bfa6',dunkel:'#fff3cf',lampe:'#fff3cf',bli
 function bandBild(){
   const e=$('band'),c=gb.canvas;if(bandTakt++%2||!e.clientHeight||getComputedStyle(e).display==='none')return;const W=Math.max(120,Math.min(260,e.clientWidth/1.5|0)),H=Math.max(40,Math.min(200,e.clientHeight/1.5|0));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   const g=gb,t=uhr,l=W*.25,r=W*.75,k=clamp(G.kette/14),my=Math.min(H*.58,H-26);R(g,lin(g,0,0,0,H,'#170d22','#241333'),0,0,W,H);glow(g,W/2,my*.6,40+k*40,G.handT&&t-G.handT<1.2?'#fff3cf':'#f0a062',.08+k*.4);
-  if(hz){const n=e.querySelector('b');if(n.textContent)n.textContent='';n.classList.remove('voll');return herzBand(g,W,H)}
+  if(hz||du){const n=e.querySelector('b');if(n.textContent)n.textContent='';n.classList.remove('voll');return du?duBand(g,W,H):herzBand(g,W,H)}
   // zwei Stecker, eine Schnur
   for(const[x,cc]of[[l,'#67bfa6'],[r,'#f0a062']]){R(g,'#0b0712',x-7,0,14,9);R(g,cc,x-5,0,10,7);R(g,'#fff3cf',x-3,7,2,4);R(g,'#fff3cf',x+1,7,2,4)}
   const q=u=>[mix(l,r,u),10+Math.sin(u*Math.PI)*(my-10)*(1-k*.25)+(ruhe?0:Math.sin(t*10+u*14)*k*1.6)],p=[];for(let i=0;i<=16;i++)p.push(...q(i/16));L(g,'#0b0712',5,p);L(g,k>.95?'#fff3cf':k>.5?'#fbd28a':k>.1?'#f0a062':'#5a2a5a',2.4,p);for(const u of G.pulse){const[x,y]=q(u.von?1-u.k:u.k);glow(g,x,y,14,'#fff3cf',.9);E(g,'#fff3cf',x,y,3)}
@@ -378,7 +378,7 @@ function male(ctx){
 /* ---------- Anzeige ---------- */
 const g0=$('szene').getContext('2d',{willReadFrequently:true}),gk=[0,1].map(i=>$('w'+i).querySelector('canvas').getContext('2d',{willReadFrequently:true})),setze=(e,t)=>{t=Ü(t);if(e.textContent!==t)e.textContent=t};
 function anzeige(){
-  gk.forEach((g,i)=>{if(i&&Z.P[1].da)minaBild(g,zart(1),uhr);else Bilder.gesicht(g,72,60,zart(i),uhr,Z.P[i].da?100:0,!Z.P[i].da);Bilder.raster(g,72,60)});if(!G)return;if(hz)return herzAnzeige();
+  gk.forEach((g,i)=>{if(i&&Z.P[1].da)minaBild(g,zart(1),uhr);else Bilder.gesicht(g,72,60,zart(i),uhr,Z.P[i].da?100:0,!Z.P[i].da);Bilder.raster(g,72,60)});if(!G)return;if(du)return duAnzeige();if(hz)return herzAnzeige();
   const z=naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4),a=naechstes(o=>boeses(o)||o.a==='hund'&&o.t-G.t<2.7),b=naechstes(o=>(o.a==='schrott'||HOPP[o.a]||o.a==='keks')&&o.t-G.t<(HOPP[o.a]?2.8:o.blind?3.3:2.4)||o.a==='mauer'&&o.t-G.t<3.2);
   const A=wer(0),kiLenkt=allein&&!G.tausch,kiGuckt=allein&&G.tausch;let hz2='',T=null,tg='Freie Fahrt',hand=Z.modus!=='kamera',tl=kiLenkt?'Ich lenke!':hand?'Links und rechts lenkt':'Kopf drehen lenkt',ag=false,al=false,ruf='',rede='';
   if(z){ag=al=true;const m=[0,1].map(i=>z.w?NAME[miene(i,z.w)]:'');
@@ -425,8 +425,8 @@ let vorher=0,ruhe=matchMedia('(prefers-reduced-motion:reduce)').matches||lese('r
 let ruhWahl=ruhe;const ruheNeu=()=>{ruhe=ruhWahl||Nachtlicht.leuchtet()};
 Nachtlicht.start({gesichter:()=>Z.P.map(p=>p.weg<1?p.ort:null),viele:()=>!allein,beiWechsel:ruheNeu});
 function bild(now){requestAnimationFrame(bild);const dt=Math.min(.05,(now-vorher)/1000||0);vorher=now;uhr+=dt;Zwei.takt(dt,allein);
-  if(G&&!pause){if(hz&&fehlt>1)for(const s of hz.s)s.m=null,s.n=0;const da=allein?Z.P[0].da:Z.P.every(p=>p.da)||!hz&&naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4)?.a==='blick';if(da&&fehlt>1&&!hz)G.anlauf=Math.max(G.anlauf,1.8);fehlt=da?0:fehlt+dt;if(fehlt>.3)setze($('ruf'),allein?'Ich sehe dich nicht. Rück ins Bild!':Z.P.some(p=>p.da)?'Ich sehe nur ein Gesicht. Rückt zusammen!':'Ich sehe euch nicht!');else if(G.anlauf>0){const v=Math.ceil(G.anlauf);G.anlauf-=dt;if(Math.ceil(G.anlauf)<v)fx.tick(.5)}else if(hz)herzSchritt(dt);else schritt(dt)}
-  if(G){hz?herzMale(g0):male(g0);if(titelbild?.isConnected)titelbild.getContext('2d').drawImage($('szene'),0,0);if($('karte').hidden)bandBild()}if(!(fehlt>.3))anzeige()}
+  if(G&&!pause){if(hz&&fehlt>1)for(const s of hz.s)s.m=null,s.n=0;const da=allein?Z.P[0].da:Z.P.every(p=>p.da)||!hz&&naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4)?.a==='blick';if(da&&fehlt>1&&!hz&&!du)G.anlauf=Math.max(G.anlauf,1.8);fehlt=da?0:fehlt+dt;if(fehlt>.3)setze($('ruf'),allein?'Ich sehe dich nicht. Rück ins Bild!':Z.P.some(p=>p.da)?'Ich sehe nur ein Gesicht. Rückt zusammen!':'Ich sehe euch nicht!');else if(G.anlauf>0){const v=Math.ceil(G.anlauf);G.anlauf-=dt;if(Math.ceil(G.anlauf)<v)fx.tick(.5)}else if(du){for(const q of G.funken){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=140*dt}G.funken=G.funken.filter(q=>q.l>0);duSchritt(dt)}else if(hz)herzSchritt(dt);else schritt(dt)}
+  if(G){du?duMale(g0):hz?herzMale(g0):male(g0);if(titelbild?.isConnected)titelbild.getContext('2d').drawImage($('szene'),0,0);if($('karte').hidden)bandBild()}if(!(fehlt>.3))anzeige()}
 /* ---------- Karten ---------- */
 const el=(art,text,klasse)=>{const e=document.createElement(art);if(text)e.textContent=Ü(text);if(klasse)e.className=klasse;return e};
 function karte(teile,...knoepfe){const k=$('karte');k.hidden=false;k.classList.remove('ziel','auftakt','zelt','start');k.replaceChildren(...teile);reihe(knoepfe,1)}
@@ -465,13 +465,13 @@ async function einrichten(solo,id){
     if(was!=='ruhig'){knopf?.remove();setze(h,wer.some(i=>fertig[i])?'Sitzt! Und locker lassen.':'Und locker lassen.');setze(p,'');let r=0,n=0;while(r<1&&n<6){await warte(.1);if(id!==lauf)return false;n+=.1;r=wer.every(i=>!Z.P[i].da||Zwei.regung(i)<.16)?r+.1:0}await warte(.6)}
   }
   return id===lauf}
-async function gesicht(solo){
+async function gesicht(solo,dann=auftakt){
   const id=++lauf;Musik.wecke();wach();allein=Z.solo=solo;const kennt=sitzt===(solo?'solo':'zwei');for(const p of Z.P){p.da=false;p.weg=9;p.ort=null;if(!kennt){p.ruhe=null;p.muster={...Lader.STD}}}if(!kennt){sitzt='';lidKann.fill(null);ohne.forEach(o=>o.clear())}const lp=el('p','Einen Moment.');karte([el('h2','Kamera startet'),lp],['Zurück',titel,1]);
   try{if(!await Zwei.kamera()||id!==lauf)return;await Zwei.lade(k=>lp.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(k*100)));if(id!==lauf)return}catch(e){if(id!==lauf)return;Zwei.stopp();console.warn(e);karte([el('h2','Das hat nicht geklappt'),el('p',e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt.':'Kamera oder Gesichtserkennung lassen sich nicht starten.')],['Mit Tasten spielen',()=>auftakt(solo)],['Zum Titel',titel,1]);return}
   Z.beiEnde=()=>{lauf++;pause=true;$('halt').hidden=true;karte([el('h2','Das hat nicht geklappt'),el('p','Kamera oder Gesichtserkennung lassen sich nicht starten.')],['Noch mal',()=>gesicht(solo)],['Mit Tasten spielen',()=>auftakt(solo)],['Zum Titel',titel,1])};
   const alle=()=>solo?Z.P[0].da:Z.P.every(p=>p.da);
   karte(solo?[el('h2','Setz dich vor die Kamera')]:[el('h2','Rückt zusammen'),el('p','Links Fernseher, rechts Mina. Beide Gesichter müssen ins Bild.')],['Zurück',titel,1]);const wo=solo?[]:['Fernseher','Mina'].map(n=>{const e=el('p');e.dataset.n=Ü(n);return e});$('karte').querySelector('.reihe').before(...wo);let da=0;while(da<.6){await warte(.1);if(id!==lauf)return;wo.forEach((e,i)=>{const d=Z.P[i].da;e.className=d?'ja':'';setze(e,e.dataset.n+(d?' ✓':': …'))});da=alle()?da+.1:0}
-  if(kennt||await einrichten(solo,id)){sitzt=solo?'solo':'zwei';fx.gong();auftakt(solo)}
+  if(kennt||await einrichten(solo,id)){sitzt=solo?'solo':'zwei';fx.gong();dann(solo)}
 }
 /* Vor der Fahrt: Welche Nacht, worum geht es, was ist diesmal anders. Vor der Kamera reicht ein Lächeln zum Losfahren */
 const punkte3=n=>'●'.repeat(n)+'○'.repeat(3-n);
@@ -479,19 +479,19 @@ function auftakt(solo,welche=gang){
   const id=++lauf;setzeHz(null);gang=welche;pause=true;allein=Z.solo=solo;G=frisch();G.t=.01;$('halt').hidden=true;Musik.wecke();Musik.spiele(BAHN().still==='morgen'?'titel':BAHN().still);
   const wahl=el('div','','reihe bahnen');BAHNEN.forEach((b,i)=>{const k=el('button','',i===gang?'':'leise');k.append(el('span',b.name),el('i',punkte3(kabel(i))));k.setAttribute('aria-pressed',i===gang);k.setAttribute('aria-label',`${Ü(b.name)}, ${kabel(i)}/3`);k.onclick=()=>{fx.klick();auftakt(solo,i)};wahl.append(k)});
   const b=+lese(bestes(solo?'solo':'zwei'),0),cam=laechelbar(solo);
-  karte([el('h2',BAHN().nacht),wahl,el('p',BAHN().geschichte),el('p',solo&&BAHN().solo||BAHN().regel,'regel'),...(b?[Object.assign(el('small'),{textContent:Ü('Rekord: {0}',`${b.toLocaleString(Sprache())} (${Ü(TEMPO[tempo][0])})`)})]:[]),...(cam?[el('p',solo?'Lächle, dann geht es los.':'Lächelt beide, dann geht es los.','laecheln')]:[])],['Losfahren',()=>los(solo)],['Zum Zelt',()=>herzKarte(solo),1],['Zurück',titel,1]);$('karte').classList.add('auftakt');
+  karte([el('h2',BAHN().nacht),wahl,el('p',BAHN().geschichte),el('p',solo&&BAHN().solo||BAHN().regel,'regel'),...(b?[Object.assign(el('small'),{textContent:Ü('Rekord: {0}',`${b.toLocaleString(Sprache())} (${Ü(TEMPO[tempo][0])})`)})]:[]),...(cam?[el('p',solo?'Lächle, dann geht es los.':'Lächelt beide, dann geht es los.','laecheln')]:[])],['Losfahren',()=>los(solo)],['Zum Zelt',()=>herzKarte(solo),1],...(solo?[]:[['Blickduell',duKarte,1]]),['Zurück',titel,1]);$('karte').classList.add('auftakt');
   if(cam)laecheln(id,solo,los)}
 const laechelbar=solo=>Z.modus==='kamera'&&!ohne[0].has('freundlich')&&(solo||!ohne[1].has('freundlich'));
 async function laecheln(id,solo,tun){let n=0,warm=0;while(n<.8){await warte(.1);if(id!==lauf)return;warm+=.1;n=warm>1.5&&(solo?[0]:[0,1]).every(i=>Z.P[i].da&&zeigt(i,'freundlich'))?n+.1:0}fx.gong();tun(solo)}
 function los(solo,getauscht){lauf++;setzeHz(null);if(Z.modus!=='kamera')ohne.forEach(o=>o.clear());Musik.wecke();wach();allein=solo;G=frisch(getauscht);G.anlauf=2.4;if(getauscht)G.tauschT=uhr+2.6;fehlt=0;$('karte').hidden=true;$('halt').hidden=false;pause=false;musik();knoepfe();schilder();melodien(.5)}
-function weiter(){$('karte').hidden=true;if(hz)for(const s of hz.s)s.m=null,s.n=0;else G.anlauf=2.4;pause=false;Musik.wecke();wach()}
+function weiter(){$('karte').hidden=true;if(du){if(du.phase==='lauf'){du.nr--;duRunde()}}else if(hz)for(const s of hz.s)s.m=null,s.n=0;else G.anlauf=2.4;pause=false;Musik.wecke();wach()}
 const codeZeile=(t,n)=>Object.assign(el('p','','klein'),{textContent:Ü(t,NACHTCODES[n+(allein?3:0)])});
-function anhalten(){if(pause||!G)return;pause=true;taste.forEach(t=>t.clear());const nacht=hz?'':Ü(BAHN().nacht)+': '+Ü(BAHN().name);
-  titelbild=startkarte($('karte'),{schild:'Pause',zeile:nacht||Ü('Das Zelt der Zauberin'),gruppen:[{spalten:3,knoepfe:[['Weiterspielen',weiter,'haupt breit'],['Von vorn',()=>hz?herzLos(allein):los(allein,G.start)],['Zum Titel',titel]]},einstellungen()],fuss:hz?[]:[Object.assign(codeZeile('Code für diese Nacht: {0}',gang),{className:'zeile'})]})}
+function anhalten(){if(pause||!G)return;pause=true;taste.forEach(t=>t.clear());const nacht=du?Ü('Blickduell'):hz?'':Ü(BAHN().nacht)+': '+Ü(BAHN().name);
+  titelbild=startkarte($('karte'),{schild:'Pause',zeile:nacht||Ü('Das Zelt der Zauberin'),gruppen:[{spalten:3,knoepfe:[['Weiterspielen',weiter,'haupt breit'],['Von vorn',()=>du?duLos():hz?herzLos(allein):los(allein,G.start)],['Zum Titel',titel]]},einstellungen()],fuss:hz||du?[]:[Object.assign(codeZeile('Code für diese Nacht: {0}',gang),{className:'zeile'})]})}
 /* ---------- Das Zelt der Zauberin: Jeder legt eine Hälfte, das letzte Licht tragen und halten nur beide zusammen ----------
    hz ist null, solange gefahren wird. s: Zeiger je Person, l: Lichter (wer 0, 1 oder 2 für beide). Scheitern geht nicht */
 const SEITE=[[1,2,3],[6,5,4]],HFARBE=['#67bfa6','#f0a062'],weit=(a,x,y)=>Math.hypot(a.x-x,a.y-y),hatTasten=()=>Z.modus!=='kamera';
-function setzeHz(h){hz=h;fehlt=0;document.body.classList.toggle('herz',!!h);$('szene').setAttribute('aria-label',Ü(h?'Das Zelt der Zauberin':'Die Straße zur Raffinerie'))}
+function setzeHz(h){hz=h;du=null;fehlt=0;document.body.classList.remove('duell');document.body.classList.toggle('herz',!!h);$('szene').setAttribute('aria-label',Ü(h?'Das Zelt der Zauberin':'Die Straße zur Raffinerie'))}
 const herzNeu=()=>({phase:'start',t:0,puls:0,herz:0,satz:'',satzT:0,nah:0,funken:[],blinzel:[-9,-9],s:[0,1].map(i=>({x:i?196:60,y:92,ziel:{x:i?196:60,y:92},hat:null,kand:null,blickt:0,nah:0,t:0,n:0,m:null,halb:0,zu:true,an:0})),
   l:[[44,114],[62,121],[80,127]].flatMap(([x,y])=>[0,1].map(wer=>({x:wer?256-x:x,y,hx:wer?256-x:x,hy:y,wer,c:HFARBE[wer]})))});
 const sagt=(t,s=3.6)=>{hz.satz=t;hz.satzT=s},funkel=(x,y,c,n=14)=>{for(let i=0;i<n;i++)hz.funken.push({x,y,c,g:2,vx:(Math.random()-.5)*60,vy:(Math.random()-.7)*50,l:.9})};
@@ -584,6 +584,68 @@ function herzLos(solo){lauf++;if(hatTasten())ohne.forEach(o=>o.clear());Musik.we
 function herzEnde(){const id=++lauf,solo=allein,a=hz.abstand,wir=solo?Name.von(0):Name.wer(0,1);pause=true;hz.phase='nach';$('halt').hidden=true;taste.forEach(t=>t.clear());melodien(.6);
   const s=el('p','','klein');s.textContent=hz.mit?Ü('Beim letzten Licht hat die Zauberin mitgeblinzelt. Sie verrät es keinem.'):solo?Ü(hatTasten()?'Mina hat mit dir zusammen losgelassen.':'Mina hat mit dir zusammen geblinzelt.'):a<.05?Ü(hatTasten()?'Ihr habt im selben Augenblick losgelassen.':'Ihr habt im selben Augenblick geblinzelt.'):Ü(hatTasten()?'Ihr habt zusammen losgelassen, nur {0} Sekunden auseinander.':'Zwischen euren Lidschlägen lagen nur {0} Sekunden.',a.toLocaleString(Sprache(),{minimumFractionDigits:2,maximumFractionDigits:2}));
   karte([el('h2','Ein Herz aus zwei Hälften'),...(wir?[Object.assign(el('p'),{textContent:wir})]:[]),el('p','Als ihr euch umdreht, steht da nur noch eine Mauer. Und daran hängt ein Plakat mit einem Herz.'),s],['Weiterfahren',()=>auftakt(solo)],['Noch ein Herz',()=>herzLos(solo),1],['Zum Titel',titel,1]);$('karte').classList.add('auftakt','zelt')}
+/* ---------- Blickduell: drei kurze Runden gegeneinander, das Auge ist Schiedsrichter ----------
+   du ist null, solange gefahren wird. Mit Gesicht: nicht blinzeln, nicht lachen, mach es nach. Mit Tasten gibt es statt Blinzeln und Lachen „Zieh!“.
+   Niemand verliert an der Kamera: Erkennt sie bei jemandem das Blinzeln oder das Lächeln nicht, kommt still eine andere Runde */
+let du=null;const duName=i=>Name.von(i)||(i?'Mina':Ü('Fernseher')),duPosen=()=>[...spiegelbar(),'links','rechts'],duZeigt=(i,w)=>w==='links'?f(i).steer<-.45:w==='rechts'?f(i).steer>.45:zeigt(i,w),duWas=i=>duPosen().find(w=>duZeigt(i,w))||'',
+  duPose=w=>w==='links'?'Nach links!':w==='rechts'?'Nach rechts!':NAME[w],ruhig=i=>!duWas(i)&&Math.abs(f(i).steer)<.3;
+/* Welche Runde wirklich geht: Blinzeln braucht bei beiden erkennbare Lider, Lachen bei beiden ein eingemessenes Lächeln */
+function duArt(a){const lid=()=>!lidKann.includes(false),lach=()=>!ohne[0].has('freundlich')&&!ohne[1].has('freundlich');return a==='blinzeln'?(lid()?a:lach()?'lachen':'nach'):a==='lachen'?(lach()?a:lid()?'blinzeln':'nach'):a}
+function duKarte(){const id=++lauf;setzeHz(null);pause=true;allein=Z.solo=false;G=frisch();$('halt').hidden=true;Musik.wecke();Musik.spiele('titel');
+  karte([el('h2','Blickduell'),el('p','Drei kurze Runden gegeneinander. Das Auge ist Schiedsrichter.'),el('p',hatTasten()?'Nicht blinzeln, nicht lachen, mach es nach. Mit Tasten heißt es stattdessen: Zieh!':'Nicht blinzeln, nicht lachen, mach es nach.','regel')],...(hatTasten()?[['Mit Gesicht',()=>gesicht(false,duKarte)],['Mit Tasten',duLos,1]]:[['Losspielen',duLos]]),['Zurück',()=>sitzt||hatTasten()?auftakt(false):titel(),1]);$('karte').classList.add('auftakt')}
+function duLos(){lauf++;setzeHz(null);if(hatTasten())ohne.forEach(o=>o.clear());Musik.wecke();wach();allein=Z.solo=false;G=frisch();taste.forEach(t=>t.clear());const cam=!hatTasten();
+  du={runden:cam?['blinzeln','lachen','nach']:['zieh','nach','zieh'],nr:-1,pkt:[0,0],lid:1,satz:'',satzT:0,wind:0,r:{}};document.body.classList.add('duell');$('karte').hidden=true;$('halt').hidden=false;pause=false;fehlt=0;Musik.spiele('knister');knoepfe();schilder();duRunde()}
+function duRunde(){du.nr++;if(du.nr>2)return duEnde();du.art=duArt(du.runden[du.nr]);du.phase='vor';du.t=0;du.lid=1;du.wind=0;du.r={probe:[false,false],zu:[0,0],weg:[0,0],lach:[0,0],strich:[0,0],zug:0,vor:du.nr%2,alt:'',T:2.6+Math.random()*3.4,finte:du.nr>1&&du.art==='zieh'?1.2+Math.random():0};fx.ansage()}
+/* aus: wer verloren hat (0, 1), 2 für unentschieden mit Punkt für beide, 3 ohne Punkt */
+function duAus(wer,text,...w){const r=du.r;du.phase='aus';du.t=0;r.aus=wer;du.satz=Ü(text,...w);if(wer<2)du.pkt[1-wer]++;else if(wer===2){du.pkt[0]++;du.pkt[1]++}wer<2?fx.sieg():fx.gong();taste.forEach(t=>t.clear())}
+function duSchritt(dt){const r=du.r,a=du.art,cam=!hatTasten();du.t+=dt;Musik.druck(du.phase==='lauf'?.6:.2);
+  if(du.phase==='aus'){if(du.t>2.8)duRunde();return}
+  if(du.phase==='vor'){ // Regel lesen. Vor dem Blinzeln blinzeln beide einmal zur Probe: So weiß das Auge, ob es die Lider überhaupt sieht
+    if(a==='blinzeln'){for(const i of[0,1])if(lid(i)&&!r.probe[i]){r.probe[i]=true;fx.tick(.3+i*.2)}
+      if(du.t>7&&!(r.probe[0]&&r.probe[1])){for(const i of[0,1])if(!r.probe[i])lidKann[i]=false;du.art=duArt('blinzeln');du.t=0;return}
+      if(r.probe[0]&&r.probe[1]){r.klar=(r.klar||0)+dt;if(r.klar>2.4&&!lid(0)&&!lid(1)){du.phase='lauf';du.t=0;fx.gong()}}return}
+    if(du.t>4.6&&(a!=='nach'||ruhig(0)&&ruhig(1)||du.t>7)){du.phase='lauf';du.t=0;r.zugT=0;fx.gong()}return}
+  if(a==='blinzeln'||a==='lachen'){const lach=a==='lachen';du.wind=du.t>15&&!lach?1:0;if(du.t>15&&du.t-dt<=15&&!lach)pop('Das Auge pustet.','#d8cdc6');
+    for(const i of[0,1]){r.zu[i]=!lach&&lid(i)?r.zu[i]+dt:0;r.weg[i]=Math.abs(f(i).steer)>.55?r.weg[i]+dt:0;r.lach[i]=lach&&zeigt(i,'freundlich')?r.lach[i]+dt:0}
+    const raus=[0,1].map(i=>r.zu[i]>.07?'{0} hat geblinzelt.':r.lach[i]>.3?'{0} hat gelacht. Schön war es trotzdem.':r.weg[i]>.5?'{0} hat weggeschaut.':'');
+    // Wer fast gleichzeitig nachgibt, teilt sich den Punkt
+    if(raus[0]||raus[1]){r.erst??=du.t;r.wer??=raus[0]?0:1;r.wie??=raus[r.wer];if(raus[0]&&raus[1])return duAus(2,'Gleichzeitig! Ein Punkt für jeden.');if(du.t-r.erst>.15)return duAus(r.wer,r.wie,duName(r.wer))}
+    else if(r.erst!=null&&du.t-r.erst>.15)return duAus(r.wer,r.wie,duName(r.wer));
+    if(du.t>(lach?20:25))duAus(2,'Beide stur. Ein Punkt für jeden.');return}
+  if(a==='zieh'){const d=[0,1].map(i=>taste[i].has('zu')||cam&&lid(i));du.lid=du.t>=r.T?0:r.finte&&Math.abs(du.t-r.finte)<.12?.5:1;if(du.t>=r.T&&du.t-dt<r.T){pop('Jetzt!');fx.konter()}
+    if(du.t<r.T){if(d[0]&&d[1])return duAus(3,'Beide zu früh. Das Auge zwinkert.');for(const i of[0,1])if(d[i])return duAus(i,'{0} war zu früh.',duName(i))}
+    else{if(d[0]&&d[1])return duAus(2,'Gleichzeitig! Ein Punkt für jeden.');for(const i of[0,1])if(d[i])return duAus(1-i,'{0} war schneller.',duName(i));if(du.t>r.T+4)duAus(3,'Keiner hat gedrückt. Das Auge ist beleidigt.')}return}
+  // Mach es nach: abwechselnd macht einer vor, der andere hat immer weniger Zeit. Vier Züge, bei Gleichstand zwei mehr
+  r.zugT+=dt;const v=r.vor,n=1-v;
+  if(!r.pose){const w=duWas(v);r.halt=w&&w!==r.alt&&w===r.kand?r.halt+dt:0;r.kand=w;if(r.halt>.45){r.pose=w;r.zugT=0;r.halt=0;fx.gut()}else if(r.zugT>6){r.strich[v]++;pop('Nichts vorgemacht.','#f0a062');fx.aus();duZug()}return}
+  r.halt=duZeigt(n,r.pose)?r.halt+dt:0;r.frist=Math.max(1.6,3-r.zug*.3);if(r.halt>.25){pop('Nachgemacht!');fx.perfekt(r.zug);duZug()}else if(r.zugT>r.frist){r.strich[n]++;pop('Daneben!','#f0a062');fx.autsch();duZug()}}
+function duZug(){const r=du.r;r.alt=r.pose||r.alt;r.pose='';r.kand='';r.halt=0;r.zugT=-.9;r.zug++;r.vor=1-r.vor;const[a,b]=r.strich;
+  if(r.zug>=4&&(a!==b||r.zug>=6))a===b?duAus(2,'Beide stur. Ein Punkt für jeden.'):duAus(a>b?0:1,'Punkt für {0}.',duName(a>b?1:0))}
+function duEnde(){const id=++lauf,[a,b]=du.pkt,sieg=a===b?-1:a>b?0:1,z=(t,...w)=>Object.assign(el('p'),{textContent:Ü(t,...w)});pause=true;du.phase='ende';$('halt').hidden=true;taste.forEach(t=>t.clear());fx.sieg();Musik.spiele('titel');try{const l=JSON.parse(lese('erfolge','[]'));if(Array.isArray(l)&&!l.includes('zwei')){l.push('zwei');merke('erfolge',JSON.stringify(l))}}catch{}
+  const st=Object.assign(el('p','','stand'),{textContent:`${duName(0)} ${a} : ${b} ${duName(1)}`});
+  karte([el('h2','Blickduell'),st,...(sieg<0?[z('Unentschieden. Zuerst geblinzelt hat das Auge.')]:[z('{0} gewinnt das Blickduell.',duName(sieg)),z('{0} hat dafür den wärmeren Blick.',duName(1-sieg))])],['Revanche',duLos],['Zurück',()=>auftakt(false),1],['Zum Titel',titel,1]);$('karte').classList.add('auftakt')}
+function duMale(g){const t=uhr,r=du.r,a=du.art,ph=du.phase,lauf=ph==='lauf',F=[zart(0),zart(1)];
+  himmel(g,'#0b0712','#241333','#5a2a5a','#b04e5e','#f0a062');for(let i=0;i<34;i++)R(g,'#fff3cf',hash(i+9)*256|0,hash(i+50)*70|0,1,1);werk(g,112,40,'#3a1c48',.8,0);R(g,lin(g,0,140,0,192,'#3a1c48','#170d22'),0,140,256,52);
+  // Das Auge schaut zu, wer gerade dran ist. Beim Lachen schielt es und bekommt einen Hut
+  const lach=a==='lachen'&&lauf,bx=a==='nach'&&lauf?(r.pose?(r.vor?-.8:.8):(r.vor?.8:-.8)):lach&&du.t>9?Math.sin(t*9)*.9:Math.sin(t*.8)*.25;glow(g,128,62,58,'#f0443c',.25);augeGross(g,128,62,36,{bx,by:lach&&du.t>9?Math.cos(t*7)*.5:.15,lid:du.lid,t,iris:['#fbd28a','#f0443c','#6e1424','#241333']});
+  if(lach&&du.t>12){P(g,'#fbd28a',[110,30,128,-4,146,30]);E(g,'#f0443c',128,-3,4)}if(lach&&du.t>4&&du.t<9)kuh(g,-30+(du.t-4)*64,40+Math.sin(t*5)*6,1.2,t);
+  if(du.wind&&!ruhe)for(let i=0;i<26;i++){const x=(hash(i)*300+t*(140+hash(i+3)*120))%300-20,y=40+hash(i+7)*120;R(g,i%3?'#d8cdc6':'#a79ca0',x,y,6+hash(i)*8,1)}
+  // links der Fernseher, rechts Mina. Wer den Punkt holt, leuchtet
+  for(const i of[0,1])if(ph==='aus'&&(r.aus===2||r.aus===1-i))glow(g,i?184:86,128,60,'#fbd28a',.45);
+  selbst(g,58,106,56,50,F[0],t);P(g,lin(g,164,0,206,0,'#f0a062','#d9735a','#83395f'),[170,152,200,152,212,192,158,192]);minaKopf(g,185,130,23,F[1],t);
+  for(const i of[0,1])for(let k=0;k<3;k++){const x=i?198-k*12:62+k*12;E(g,'#0b0712',x,92,5);E(g,du.pkt[i]>k?'#fbd28a':'#3a1c48',x,92,3.4);if(du.pkt[i]>k)glow(g,x,92,11,'#fbd28a',.6)}
+  // Mach es nach: das Vorbild in der Mitte, darunter läuft die Zeit
+  if(a==='nach'&&lauf&&r.pose){const w=r.pose;E(g,'#0b0712',128,128,19);if(w==='links'||w==='rechts'){const k=w==='links'?-1:1;E(g,'#67bfa6',128,128,16);P(g,'#0b0712',[128+k*10,128,128-k*4,118,128-k*4,138])}else gesichtchen(g,w,128,128,16);const q=clamp(1-r.zugT/(r.frist||3));R(g,'#0b0712',96,152,64,6);R(g,q<.3?'#f0443c':'#fbd28a',97,153,62*q,4)}
+  for(const q of G.funken){g.globalAlpha=clamp(q.l*2);R(g,q.c,q.x,q.y,2,2)}g.globalAlpha=1;Bilder.raster(g,256,192)}
+function duAnzeige(){const r=du.r,a=du.art,P=du.phase,cam=!hatTasten(),T=['',''],an=[false,false];let ruf='';$('punkte').textContent='';$('kette').textContent='';
+  if(P==='aus')ruf=du.satz;else if(P==='vor'){const probe=a==='blinzeln'&&!(r.probe[0]&&r.probe[1]);
+    ruf=du.t<1.5?Ü({blinzeln:'Runde {0}: Nicht blinzeln!',lachen:'Runde {0}: Nicht lachen!',nach:'Runde {0}: Mach es nach!',zieh:'Runde {0}: Zieh!'}[a],du.nr+1):probe?'Blinzelt beide einmal zur Probe.':{blinzeln:'Augen auf! Wer zuerst blinzelt oder wegschaut, verliert.',lachen:'Wer zuerst lächelt, verliert. Grimassen sind erlaubt.',nach:'Einer macht ein Gesicht vor, der andere macht es nach. Es wird immer schneller.',zieh:'Drückt „Augen zu“, sobald das Auge blinzelt. Zu früh verliert.'}[a];
+    if(a==='blinzeln')for(const i of[0,1]){T[i]=r.probe[i]?'Augen auf!':'Einmal blinzeln!';an[i]=!r.probe[i]}}
+  else if(a==='blinzeln'){T[0]=T[1]='Augen auf!';an[0]=an[1]=true}else if(a==='lachen'){T[0]=T[1]='Bleib ernst!';an[0]=an[1]=true}
+  else if(a==='zieh'){T[0]=T[1]=du.t>=r.T?'Jetzt!':'Warte auf das Auge!';an[0]=an[1]=du.t>=r.T}
+  else{const v=r.vor;T[v]=r.pose?'':r.zugT<0?'':'Mach etwas vor!';T[1-v]=r.pose?duPose(r.pose):'';an[v]=!r.pose&&r.zugT>=0;an[1-v]=!!r.pose;ruf=r.zugT<0?'':r.pose?Ü('{0} macht nach!',duName(1-v)):Ü('{0} macht vor!',duName(v))}
+  [0,1].forEach(i=>{const e=$('w'+i);setze(e.querySelector('p'),T[i]);e.classList.toggle('tun',an[i]);e.classList.toggle('gut',P==='aus'&&(r.aus===2||r.aus===1-i))});$('ruf').classList.remove('rede');setze($('ruf'),ruf)}
+function duBand(g,W,H){for(const i of[0,1])for(let k=0;k<3;k++){const x=i?W*.75-k*16+16:W*.25+k*16-16;E(g,'#0b0712',x,H*.5,7);E(g,du.pkt[i]>k?'#fbd28a':'#3a1c48',x,H*.5,5)}E(g,'#fff3cf',W/2,H*.5,9,6*du.lid+.5);E(g,'#b3202f',W/2,H*.5,3.6*du.lid);Bilder.raster(g,W,H)}
 /* Gewertet wird nur, was zwei zusammen können: gemeinsam geschafft, gleichzeitig geguckt, hin und her gespielt. Wer von beiden schlechter war, steht nirgends */
 // Beim Koffer muss der andere erst zuhören, da gilt auch noch eine Sekunde als gleichzeitig (G.fix)
 function wertung(){
@@ -618,7 +680,7 @@ $('ton').onclick=()=>{ton=ton?0:3;Musik.wecke();Musik.ton(ton);$('ton').setAttri
 const TAST={KeyA:[0,'links'],KeyD:[0,'rechts'],KeyW:[0,'staunen'],KeyS:[0,'boese'],KeyE:[0,'freundlich'],KeyQ:[0,'zu'],KeyL:[1,'zu'],ArrowLeft:[1,'links'],ArrowRight:[1,'rechts'],ArrowUp:[1,'staunen'],ArrowDown:[1,'boese'],ShiftRight:[1,'freundlich'],Enter:[1,'freundlich']};
 addEventListener('keydown',e=>{if(e.code==='Escape')return pause?$('karte').hidden?0:$('halt').hidden?titel():weiter():anhalten();const t=TAST[e.code];if(t&&!pause){taste[allein?0:t[0]].add(t[1]);e.preventDefault()}});addEventListener('keyup',e=>{const t=TAST[e.code];if(t)taste[allein?0:t[0]].delete(t[1])});addEventListener('blur',()=>taste.forEach(t=>t.clear()));
 function knoepfe(){[0,1].forEach(i=>{const e=$('w'+i).querySelector('.tasten');e.hidden=Z.modus==='kamera'||i&&allein;if(e.children.length)return [2,4,5].forEach((k,n)=>e.children[k].lastChild.textContent=Ü((hz?['Runter','Hoch','Loslassen']:['Böse','Brauen','Augen zu'])[n]));for(const[k,n,t]of[['links','Links','A←'],['rechts','Rechts','D→'],['boese','Böse','S↓'],['freundlich','Lieb','E⏎'],['staunen','Brauen','W↑'],['zu','Augen zu','QL']]){const b=document.createElement('button'),q=document.createElement('kbd');q.textContent=i&&'←→'.includes(t[i])?'':t[i];b.append(q,Ü(n));if(k==='links'||k==='rechts')Pikto(b,n);b.onpointerdown=v=>{b.setPointerCapture(v.pointerId);taste[i].add(k);b.classList.add('an')};b.onpointerup=b.onpointercancel=()=>{taste[i].delete(k);b.classList.remove('an')};e.append(b)}if(hz)knoepfe()})}
-window.koop={g:()=>G,hz:()=>hz,herzKarte,herzLos,los,auftakt,gang:n=>{gang=n},lidKann,Zwei,ohne,tempo:n=>{tempo=n},zustand:()=>({pause,allein,uhr})};document.documentElement.lang=Sprache();uebersetze(document.body);
+window.koop={g:()=>G,hz:()=>hz,du:()=>du,duKarte,duLos,herzKarte,herzLos,los,auftakt,gang:n=>{gang=n},lidKann,Zwei,ohne,tempo:n=>{tempo=n},zustand:()=>({pause,allein,uhr})};document.documentElement.lang=Sprache();uebersetze(document.body);
 /* Mit einem Code von der Startseite: gleich die richtige Nacht */
-{const s=/^nacht([0-5])$/.exec(Sprung.hole());if(s){gang=s[1]%3;codeNacht=s[1]>2?'solo':'zwei'}}titel();requestAnimationFrame(bild);
+{const w=Sprung.hole(),s=/^nacht([0-5])$/.exec(w);if(s){gang=s[1]%3;codeNacht=s[1]>2?'solo':'zwei'}titel();if(w==='duell')duKarte()}requestAnimationFrame(bild);
 })();
