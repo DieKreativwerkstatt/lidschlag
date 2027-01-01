@@ -74,7 +74,7 @@ const KAPITEL=[
   const n=await k.duell({name:'Frau Krall',musik:'kampf',schritte:[
    ['freundlich',1.5,'Na los. Schön freundlich.'],
    ['ampel','Lächeln, wenn ich hinsehe. Sehe ich weg, sparen wir Strom.',{n:6,tempo:.8}],
-   ['antwort','Mina: Sie hält den Stempel still und wartet. Böse ist sicher. Ein Lächeln ist mutig.',{a:'boese',b:'freundlich',ra:'So kenne ich das. Der Nächste, bitte.',rb:'Jetzt habe ich vergessen zu stempeln. Das ist mir seit Jahren nicht passiert.'}],
+   ['antwort','Mina: Sie droht mit dem Stempel. Böse ist sicher. Aber kurz geht ihre Hand auf: Ein Lächeln ist mutig.',{a:'boese',b:'freundlich',ra:'So kenne ich das. Der Nächste, bitte.',rb:'Jetzt habe ich vergessen zu stempeln. Das ist mir seit Jahren nicht passiert.'}],
    ['parade','Oh! Schauen Sie mal, da fliegt eine Kuh! Oder doch nicht?',{n:3,m:['staunen','freundlich','boese'],tempo:1.7,finte:.3,sicher:1}],
    ['kuh','Sehen Sie? Aber mir glaubt ja keiner.',{}],
    ['boese',2,'Und nun geben Sie es her, Ihr Lächeln. Ganz.']
@@ -134,7 +134,7 @@ const KAPITEL=[
      {z:'blickL',w:'links',lern:'Er schielt zur Seite: Da ist was. Guck mit ihm hin!',war:'Er hat zur Seite geschielt. Mitgucken!'},
      {z:'blickR',w:'rechts',lern:'Und dasselbe auf der anderen Seite.',war:'Er hat zur Seite geschielt. Mitgucken!'}]}],
    ['parade','BLENDUNG WIRD ERHÖHT.',{n:3,m:['links+zu','rechts+zu','staunen'],tempo:2.1,blend:1}],
-   ['antwort','Mina: Er flackert. Böse ist sicher. Augen zu ist mutig: Damit rechnet er nie.',{a:'boese',b:'zu',ra:'WIDERSTAND VERMERKT.',rb:'OBJEKT SCHLIESST DIE AUGEN. VOR MIR. DAS IST NICHT VORGESEHEN.'}],
+   ['antwort','Mina: Er flackert. Was bleibt, ist sicher. Was nur kurz aufblitzt, ist mutig.',{a:'boese',b:'zu',ra:'WIDERSTAND VERMERKT.',rb:'OBJEKT SCHLIESST DIE AUGEN. VOR MIR. DAS IST NICHT VORGESEHEN.'}],
    ['starr',5,'NUR EIN KLEINES BISSCHEN BLINZELN. KEINER SIEHT ES.'],
    ['kraft','OBJEKT LEISTET WIDERSTAND.',{m:['boese','staunen']}]
   ]});
@@ -165,7 +165,7 @@ const KAPITEL=[
    ['ruhig',6,['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!']],
    ['parade','Musik! Und alle machen mit!',{n:4,m:['mund','staunen','boese'],tempo:1.5,finte:.3}],
    ['echo','Jetzt das Publikum! Sing mir nach!',{n:3}],
-   ['antwort','Mina: Er schielt zu dir rüber. Böse ist sicher. Mitlachen ist mutig: Vielleicht vergisst er seinen Text.',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
+   ['antwort','Mina: Er schielt zu dir rüber. Da blitzt was auf. Siehst du das auch?',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
    ['ruhig',6,['Treffen sich zwei Magneten. Sagt der eine:','Was soll ich heute bloß anziehen?']],
    ['lesen','Mina: Hör nicht auf die Witze. Guck auf sein Gesicht!',{n:4,z:[
      {z:'lacht',w:'mund',lern:'Augen zugekniffen: Der lacht wirklich. Lach laut mit!',war:'Zugekniffene Augen: Das war echtes Lachen.'},
@@ -293,7 +293,7 @@ const KAPITEL=[
      {z:'muede',w:'zu',lern:'Der Deckel sackt ab. Es kann nicht mehr. Mach ihm vor, wie es geht.',war:'Deckel unten heißt: Es ist müde.'},
      {z:'suchtL',w:'links',lern:'Es sucht jemanden. Geh dahin, wo es hinschaut.',war:'Es hat gesucht. Geh dahin, wo es hinschaut.'}]}],
    ['lenken','ALLES, WAS DU TUST, TUE ICH AUCH. ABER ANSEHEN WILL ICH SIE.',{art:'auge',n:4}],
-   ['antwort','Mina: Es zögert! Böse ist sicher. Lieb ist mutig. Ich würd mich trauen.',{a:'boese',b:'freundlich',ra:'SO SEHEN MICH ALLE AN.',rb:'DAS KENNE ICH NICHT. HÖR AUF DAMIT.'}],
+   ['antwort','Mina: Es zögert! Da war was, ganz kurz. Ich würd mich trauen.',{a:'boese',b:'freundlich',ra:'SO SEHEN MICH ALLE AN.',rb:'DAS KENNE ICH NICHT. HÖR AUF DAMIT.'}],
    ['spucken','Mina: Spuck ihm ins Auge!',{n:4}],
    ['schein','ICH ... SEHE ... NICHTS MEHR ...',{}],
    ['lesen','Mina: Du bist nicht allein hier oben. Guck, wer da ist!',{n:5,tempo:3.4,los:'Du kennst sie alle. Guck sie an wie damals.',z:[
@@ -346,6 +346,9 @@ const KAPITEL=[
   else{k.szene('halde',{an:1,ruht:1,stern:k.held.stern,mina:1,rost:1});k.musik('stille');k.fx('an');await k.warte(1.4);
     await k.sag('','Abends liegst du wieder auf Halde 9. Nur ist es jetzt ein Platz mit Aussicht. Und mit Besuch.');
     await k.sag('','Rost ist mitgekommen. Er bewacht jetzt die Halde, sagt er. Er schläft dabei.')}
+  // Wer mitten im Kampf mutig war, bekommt abends Besuch, vom letzten, bei dem er sich getraut hat
+  {const l=k.held.mut||[],wer=l.filter(x=>BESUCH[x]).at(-1);if(wer){k.p.besuch=wer;await k.sag('',BESUCH[wer]);await k.sag('Mina','Der Besuch ist für dich. Weil du dich getraut hast.')}
+   else if(l.length)await k.sag('Mina','Mitten im Kampf hast du das Auge lieb angeguckt. Das erzähl ich allen.')}
   if(k.held.stern){await k.sag('','Über der Halde steht ein kleiner Stern. Du weißt, welcher.');await k.sag('Oma Edda','Wer gegangen ist, passt von da oben weiter auf. Hat meine Mutter immer gesagt.');await k.warte(1.5)}
   await k.sag('Mina','Ich bleib noch ein bisschen bei dir.');
   await k.warte(1.2);k.p.blick=1;
@@ -455,6 +458,7 @@ const KLEBT={wolke:'Warum regnet es nur bei mir?',muetze:'Bin ich jetzt der Nach
 const PLEITE={wetter:'Alles nass!',huhn:'Huhn gewinnt!',kochen:'Schmeckt nach Amt!',shop:'Gebiss beleidigt!',news:'Bart ab!',fit:'Muskelkater!',grusel:'Buh!',werbung:'Abo abgeschlossen!',liebe:'Schmatz!',auge:'Gesehen!'};
 /* Was Mina einem am Ende mitgibt */
 const MITNEHMEN=['Dein Gesicht sehen alle. Außer dir.','Böse gucken kostet Kraft. Manche machen das den ganzen Tag umsonst.','Du hast gerade einen Bildschirm angelächelt. Der Mensch an der Kasse wär auch noch dran.','Wen hast du heute länger als drei Sekunden angeguckt? Handy zählt nicht.','Keine Arme, keine Beine, trotzdem mitgemacht. Und was ist deine Ausrede?','Starren ist unhöflich. Weggucken auch. Blöd, oder?','Oma sagt, Falten sind gespeicherte Lacher. Du hast noch Platz.','Rost guckt gar nicht böse. Der sieht nur so aus. Kennst du auch so wen?','Wenn zwei sich angucken: Wer fängt eigentlich an?','Vor lauter Blinzeln verpasst du jeden Tag eine Menge. War was?','Ein Spiegel lügt nie. Er fragt aber auch nie nach.','Geh mal raus und guck wen an. Ist wie hier, nur mit besserer Grafik.'];
+const BESUCH={bruecke:'Unten am Weg steht Frau Krall. Den Stempel hat sie zu Hause gelassen.',laterne:'Unten am Weg steht Argus 7. Er hat die Augen zu. Vor euch traut er sich das.',sender:'Unten am Weg steht Onkel Funk. Er hat seinen Text vergessen und lacht trotzdem.'};
 const ERFOLGE={
  lach:['Erwischt','Gelacht, obwohl es keiner verlangt hat'], wimper:['Ohne Wimpernzucken','Argus 7 ohne Treffer besiegt'],poker:['Pokerface','Onkel Funk ohne Treffer besiegt'],kombo:['Dreifacher Blick','Verstärker x3 gezündet'],spuck:['Ins Auge','Dem großen Auge ins Auge gespuckt'],
  rangs:['Klarer Blick','Ein Duell mit Rang S beendet'],alles:['Weitblick','In allen sieben Duellen Rang S'],enden:['Drei Blickwinkel','Alle drei Enden gesehen'],seele:['Gute Seele','Frau Krall ein Lächeln geschenkt'],dauer:['Dauerglotzer','10 000 Punkte im Dauerglotzen'],roehre:['Röhrensammler','Vier Röhren in einem Lauf'],tag:['Stammglotzer','Ein Tagesglotzen ganz geschafft'],zwei:['Blickkontakt','Ein Duell zu zweit gespielt'],kuh:['Muh','Die Kuh wirklich gesehen'],zapp:['Zapper','Alle zehn falschen Kanäle gesehen']};

@@ -10,7 +10,9 @@ const MERK=[['browDownLeft','browDownRight'],['browInnerUp'],['browOuterUpLeft',
 const STD={boese:[.45,-.05,-.05,0,0,.1,.12,.2,.05,.1,.02],freundlich:[0,0,0,.02,.7,0,0,.15,0,0,0],staunen:[0,.6,.5,.05,0,0,0,0,0,0,0],mund:[0,0,0,.45,0,0,0,0,0,0,0],spuck:[0,0,0,0,0,0,0,0,.6,0,0]};
 let mass={ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}},proben=null;
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),kl=(v,a=0,b=1)=>v<a?a:v>b?b:v,laenge=v=>Math.sqrt(dot(v,v));
-const klein=(v,k)=>{const l=laenge(v),u={mund:.22,spuck:.25}[k]||.15;return l>0&&l<u?v.map(x=>x*u/l):v};
+/* Wer schon in Ruhe sehr tiefe Brauen hat (1 = halb zugezogen), kann sie für Böse kaum noch tiefer ziehen. Dann zählt beim Dazulernen auch ein kleiner Ruck. Alle anderen merken davon nichts */
+const tief=()=>mass.ruhe0?kl((mass.ruhe0[0]-.35)/.15):0;
+const klein=(v,k)=>{const l=laenge(v),u={mund:.22,spuck:.25}[k]||(k==='boese'?.15-.05*tief():.15);return l>0&&l<u?v.map(x=>x*u/l):v};
 /* fest: so wie eingemessen, daran ändert das Dazulernen nie etwas. ruhe0: der eingemessene Ruhewert */
 const festige=m=>{m.fest={...m.muster};m.ruhe0=m.ruhe;return m};festige(mass);
 const gut=v=>v?.length===MERK.length&&v.every(Number.isFinite),brauchbar=v=>gut(v)&&laenge(v)>.05;
@@ -135,6 +137,13 @@ const messen={
   if(laenge(m)<.09||streng&&M.some(q=>q!==was&&aehnlich(m,STD[q])>Math.max(.5,aehnlich(m,STD[was]))))return false;mass.fest[was]=mass.muster[was]=m.map(v=>v*.85);return true;
  },
  sichere(){if(window.geloescht)return;try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
+ lass(){proben=null},
+ /* Wie weit liegt das eben Gesehene vom gemerkten Ruhegesicht weg? Ändert nichts */
+ fern(){return proben?.length&&mass.ruhe?abstand(mittel(proben.map(r=>r.m)),mass.ruhe0):0},
+ /* Mitten im Kampf: Sieht das Spiel im ganz normalen Gesicht eine Miene, lag es am Messen, nicht am Menschen. Dann gilt das neue Ruhegesicht, und zurück kommt der Name der Miene. Sonst bleibt alles, wie es war. War es doch nur Spaß, kommt das alte nach einer halben Sekunde Loslassen wieder, siehe dauernd */
+ neu(vor=mass.ruhe){const p=proben;if(!mass.ruhe||!p||p.length<4)return null;const r=mittel(p.map(x=>x.m)),wie=(k,ab)=>Math.max(...[mass.fest[k],mass.muster[k]].map(t=>dot(r.map((v,i)=>v-ab[i]),t)/dot(t,t))),k=M.reduce((a,b)=>wie(b,vor)>wie(a,vor)?b:a);
+  if(wie(k,vor)<.3){proben=null;return null}if(wie(k,mass.ruhe)<.3){proben=null;return k} // vor: das Ruhegesicht, mit dem falsch gelesen wurde. Inzwischen kann dauernd() es schon geradegerückt haben
+  const alt=mass.ruhe0,u=mass.ur??{r:alt,f:{...mass.fest}};messen.ende('ruhig');mass.ur=u;neueRuhe(mass.ruhe);ruheVor=alt;messen.sichere();return k},
  /* Für das Duell zu zweit: neutrale Vorlagen für jede Person, danach zurück zum eigenen Gesicht */
  leihe(){geliehen=true;vertraut.vergiss();const alt=mass;mass=festige({ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}});return alt},setze(m){mass=m;geliehen=false}};
 let emp=1;
@@ -188,7 +197,7 @@ function lerne(dt,w){ // Die Messlatte sinkt nur, sie steigt nie
     if(M.every(k=>F[k]<.3)||still>2.5){ruheNach(d,.012);if(Math.abs(F.steer)<.6)mass.kopf+=(Z.roh.kopf-mass.kopf)*.012}
   }
   if(w!==fuer){fuer=w;sammeln=[];spitze=0}
-  if(!M.includes(w)||laenge(d)<.11||!passt(d,w)){if(sammeln.length)sammeln.pop();return}
+  if(!M.includes(w)||laenge(d)<(w==='boese'?.11-.035*tief():.11)||!passt(d,w)){if(sammeln.length)sammeln.pop();return}
   // Nur die gehaltene Miene zählt, nicht der Weg dorthin oder zurück
   sammeln.push(d);if(sammeln.length<6)return;
   const a=laenge(mittel(sammeln.slice(0,3))),b=laenge(mittel(sammeln.slice(3)));spitze=Math.max(spitze,b);
@@ -233,6 +242,9 @@ for(const[d,...u]of[
 ["Probelauf","Test run","Essai","Proefronde","Próba","Probă","Prova","Prueba","Teste"],
 ["Lass sie ruhig länger zu. Ich warte auf dich.","Keep them shut a bit longer if you like. I'll wait for you.","Garde-les fermés plus longtemps si tu veux. Je t'attends.","Houd ze gerust wat langer dicht. Ik wacht op je.","Możesz je zamknąć na dłużej. Poczekam na ciebie.","Poți să-i ții închiși mai mult. Te aștept.","Tienili pure chiusi più a lungo. Ti aspetto.","Puedes dejarlos cerrados más tiempo. Te espero.","Podes deixá-los fechados mais tempo. Eu espero por ti."],
 ["Noch mal, ganz locker. Guck, wie du immer guckst.","Once more, nice and loose. Just look the way you always look.","Encore une fois, bien détendu. Regarde comme d'habitude.","Nog een keer, heel ontspannen. Kijk zoals je altijd kijkt.","Jeszcze raz, na luzie. Patrz tak jak zawsze.","Încă o dată, relaxat. Uită-te cum te uiți mereu.","Ancora una volta, senza sforzo. Guarda come guardi sempre.","Otra vez, sin forzar. Mira como miras siempre.","Mais uma vez, com calma. Olha como olhas sempre."],
+["Moment. Guck kurz ganz normal.","One moment. Just look normal.","Un instant. Regarde normalement.","Momentje. Kijk even heel normaal.","Chwileczkę. Popatrz całkiem zwyczajnie.","O clipă. Uită-te normal.","Un attimo. Guarda normalmente.","Un momento. Mira normal.","Um momento. Olha normalmente."],
+["Das lag an mir, nicht an dir. Jetzt erkenn ich dich besser.","That was me, not you. Now I can read you better.","C'était ma faute, pas la tienne. Maintenant, je te reconnais mieux.","Dat lag aan mij, niet aan jou. Nu herken ik je beter.","To moja wina, nie twoja. Teraz lepiej cię rozpoznaję.","A fost vina mea, nu a ta. Acum te recunosc mai bine.","È colpa mia, non tua. Ora ti riconosco meglio.","Ha sido culpa mía, no tuya. Ahora te reconozco mejor.","A culpa foi minha, não tua. Agora reconheço-te melhor."],
+["Alles gut. Weiter geht es.","All good. On we go.","Tout va bien. On continue.","Alles goed. We gaan verder.","Wszystko dobrze. Gramy dalej.","Totul e bine. Mergem mai departe.","Tutto bene. Si continua.","Todo bien. Seguimos.","Está tudo bem. Continuamos."],
 ["Ruhegesicht neu gemessen: {0}x.","Resting face measured again: {0}x.","Visage au repos remesuré : {0}x.","Rustig gezicht opnieuw gemeten: {0}x.","Twarz w spoczynku zmierzona ponownie: {0}x.","Fața relaxată măsurată din nou: {0}x.","Viso a riposo misurato di nuovo: {0}x.","Cara en reposo medida de nuevo: {0}x.","Cara em repouso medida de novo: {0}x."],
 ["Verwechselt: {0}x. Ohne Ansage ausgelöst: {1}x.","Mixed up: {0}x. Set off without a cue: {1}x.","Confondues : {0}x. Déclenchées sans annonce : {1}x.","Verwisseld: {0}x. Zonder aankondiging afgegaan: {1}x.","Pomylone: {0}x. Wywołane bez zapowiedzi: {1}x.","Confundate: {0}x. Declanșate fără anunț: {1}x.","Confuse: {0}x. Scattate senza annuncio: {1}x.","Confundidos: {0}x. Activados sin aviso: {1}x.","Trocadas: {0}x. Ativadas sem aviso: {1}x."],
 ["{0} Bilder in der Sekunde. Licht: {1}.","{0} pictures per second. Light: {1}.","{0} images par seconde. Lumière : {1}.","{0} beelden per seconde. Licht: {1}.","{0} obrazów na sekundę. Światło: {1}.","{0} imagini pe secundă. Lumină: {1}.","{0} immagini al secondo. Luce: {1}.","{0} imágenes por segundo. Luz: {1}.","{0} imagens por segundo. Luz: {1}."],

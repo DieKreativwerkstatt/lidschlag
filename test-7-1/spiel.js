@@ -33,6 +33,8 @@ let tipp=false,lidVor=false;
 /* ---------- Zeit ---------- */
 const bis=fn=>new Promise((ok,nein)=>G.warte.push({fn,ok,nein})); // wirft fn einen Fehler, bricht der Ablauf dort ab, und das Fangnetz übernimmt
 const warte=s=>{let n=0;return bis(dt=>(n+=dt)>=s)};
+/* Solange Mina mitten im Kampf nachsieht (G.guckt), steht alles andere still, nur das hier läuft weiter */
+const bisFrei=fn=>new Promise((ok,nein)=>G.warte.push({fn,ok,nein,frei:true})),warteFrei=s=>{let n=0;return bisFrei(dt=>(n+=dt)>=s)};
 let vor=0,bildZeit=0,niemand=0;
 function rahmen(jetzt){requestAnimationFrame(rahmen);try{takt(jetzt)}catch(e){panne(e)}}
 function takt(jetzt){
@@ -41,13 +43,13 @@ function takt(jetzt){
   G.stopp=Math.max(0,(G.stopp||0)-roh);const dt=G.stopp>0?0:roh*G.speed;G.t+=dt;uhr();
   $('weg').hidden=Z.da||!mitGesicht()||G.pause||G.kap<0;niemand=$('weg').hidden?0:niemand+roh;$('wegTasten').hidden=niemand<8;if(niemand>30){niemand=0;G.dauer?titel():pausiere()}
   const zu=lid()>.6;if(G.kap>=0&&!G.pause){if(!Z.da||zu)G.starr=0;else G.starr+=dt;if(zu&&!lidVor&&Z.da&&!($('auftrag').dataset.w==='zu'&&!$('auftrag').hidden))G.geblinzelt++;G.rekord=Math.max(G.rekord,G.starr)}lidVor=zu;
-  tastenTakt();Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?G.posiert?'?':null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;erwische(roh);menue(roh);
+  tastenTakt();merkeDauer();Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?G.posiert?'?':null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;erwische(roh);menue(roh);
   if(!G.pause){
     wucht(roh);
-    if(G.kap>=0)G.zeit+=dt;if(G.kap>=0&&!G.dauer&&!G.messen)Film.merk(dt,G.name,F,Z.da);if(G.dauer==='minute')Post.merk(dt);
+    if(G.kap>=0&&!G.guckt)G.zeit+=dt;if(G.kap>=0&&!G.dauer&&!G.messen)Film.merk(dt,G.name,F,Z.da);if(G.dauer==='minute')Post.merk(dt);
     G.p.hit=Math.max(0,G.p.hit-dt*2);G.p.rausch=Math.max(0,(G.p.rausch||0)-dt*1.6);
     // Nach dem Weiterspielen erst los, wenn der Mund wieder zu ist, mit dem man gerade gedrückt hat
-    if(G.nach>0){G.nach-=dt;if(G.nach<1.5&&F.mund<.35)G.nach=0}else{const l=G.warte,id=G.lauf;G.warte=[];for(const w of l){let f=false;try{f=w.fn(dt)}catch(e){w.nein(e);continue}if(f)w.ok();else if(id===G.lauf)G.warte.push(w);if(id!==G.lauf)break}}
+    if(G.nach>0){G.nach-=dt;if(G.nach<1.5&&F.mund<.35)G.nach=0}else{const l=G.warte,id=G.lauf;G.warte=[];for(const w of l){if(G.guckt&&!w.frei){G.warte.push(w);continue}let f=false;try{f=w.fn(dt)}catch(e){w.nein(e);continue}if(f)w.ok();else if(id===G.lauf)G.warte.push(w);if(id!==G.lauf)break}}
     tipp=false;
   }
   if(jetzt-bildZeit>48){bildZeit=jetzt;if(!sendungAus&&!Post.offen()||G.pause)male()}
@@ -63,7 +65,8 @@ function rueckeHoch(g,n){const c=g.canvas,p=G.p,trueb=p.dunkel>0||p.blend>0,unru
   g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(c,0,-n);g.globalCompositeOperation='source-over';for(let y=192-n;y<192;y+=4)g.drawImage(streif.canvas,0,y);g.restore()}
 /* Um wie viele Zeilen das Bild gerade wandert, nach unten positiv */
 function schub(){const hoch=innerWidth<innerHeight,klein=innerWidth<=720,gross=innerWidth>innerHeight*1.25&&innerHeight>620,n=G.name;
-  if(hoch&&klein&&n.startsWith('k_'))return Math.min(40,Math.round(rand/Math.max(1,$('bild').clientHeight)*192)+(n==='k_grusel'?12:0)); // fremde Sendungen: der Schriftzug kommt unter Uhr und Knöpfen hervor
+  // fremde Sendungen: Auf dem Handy kommt der Schriftzug unter Uhr und Knöpfen hervor, hochkant wie quer. oben ist seine erste Zeile im Bild
+  if(n.startsWith('k_')&&(hoch&&klein||!hoch&&innerHeight<=620)){const oben={k_grusel:8,k_kochen:45,k_shop:hoch?13:52,k_news:108}[n]??11;return Math.max(0,Math.min(44,Math.ceil((rand+54)/Math.max(1,$('bild').clientHeight)*192)-oben))}
   return n==='tor'?-(gross?9:!hoch?12:!klein?4:innerHeight<=600?24:13):n==='bruecke'&&gross?-16:n==='sender'&&hoch&&klein?17:0}
 /* Das kleine Gesicht unter dem Gegner zeigt, was er gerade wirft. Liegt es hinter der Ansage, rückt es etwas hoch. Reicht das nicht, kommt es neben den Gegner, nie auf dessen Gesicht */
 let blickAlt=null;
@@ -161,13 +164,27 @@ const gesamt=()=>{const r=[1,2,3,4,5,6,7].map(i=>RANG.indexOf(raenge[rk(i)]));re
 /* ---------- Wertung ---------- */
 /* Geschenkt wird nichts: Mina hilft nur auf Sanft und bei Oma Edda, und nur, wenn man bei dieser Aufgabe selbst schon etwas geschafft hat */
 const hilft=D=>!G.dauer&&(stufe===0||!!D.d.sanft)&&(D.tatS||0)>0&&D.patzer>=2;
+/* Liest das Spiel zweimal dieselbe Miene, die keiner verlangt, liegt es wohl am gemerkten Ruhegesicht: andere Brille, anderes Licht, ein anderer Mensch. Dann guckt Mina zwischen zwei Aufgaben kurz nach. Stimmt es, gibt es alles zurück, was die falsche Miene gekostet hat */
+const fremdeMiene=w=>['boese','freundlich','staunen','mund'].find(q=>!w.includes(q)&&geht(q)&&ist(q));
+/* Welche Mienen schon im Gesicht standen, als die Ansage erschien */
+let dauerMienen=[],ansageDa=false;function merkeDauer(){const da=!$('auftrag').hidden;if(da&&!ansageDa)dauerMienen=mitGesicht()?['boese','freundlich','staunen','mund'].filter(ist):[];ansageDa=da}
+/* lesen: Hier muss man den Gegner vielleicht selbst lesen, und wer ihn falsch liest, macht die falsche Miene mit Absicht. Stand nicht in Worten da, was zu tun ist, zählt darum nur eine Miene, die schon vor der Ansage da war */
+function irrt(D,w,daneben=0,lesen=false){if(!mitGesicht()||D.harmlos||!Z.da)return;const q=fremdeMiene(w),i=D.irr;if(q&&lesen&&w!=='ruhig'&&$('soll').textContent!==name(w)&&!dauerMienen.includes(q))return;if(!q){if(daneben&&i&&ist(i.q))i.daneben+=daneben;if(!daneben&&i&&!ist(i.q)&&(w==='ruhig'||(i.n-=.34)<=0))D.irr=null;return} // drei Treffer wiegen einen Irrtum auf, ein ruhiges Gesicht ohne Miene sofort
+  if(i?.q===q){i.n++;i.daneben+=daneben}else D.irr={q,n:1,daneben,signal:G.signal,kombo:D.R.kombo,ruhe:Eingabe.mass().ruhe}}
+const SATT=4,irrReif=D=>mitGesicht()&&(D.geguckt||0)<SATT&&(D.irr?.n||0)>=2+(D.geguckt||0); // SATT: So oft im Kampf, dann ist Schluss mit Nachsehen. Die Grenze steht nur hier, sonst fängt halten() endlos von vorn an
+const zwischenruf=D=>{if(irrReif(D)&&G.signal>0)void warteFrei(.35).then(()=>G.signal>0&&nachsehen(D)).catch(panne)};
+async function nachsehen(D){if(!irrReif(D))return false;const i=D.irr,wer=$('wer').textContent,da=$('satz').textContent,voll=$('ansage').textContent.slice(wer?wer.length+2:0),satz=da&&voll.startsWith(da)?voll:da,id=G.lauf;D.irr=null;D.geguckt=(D.geguckt||0)+1;G.guckt=true;satzNr++;G.p.talk=0;delete $('satz').dataset.rest;let q=null,t=0;const weg=()=>!mitGesicht()||(t>12);
+  fx.klick();setze('Mina','Moment. Guck kurz ganz normal.');banner('ruhig',0);await bisFrei(dt=>(t+=dt)>1.1);let n=0;Eingabe.messen.start();
+  await bisFrei(dt=>{t+=dt;if(Z.da)n+=dt;banner('ruhig',Math.min(1,n/.9),true,Z.da);return weg()||n>=.9&&Eingabe.messen.anzahl()>=5});if(!weg())q=Eingabe.messen.neu(i.ruhe);Eingabe.messen.lass();banner();
+  if(q){const R=D.R;D.geguckt--;D.gegucktGut=(D.gegucktGut||0)+1;if(D.gegucktGut>2)D.geguckt=SATT;R.daneben=Math.max(0,R.daneben-i.daneben);R.kombo=Math.max(R.kombo,i.kombo);signal(Math.max(G.signal,i.signal));anzeige(R);fx.gut();setze('Mina','Das lag an mir, nicht an dir. Jetzt erkenn ich dich besser.');await warteFrei(1.9)}else{setze('Mina','Alles gut. Weiter geht es.');await warteFrei(.9)}
+  if(id===G.lauf){G.guckt=false;D.rat=null;setze(wer,satz)}return!!q}
 const neuWertung=()=>({punkte:0,kombo:0,max:0,perfekt:0,gut:0,daneben:0,treffer:0,tat:0,hilfe:0});
 const STAPEL=[0,3,6,10,15],mal=R=>STAPEL.filter(n=>R.kombo>=n).length; // drei Treffer: x2, sechs: x3, zehn: x4, fünfzehn: x5
 function urteil(art,w,D,wort,frech=false){
   if(G.still){D.R[art]++;if(art==='daneben')G.p.frage=1;else{D.R.tat++;D.tatS=(D.tatS||0)+1;G.p.nah=1;fx.note(D.R.tat%4)}return} // bei Oma Edda: keine Punkte, kein Lob. Sie schaut nur ein bisschen näher hin
   // Zweimal lässt der Gegner die Grimasse durchgehen, ab dem dritten Mal in Folge trifft er
   if(frech&&art!=='daneben'){D.frech=(D.frech||0)+1;if(D.frech>2){art='daneben';wort='Durchschaut!'}else{art='gut';wort=zufall(FRECH)}}else if(!frech&&art==='perfekt')D.frech=Math.max(0,(D.frech||0)-.5);
-  const R=D.R,vor=mal(R),c=FARBE[w.split('+').at(-1)];R[art]++;
+  irrt(D,w,+(art==='daneben'),true);zwischenruf(D);const R=D.R,vor=mal(R),c=FARBE[w.split('+').at(-1)];R[art]++;
   if(art==='daneben'){
     R.kombo=STAPEL[Math.max(0,vor-2)]; // ein Fehler kostet eine Stufe, nicht alles
     if(L.schild&&!D.harmlos){delete L.schild;wort='Abgeprallt!'}else if(!D.harmlos)signal(G.signal-(G.dauer?14:19)*(G.haerte||1)*(L.glas?.5:1)*(L.risiko?3:1)*S.schaden*(D.d.sanft?0:1));if(w){D.weg??={};D.weg[w]=(D.weg[w]||0)+1}G.p.wackel=D.harmlos?.3:1;G.p.rausch=ruhe?.15:D.harmlos?.1:.6;fx.autsch();pop(wort||'Autsch!','#f0443c');
@@ -215,6 +232,12 @@ const ZEICHEN={
  'Onkel Funk':{mund:['lacht','Zugekniffene Augen: Das war echtes Lachen.'],freundlich:['traurig','Mund nach unten heißt: Er ist traurig.'],staunen:['staunt','Augen wie Teller: Er hat gestaunt.'],boese:['sauer','Beide Zeiger nach innen: Er ist sauer. Guck böse zurück!']},
  'Das Auge':{boese:['gier','Pupille riesig heißt: Hunger.'],freundlich:['angst','Winzig und zittrig heißt: Angst.'],zu:['muede','Deckel unten heißt: Es ist müde.'],staunen:['hell','Das Auge wird ganz hell: Es staunt. Staun mit!'],links:['suchtL','Es hat gesucht. Geh dahin, wo es hinschaut.'],rechts:['suchtR','Es hat gesucht. Geh dahin, wo es hinschaut.']}};
 /* Wie schnell der Gegner gerade ist: Eine geglückte mutige Antwort bringt ihn im nächsten Schritt aus dem Takt, eine missglückte macht ihn frecher. Ab Kapitel 5 sind die Zeiten etwas enger */
+/* Ab Kapitel 3 wird der Gegner gelesen, mit Gesicht wie mit Tasten: Er zeigt es, die Worte kommen erst, wenn jemand zögert oder danebenlag.
+   Wer in einem Schritt zweimal danebenliegt, bekommt die Ansagen bis zum Ende des Kampfes zurück, im nächsten Kampf dann schon beim ersten Mal. „Sanft“ und „Große Schrift, mehr Zeit“ sagen immer an, die Zweite Sendung nie */
+const liest=D=>G.kap>=2&&!G.dauer&&!zweite&&!sanft&&!Gross.an&&!D.d.sanft&&!D.sagt&&!G.name.startsWith('k_');
+function verlesen(D,w){if(w)D.hilfW.add(w);if(!liest(D))return;if(D.vlAn!==D.dran){D.vlAn=D.dran;D.vl=G.held.vorgesagt||0}if(++D.vl>1){D.sagt=1;setze('Mina','Ich sag dir wieder an. Dafür bin ich ja da.');D.rat=null}}
+/* Was der Gegner für eine Miene zeigt, wenn man sie an ihm ablesen kann */
+const zeigt=(w,D)=>liest(D)&&!D.hilfW.has(w)&&ZEICHEN[D.d.name]?.[w]?.[0]||null;
 const gangart=D=>(D.takt&&D.dran<=D.taktBis?D.takt:1)*(D.eng||1);
 async function parade(o,D){
   const m=vorrat(o.m,o.gegen);let alt=null;const fest=o.sicher?1+wuerfel()*(o.n-1)|0:-1; // sicher: mindestens eine Finte, nie gleich die erste Attacke
@@ -224,18 +247,18 @@ async function parade(o,D){
     const roh=(o.tempo||1.5)*gangart(D)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.92**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
     let weit=1,t=0,war=ist(w),seit=war?-9:0,tick=0,aus=null,gezeigt=null,pz=G.pausen,luecke=0,frech=false;const dir=w.includes('links')?1:w.includes('rechts')?-1:0;
     // In der Geschichte liest man den Gegner. Drei Stufen je Ring: 0 mit Worten, 1 ohne Worte mit der Fratze im Ring, 2 nur noch mit dem Körperzeichen des Gegners.
-    // Worte braucht eine Miene, bis sie in dieser Geschichte zweimal saß. Die Fratze bleibt, bis man das Zeichen dieses Gegners einmal getroffen hat oder wenn er für die Miene keins hat.
-    // Nach einem Fehler kommt die nächste Hilfe einmal zurück. Rost in der ersten Sendung, „sanft“ und „Große Schrift, mehr Zeit“ behalten die Worte, die Zweite Sendung hat nie welche
-    const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_')&&D.d.name!=='Motten',H=G.held,zt=ZEICHEN[D.d.name]||{},teil=m=>{const l=m.split('+'),mi=l.find(k=>k!=='links'&&k!=='rechts'),ri=l.find(k=>k==='links'||k==='rechts');return{l,mi,ri,zm:mi?zt[mi]:!mi&&ri?zt[ri]:null}};
+    // Ab Kapitel 3 (siehe liest) stehen die Worte erst da, wenn der Ring zu ist und noch nichts sitzt: Dann wartet der Gegner einen Moment, und es reicht noch für „Knapp!“.
+    // Die Fratze bleibt, bis man das Zeichen dieses Gegners einmal getroffen hat oder wenn er für die Miene keins hat. Nach einem Fehler sagt es der nächste Ring mit dieser Miene gleich an
+    const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_')&&D.d.name!=='Motten',ln=liest(D),H=G.held,zt=ZEICHEN[D.d.name]||{},teil=m=>{const l=m.split('+'),mi=l.find(k=>k!=='links'&&k!=='rechts'),ri=l.find(k=>k==='links'||k==='rechts');return{l,mi,ri,zm:mi?zt[mi]:!mi&&ri?zt[ri]:null}};
     let rs=0;const tw=teil(w),neigt=tw.ri&&(tw.mi||!tw.zm),lernM=!!tw.zm&&!D.zk.has(tw.mi||tw.ri),lernR=neigt&&!H.neig;
     if(lies&&lernM&&finte&&D.d.name!=='Rost'){finte=false;falsch=null} // erst das Zeichen kennenlernen, dann reinlegen lassen
-    if(lies){H.sitzt??={};const wort=!zweite&&(sanft||Gross.an||D.d.name==='Rost'||tw.l.some(k=>(H.sitzt[k]||0)<2)||D.hilfW.has(w));
+    if(lies){const wort=!zweite&&(!ln||D.hilfW.has(w)||o.gegen&&!j);
       rs=wort?0:tw.mi&&!tw.zm||D.hilf.has(w)||!zweite&&(lernM||lernR)?1:2; // die Zweite Sendung schweigt: Fratze und Erklärung gibt es dort erst nach einem Fehler
       // Ein Rat vom vorigen Ring, der jetzt in die Irre führt, verschwindet
       if(D.rat&&$('satz').textContent===Ü(D.rat[0])&&(o.gegen||!w.includes(D.rat[1]))){setze('','');D.rat=null}
       if(o.gegen||!zweite&&D.d.name==='Rost'||zweite&&!D.hilf.has(w)){} /* beim Gegenteil wäre der Rat falsch, bei Rost erklärt Mina die Ohren selbst, im Lese-Schritt */ else if(lernM&&!D.gesagt.has(tw.zm[0])){D.gesagt.add(tw.zm[0]);setze('Mina',tw.zm[1]);D.rat=[tw.zm[1],tw.mi||tw.ri]}else if(lernR&&!H.neigGesagt){H.neigGesagt=1;setze('Mina','Alles kippt zur Seite: Kipp mit, zur selben Seite!');D.rat=['Alles kippt zur Seite: Kipp mit, zur selben Seite!',tw.ri]}}
     if(o.blend&&!sanft&&!Gross.an&&!zweite&&!D.blendGesagt){D.blendGesagt=1;setze('Mina','Er blendet dich! Merk dir das Zeichen und zähl im Kopf weiter.')}
-    const wortAb=lies&&rs===0&&G.kap>=2&&!sanft&&!Gross.an&&!o.gegen&&(zweite||D.d.name!=='Rost')?Math.min(1,T*.55):0;
+    const wartet=ln&&(rs>0||o.stumm),schau=o.stumm&&!sanft&&!D.patzer&&!D.sagt&&!(ln&&D.hilfW.has(w));let gesagt=false;
     const zeichne=m=>{const q=teil(m);G.p.zeichen=q.zm?q.zm[0]:null;G.p.neig=q.ri&&(q.mi||!q.zm)?q.ri==='links'?-1:1:0},selbst=rs>0;
     G.p.luege=!!o.gegen;G.p.gold=G.dauer?(D.ring=(D.ring||0)+1)%(L.gold?2:6)===0:wuerfel()<.16;if(D.d.name==='Motten')G.p.welle=dir;
     await bis(dt=>{
@@ -243,25 +266,27 @@ async function parade(o,D){
       const jetzt=finte&&t<T*.4?falsch:zeig;
       if(jetzt!==gezeigt){const wechsel=gezeigt!==null;gezeigt=jetzt;if(wechsel){fx.klick();pop('Finte!','#f0a062')}}
       if(lies){zeichne(gezeigt);G.p.blickbild=rs<2?Object.assign(leer(),...gezeigt.split('+').map(k=>POSE[k])):null}
-      G.p.blend=o.blend&&!sanft&&!Gross.an&&t>T*.42?Math.min(1,(t-T*.42)*3.5):0; // Argus blendet: Zeichen merken, im Kopf weiterzählen
-      const still=selbst||wortAb>0&&t<wortAb||G.p.blend>.3; // geblendet stehen auch die Worte nicht mehr da, sonst wäre das Merken umsonst // ab Kapitel 3 kommen die Worte erst nach einem Moment: Wer vorher trifft, hat selbst gelesen
-      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(still?'ruhig':gezeigt,G.p.dunkel||G.p.blend?0:Math.min(1,t/T),true,false,L.blind||still?(o.gegen?'Gegenteil! Schau genau hin ...':ohneLicht()||!selbst?'Was siehst du?':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||still||o.stumm&&!sanft&&!D.patzer)markiere(null);
-      G.p.ring=Math.min(1,t/T);G.p.wurf={k:Math.min(1.12,t/T),dir};G.p.stoss=ruhe?0:Math.max(0,t/T-.8)*2;
+      if(wartet&&t>=T&&!ist(w))gesagt=true;
+      G.p.blend=o.blend&&!gesagt&&!sanft&&!Gross.an&&t>T*.42?Math.min(1,(t-T*.42)*3.5):0; // Argus blendet: Zeichen merken, im Kopf weiterzählen
+      const still=selbst&&!gesagt||G.p.blend>.3,wohin=schau&&!gesagt; // geblendet stehen auch die Worte nicht mehr da, sonst wäre das Merken umsonst
+      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(still?'ruhig':gezeigt,G.p.dunkel||G.p.blend?0:Math.min(1,t/T),true,false,L.blind||still?(o.gegen?'Gegenteil! Schau genau hin ...':G.kap>=2||!selbst?'Was siehst du?':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(wohin)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||still||wohin)markiere(null);
+      G.p.ring=Math.min(1,t/T);G.p.wurf={k:Math.min(1.12,t/T),dir};G.p.stoss=ruhe?0:Math.min(.9,Math.max(0,t/T-.8)*2);
       if(t/T>tick/4&&tick<4)fx.tick(tick++/4);
       const da=ist(w);if(da&&!war)seit=t;war=da;
       // Nach Pause oder verdecktem Gesicht holt der Gegner neu aus, sonst gäbe es beliebig viel Bedenkzeit
       if(G.pausen!==pz||luecke>.25){pz=G.pausen;luecke=0;t=Math.min(t,T*.3);seit=-9;tick=0;return false}luecke=0;if(t>=T-.05)frech||=da&&gemischt(w);
-      if(t>=T){if(da)aus=seit>=T-(weit=Math.min((G.dauer||stufe?.6:.8)*S.fenster,T*.5))*(L.weit?1.5:1)&&t<T+(L.weit?.25:.12)?'perfekt':'gut';else if(t>T+spaet)aus='daneben'}
+      if(t>=T){if(da)aus=seit>=T-(weit=Math.min((G.dauer||stufe?.6:.8)*S.fenster,T*.5))*(L.weit?1.5:1)&&t<T+(L.weit?.25:.12)?'perfekt':'gut';else if(t>T+spaet+(wartet?.8:0))aus='daneben'}
       return aus!==null;
     });
     G.p.ring=null;G.p.wurf=null;G.p.blickbild=null;G.p.blend=0;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
-    const frueh=wortAb&&!lernM&&aus!=='daneben'&&seit>0&&seit<wortAb;if(frueh){signal(G.signal+4);D.selbstN++;D.selbstGut++;for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1} // das kleine Extra: zählt doppelt fürs Können. Nicht, solange Minas Erklärung noch dasteht
+    const frueh=lies&&wartet&&!lernM&&!gesagt&&aus!=='daneben'&&seit>0&&seit<Math.min(1,T*.55);if(frueh)signal(G.signal+4); // das kleine Extra für schnelles Lesen. Nicht, solange Minas Erklärung noch dasteht
     if(lies){G.p.zeichen=null;G.p.neig=0;((H.ringe??={})[D.d.name]??=[0,0,0])[rs]++;D.selbstN+=selbst?1:0;
-      if(aus==='daneben'){if(rs===2)D.hilf.add(w);else if(rs===1&&!zweite)D.hilfW.add(w)}
-      else{for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1;if(tw.zm&&!o.gegen)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
+      if(aus==='daneben'){if(rs===2)D.hilf.add(w)}
+      else{if(tw.zm&&!o.gegen)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst&&!gesagt?1:0}}
     D.genau=aus==='perfekt'?Math.max(0,Math.min(1,1-(T-seit-.05)/weit)):null;
     const statt=aus==='daneben'?['boese','freundlich','staunen','mund','links','rechts'].find(q=>!w.includes(q)&&ist(q)):null;if(aus==='daneben')G.p.platsch=1;else{G.p.konter=1;G.p.konterDir=dir;fx.konter()}
     urteil(aus,w,D,aus==='gut'?(t>T+.05?'Knapp!':'Zu früh, zählt!'):aus==='daneben'?(statt?(finte&&statt===falsch?'Reingefallen!':Ü('Das war {0}!',Ü(GESEHEN[statt]))):seit>0?'Zu kurz gehalten!':'Nichts gesehen!'):D.genau>.8?'Auf den Punkt!':null,frech);D.genau=null;D.fort((j+1)/o.n);if(frueh&&!frech){if(aus==='gut')D.R.frueh=(D.R.frueh||0)+1;pop('Selbst gelesen!','#b4e6c6')} /* nach urteil(), sonst überschreibt dessen Wort das Lob */
+    if(aus==='daneben')verlesen(D,w);else if(o.stumm)D.hilfW.delete(w);
     if(G.signal<=0){G.p.gold=false;return'tot'}
     banner();if(w.includes('zu'))await augenAuf();
     await warte((G.regel==='atem'?.08:.5)*S.tempo);G.p.gold=false;
@@ -272,12 +297,12 @@ async function parade(o,D){
 /* Ampel (Frau Krall): Sieht sie hin, lächeln. Sieht sie weg, keine Miene. */
 async function ampel(o,D){
   for(let j=0;j<o.n;j++){
-    const hin=j%2===0,w=hin?ersatz('freundlich'):'ruhig',dauer=(1.5+wuerfel()*1.5)*(o.tempo||1)*S.tempo,frist=1*S.tempo*(1+D.patzer*.15);let t=0,seit=null,aus=null,weg=0;
+    const hin=j%2===0,w=hin?ersatz('freundlich'):'ruhig',rat=j>1&&liest(D)&&!D.hilfW.has(w),dauer=(1.5+wuerfel()*1.5)*(o.tempo||1)*S.tempo,frist=(rat?1.7:1)*S.tempo*(1+D.patzer*.15);let gesagt=!rat; /* beim ersten Mal sagt sie, was ihr Blick heißt, danach liest man ihn */let t=0,seit=null,aus=null,weg=0;
     G.p.weg=!hin;fx.klick();
     await bis(dt=>{if(!Z.da)return false;t+=dt;const g=ist(w);if(g&&seit===null)seit=t;
-      weg=g?0:weg+dt;banner(w,Math.min(1,t/(frist+dauer)),true,g,hin?Ü('Sie guckt! {0}',w==='freundlich'?Ü('Lächeln'):name(w)):'Sie guckt weg! Keine Miene');
-      if(t>frist&&weg>.3)aus='daneben';else if(t>frist+dauer)aus=seit<.7*S.fenster?'perfekt':'gut';return aus!==null});
-    urteil(aus,w,D);D.fort((j+1)/o.n);if(G.signal<=0){G.p.weg=0;return'tot'}
+      weg=g?0:weg+dt;if(!g&&t>1)gesagt=true;banner(gesagt?w:'ruhig',Math.min(1,t/(frist+dauer)),true,g,!gesagt?'Was siehst du?':hin?Ü('Sie guckt! {0}',w==='freundlich'?Ü('Lächeln'):name(w)):'Sie guckt weg! Keine Miene');G.soll=w;if(!gesagt)markiere(null);
+      if(t>frist&&weg>.3)aus='daneben';else if(t>frist+dauer)aus=seit<(rat?1:.7)*S.fenster?'perfekt':'gut';return aus!==null});
+    urteil(aus,w,D);if(rat){D.selbstN++;if(aus!=='daneben'&&!gesagt)D.selbstGut++}if(aus==='daneben')verlesen(D,w);else D.hilfW.delete(w);D.fort((j+1)/o.n);if(G.signal<=0){G.p.weg=0;return'tot'}
     if(aus==='daneben')await warte(.6);
   }
   G.p.weg=0;
@@ -300,8 +325,8 @@ async function blinzeln(o,D){
 async function echo(o,D){
   const pool=['freundlich','staunen','mund','boese'].filter(geht);let reihe=[];if(pool.length<2)pool.push('links','rechts');while(reihe.length<o.n){const w=zufall(pool);if(w!==reihe.at(-1))reihe.push(w)}
   let hilfen=0;const vorgabe=reihe;reihe=o.rueck?[...vorgabe].reverse():vorgabe;
-  for(let v=0;;v++){
-    for(const[i,w]of vorgabe.entries()){banner(w,(i+1)/o.n,true,false,`${i+1}. ${name(w)}`);G.soll=null;markiere(null);fx.note(pool.indexOf(w));await warte(1.05*S.tempo);banner();await warte(.22)}
+  for(let v=0;;v++){const rat=!v&&o.rueck&&vorgabe.every(w=>D.zk.has(w)&&zeigt(w,D)); // die Zugabe macht er mit dem eigenen Gesicht vor, angesagt wird sie erst nach einem Fehler
+    for(const[i,w]of vorgabe.entries()){banner(rat?'ruhig':w,(i+1)/o.n,true,false,`${i+1}. ${rat?Ü('Was siehst du?'):name(w)}`);G.p.zeichen=rat?zeigt(w,D):null;G.soll=null;markiere(null);fx.note(pool.indexOf(w));await warte((rat?1.4:1.05)*S.tempo);banner();G.p.zeichen=null;await warte(.22)}
     let i=0,ok=true;fx.ansage();
     while(i<reihe.length&&ok){
       const w=reihe[i],vor=reihe[i-1];let h=0,x=0,t=0,hilfe=false;
@@ -315,17 +340,19 @@ async function echo(o,D){
     if(i>0)D.tatS=(D.tatS||0)+1;
     if(v>=3&&D.d.sanft&&!D.tatS&&!G.dauer){banner();if(await wahl(Ü('Das hat noch nicht geklappt: {0}',name(reihe[0])),'Noch mal','Weiter')===1){D.R.hilfe++;D.fort(1);return}}
     if(v>=3&&(stufe===0||D.d.sanft)&&D.tatS&&!G.dauer){D.R.daneben++;D.R.hilfe+=2;banner();await tippe('Mina','Macht nichts. Die Reihe mache ich!',true);await warte(.8);D.fort(1);return}
-    if(D.d.sanft){D.R.daneben++;D.R.kombo=0;anzeige(D.R);G.p.frage=1;if(!G.still){fx.klick();pop('Fast!','#f0a062')}}else urteil('daneben','boese',D,'Falsche Reihe!');
+    if(D.d.sanft){irrt(D,reihe[i],1,true);zwischenruf(D);D.R.daneben++;D.R.kombo=0;anzeige(D.R);G.p.frage=1;if(!G.still){fx.klick();pop('Fast!','#f0a062')}}else urteil('daneben',reihe[i],D,'Falsche Reihe!');
     if(G.signal<=0)return'tot';banner();await warte(1);
   }
 }
 /* Kurz richtig tippen löscht bei Tasten nicht gleich alle Fehlzeit, sonst hielte wildes Drücken den Kampf an. Mit Gesicht gilt jeder Treffer sofort */
 const nachlass=(falsch,dt)=>mitGesicht()?0:Math.max(0,falsch-dt*3);
+/* Was beim Halten statt der Ansage dasteht: Zeigt der Gegner die Miene selbst, liest man sie. Und „keine Miene“ muss er nur einmal sagen */
+const rate=(w,D)=>zeigt(w,D)?'Was siehst du?':w==='ruhig'&&D.ruhigN&&liest(D)?'Weißt du noch?':null;
 /* Halten: Miene aufsetzen und durchziehen */
 async function halten(w,sek0,D){
   w=ersatz(w);
   const d=D.d,sek=sek0*(sanft?.8:stufe===2?1.15:1)*(1-Math.min(.45,D.patzer*.15));
-  let k=0,falsch=0,ton=0,zuvor=true,pausiert=0,n=0,fehler=0,tot=false,hilfe=false,frag=false,getippt=false;
+  let k=0,irr=0,falsch=0,ton=0,zuvor=true,pausiert=0,n=0,fehler=0,tot=false,hilfe=false,frag=false,getippt=false,gesagt=!rate(w,D);if(!gesagt){G.p.zeichen=zeigt(w,D);falsch=-1.3}
   await bis(dt=>{
     if(!Z.da)return false;
     const g=ist(w);n+=dt;pausiert-=dt;D.zeile?.(n/sek);
@@ -337,12 +364,14 @@ async function halten(w,sek0,D){
       if(falsch>.9&&!d.sanft&&!hilft(D))signal(G.signal-dt*9*S.schaden);
     }
     if(!getippt&&mitGesicht()&&k<.1&&falsch>7&&TIPPS[w]){getippt=true;setze('Mina',zufall(TIPPS[w]))} // klappt gar nichts, sagt Mina, wie es geht
-    zuvor=!g;k=Math.max(0,Math.min(1,k));G.p.prog=k;G.p.want=w;D.fort(k);banner(w,k,true,g);
+    if(!g&&gesagt&&falsch>(irr+1)*1.5){irr++;irrt(D,w)} // nur wenn die Worte dastanden: Falsch gelesen ist nicht falsch gemessen
+    zuvor=!g;k=Math.max(0,Math.min(1,k));G.p.prog=k;G.p.want=w;D.fort(k);if(!g&&n>(w==='ruhig'?.6:2))gesagt=true;banner(gesagt||g?w:'ruhig',k,true,g,gesagt||g&&w!=='ruhig'?null:rate(w,D)||'Was siehst du?');G.soll=w;if(!gesagt)markiere(null);
     hilfe=n>sek+25&&(hilft(D)||!!d.sanft&&!!D.tatS);tot=G.signal<=0;
     frag=!!d.sanft&&!hilfe&&n>sek+40; // hier verliert man nie. Klappt die Miene gar nicht, darf man weiter, statt ewig zu warten
-    return tot||hilfe||frag||k>=1;
+    return tot||hilfe||frag||k>=1||irrReif(D);
   });
-  G.p.prog=0;G.p.want='';
+  G.p.prog=0;G.p.want='';if(w==='ruhig'&&!tot)D.ruhigN=1;
+  if(k<1&&!hilfe&&!frag&&irrReif(D)){const war=await nachsehen(D);if(war||!tot)return halten(w,sek0,D)}
   if(tot)return'tot';
   if(frag&&k<1&&(banner(),await wahl(Ü('Das hat noch nicht geklappt: {0}',name(w)),'Noch mal','Weiter')===0))return halten(w,sek0,D);
   if(k<1){D.R.hilfe++;await tippe('Mina','Macht nichts. Den Teil übernehme ich!');await warte(.9);return}
@@ -354,44 +383,46 @@ async function spucken(o,D){
   const sp=ersatz('spuck'),tun=sp==='spuck'?Ü('spucken'):name(sp);let alt=9;D.harmlos=true;G.p.spucke=[];G.p.kreuz=128;
   for(let j=0;j<o.n;j++){
     const b=zufall([-1,0,1].filter(q=>q!==alt));alt=b;const x=128+b*64,dauer=3.6*S.tempo*(1+D.patzer*.2);let t=0,war=true,seit=9,aus=null;
-    const w=b<0?'links+'+sp:b>0?'rechts+'+sp:sp;fx.ansage();
+    const w=b<0?'links+'+sp:b>0?'rechts+'+sp:sp;let gesagt=!j||!liest(D)||D.hilfW.has('spuck');fx.ansage();
     await bis(dt=>{if(!Z.da)return false;t+=dt;seit+=dt;
       G.p.kreuz+=(128+F.steer*64-G.p.kreuz)*Math.min(1,dt*14);G.p.ziel={x,y:70,k:Math.max(0,1-t/dauer)};
-      const s=ist(sp);banner(w,Math.max(0,1-t/dauer),true,false,Ü(b<0?'Links zielen, {0}':b>0?'Rechts zielen, {0}':'Geradeaus, {0}',tun));
+      if(t>dauer*.45)gesagt=true;const s=ist(sp);banner(w,Math.max(0,1-t/dauer),true,false,!gesagt?'Schau, wohin!':Ü(b<0?'Links zielen, {0}':b>0?'Rechts zielen, {0}':'Geradeaus, {0}',tun));
       if(s&&(!war||seit>.75)&&seit>.35&&t>.25){seit=0;fx.spuck();G.p.spucke.push({x:G.p.kreuz,k:0})}war=s;
       for(const f of G.p.spucke){f.k+=dt*3.6;if(f.k>=1){fx.platsch();if(Math.abs(f.x-x)<34||L.riesen)aus=t<dauer*.55||L.riesen?'perfekt':'gut'}}G.p.spucke=G.p.spucke.filter(f=>f.k<1);
       if(t>dauer)aus='daneben';return aus!==null});
     G.p.ziel=null;for(const f of G.p.spucke)f.k=2;G.p.spucke=[];if(aus!=='daneben'&&G.name==='auge')erfolg('spuck');
-    urteil(aus,'spuck',D,aus==='daneben'?'Verfehlt!':'Platsch!');if(aus!=='daneben')for(let i=G.funken.length-20;i<G.funken.length;i++)if(G.funken[i]){G.funken[i].x=x;G.funken[i].y=70}
+    urteil(aus,'spuck',D,aus==='daneben'?'Verfehlt!':'Platsch!');if(aus==='daneben')verlesen(D,'spuck');else D.hilfW.delete('spuck');if(aus!=='daneben')for(let i=G.funken.length-20;i<G.funken.length;i++)if(G.funken[i]){G.funken[i].x=x;G.funken[i].y=70}
     D.fort((j+1)/o.n);banner();await warte(.45);
   }
   D.harmlos=false;G.p.kreuz=null;
 }
+/* Blick gegen Blick, gelesen: Kennt man das Zeichen schon, steht statt der Ansage nur die Frage da. Nach einer Sekunde ohne Treffer kommen die Worte doch. Das erste Mal mit Worten lehrt das Zeichen */
+function ablesen(w,g,t,D){const A=D.ab??={},neu=A.w!==w||t<A.t;A.t=t;if(neu){A.w=w;A.z=zeigt(w,D);A.still=!!A.z&&D.zk.has(w)}G.p.zeichen=A.z;if(g&&A.z)D.zk.add(w);if(!g&&t>1)A.still=false;return{neu:neu&&A.still,text:A.still?'Was siehst du?':null}}
 /* Blick gegen Blick: Miene halten schiebt den Strahl zum Gegner, der Auftrag wechselt */
 async function kraft(o,D){
   if(o.lang&&G.name==='auge')return finale(o,D);
   o={...o,m:vorrat(o.m)};
-  let z=.45,j=0,t=0,falsch=0,ton=0,verloren=false,fehler=0,n=0;
+  let z=.45,j=0,t=0,irr=-1,falsch=0,ton=0,verloren=false,fehler=0,n=0;
   await bis(dt=>{if(!Z.da)return false;t+=dt;n+=dt;if(t>2.6*S.tempo){t=0;falsch=-.7*S.tempo;j++;fx.klick()}
-    const w=o.m[j%o.m.length],g=ist(w)&&!gemischt(w);falsch=g?nachlass(falsch,dt):falsch+dt;if(g){z+=dt*(o.lang?.075:.11);if(z>.6)D.tatS=D.tatS||1}else if(falsch>.5){z-=dt*.13*(sanft?.4:S.schaden)*(hilft(D)?.2:1);fehler+=dt}
-    if((ton+=dt)>.16){ton=0;fx.laden(z)}if(hilft(D))z=Math.max(z,.2)+dt*.06; // Mina schiebt mit
-    z=Math.min(1,z);G.p.kraft=z;G.p.wackel=Math.max(G.p.wackel||0,.16);banner(w,z,true,g);D.fort(z);
+    const w=o.m[j%o.m.length],g=ist(w)&&!gemischt(w),q=ablesen(w,g,t,D);if(q.neu)falsch-=.5;falsch=g?nachlass(falsch,dt):falsch+dt;if(g){z+=dt*(o.lang?.075:.11);if(z>.6)D.tatS=D.tatS||1}else if(falsch>.5){z-=dt*.13*(sanft?.4:S.schaden)*(hilft(D)?.2:1);fehler+=dt}
+    if(!g&&!q.text&&falsch>1.2&&irr!==j){irr=j;irrt(D,w)}if((ton+=dt)>.16){ton=0;fx.laden(z)}if(hilft(D))z=Math.max(z,.2)+dt*.06; // Mina schiebt mit
+    z=Math.min(1,z);G.p.kraft=z;G.p.wackel=Math.max(G.p.wackel||0,.16);banner(q.text?'ruhig':w,z,true,g,q.text);G.soll=w;if(q.text)markiere(null);D.fort(z);
     verloren=z<=0||n>45&&z<1;return verloren||z>=1});
-  G.p.kraft=null;banner();if(verloren){G.p.platsch=1;G.signal=0;urteil('daneben','boese',D);return'tot'}
+  G.p.kraft=null;G.p.zeichen=null;banner();if(verloren){G.p.platsch=1;G.signal=0;urteil('daneben','boese',D);return'tot'}
   G.p.platsch=.4;urteil(fehler<1?'perfekt':'gut',o.m[0],D,'Durchgeglotzt!');funken('#fff3cf',90);fx.sieg();await warte(.5);
 }
 /* Das Finale: Jede Miene kommt dran und muss sitzen, es wird immer schneller. Die Kuh kommt als Schlusspointe, aber nur beim Dauerglotzen */
 async function finale(o,D){
   const m=vorrat([...new Set(o.m)]);if(m.length<2)m.push(...['links','rechts'].filter(x=>!m.includes(x)));const l=mische(m);while(l.length<Math.max(6,m.length+2)){const w=zufall(m.filter(x=>x!==l.at(-1)));l.push(w)}
-  const N=l.length,ziel=j=>.3+.62*(j+1)/N;let j=0,z=.3,falsch=-1.2,ton=0,fehler=0,n=0,tot=false;
-  await bis(dt=>{if(!Z.da)return false;n+=dt;
-    const w=l[j],g=ist(w)&&!gemischt(w),sek=(1.6-.8*j/(N-1))*(stufe===2?1.15:1);
+  const N=l.length,ziel=j=>.3+.62*(j+1)/N;let seitJ=0,j=0,z=.3,irr=0,falsch=-1.2,ton=0,fehler=0,n=0,tot=false;
+  await bis(dt=>{if(!Z.da)return false;n+=dt;seitJ+=dt;
+    const w=l[j],g=ist(w)&&!gemischt(w),q=ablesen(w,g,seitJ,D),sek=(1.6-.8*j/(N-1))*(stufe===2?1.15:1);
     falsch=g?nachlass(falsch,dt):falsch+dt;if(g)z+=dt*(.62/N)/sek;else if(falsch>.55){z-=dt*.12*(sanft?.4:S.schaden)*(1+j*.08)*(hilft(D)?.2:1);fehler+=dt}
-    if((ton+=dt)>.16){ton=0;fx.laden(z)}if(hilft(D))z=Math.max(z,.12)+dt*.03;
-    if(z>=ziel(j)){j++;D.tatS=(D.tatS||0)+1;falsch=-.55*S.tempo;if(j<N){fx.stufe(1+j%3);funken(FARBE[w],14);pop(N-j===1?'Letzte!':Ü('Noch {0}!',N-j),'#fbd28a');G.p.wackel=.5;Musik.eile((G.eile||1)*(1+j*.05))}}
-    G.p.kraft=Math.min(1,z);G.p.wackel=Math.max(G.p.wackel||0,.16);if(j<N)banner(l[j],Math.min(1,z),true,j<N&&ist(l[j]));D.fort(Math.min(1,z));
+    if(g)irr=0;else if(!q.text&&falsch>(irr+1)*1.5){irr++;irrt(D,w)}if((ton+=dt)>.16){ton=0;fx.laden(z)}if(hilft(D))z=Math.max(z,.12)+dt*.03;
+    if(z>=ziel(j)){j++;seitJ=0;D.tatS=(D.tatS||0)+1;falsch=-.55*S.tempo;if(j<N){fx.stufe(1+j%3);funken(FARBE[w],14);pop(N-j===1?'Letzte!':Ü('Noch {0}!',N-j),'#fbd28a');G.p.wackel=.5;Musik.eile((G.eile||1)*(1+j*.05))}}
+    G.p.kraft=Math.min(1,z);G.p.wackel=Math.max(G.p.wackel||0,.16);if(j<N){let x=q.text;if(l[j]!==w){x=ablesen(l[j],false,0,D).text;if(x)falsch-=.5}banner(x?'ruhig':l[j],Math.min(1,z),true,ist(l[j]),x);G.soll=l[j];if(x)markiere(null)}D.fort(Math.min(1,z));
     tot=z<=0||n>70&&j<N;return tot||j>=N});
-  Musik.eile(G.eile||1);banner();
+  Musik.eile(G.eile||1);banner();G.p.zeichen=null;
   if(tot){G.p.kraft=null;G.p.platsch=1;G.signal=0;urteil('daneben','boese',D);return'tot'}
   if(!G.dauer){G.p.kraft=null;G.p.wackel=1;G.p.platsch=.4;urteil(fehler<1.2?'perfekt':'gut',l[0],D,'Durchgeglotzt!');funken('#fff3cf',90);fx.sieg();await warte(.8);return} // in der Geschichte bleibt es ernst
   let k=0;fx.ansage();setze('Das Auge','WAS IST DAS FÜR EIN ... MUH?');await bis(dt=>{k=Math.min(1,k+dt*.6);G.p.kuh={k,ziel:1};G.p.kraft=.92;return k>=1});
@@ -460,19 +491,19 @@ async function lesen(o,D){
   const zu=()=>{G.p.zeichen=null;G.p.freund=null};
   if(!D.gelernt&&l[0].lern)for(const z of l){
     await blick(z);let h=0,t=0;const reden=tippe('Mina',z.lern,true);fx.klick();
-    await bis(dt=>{if(!Z.da)return false;t+=dt;h=echtDa(z.w)?h+dt:0;banner(z.w,Math.min(1,h/lang(z.w,.25)),true,h>0);return t>1.2&&h>lang(z.w,.25)||t>14});
+    await bis(dt=>{if(!Z.da)return false;t+=dt;h=echtDa(z.w)?h+dt:0;const hilf=!liest(D)||t>5;banner(hilf?z.w:'ruhig',Math.min(1,h/lang(z.w,.25)),true,h>0,hilf?null:'Was siehst du?');G.soll=z.w;if(!hilf)markiere(null);return t>1.2&&h>lang(z.w,.25)||t>14});
     fx.gut();pop('Gemerkt!','#b4e6c6');banner();await reden;if(z.w.includes('zu'))await augenAuf();await warte(.45);zu()}
   D.gelernt=true;setze('Mina',o.los||!G.dauer&&LOS[D.d.name]||'Jetzt ohne mich. Schau genau hin.');await warte(1.5);
   const folge=mische(l);while(folge.length<o.n)folge.push(zufall(l.length>1?l.filter(z=>z!==folge.at(-1)):l));
   for(let j=0;j<o.n;j++){
-    const z=await blick(folge[j]),w=z.w,T=(o.tempo||3.1)*gangart(D)*S.tempo*(1+D.patzer*.2)*(1-j*.05);let t=0,da=0,falsch=0,aus=null;fx.ansage();
-    await bis(dt=>{if(!Z.da)return false;t+=dt;const hilf=D.patzer>0&&t>T*.45||sanft&&t>T*.55;
+    const z=await blick(folge[j]),w=z.w,T=(o.tempo||3.1)*gangart(D)*S.tempo*(1+D.patzer*.2)*(1-j*.05);let t=0,da=0,falsch=0,aus=null,gesagt=false;fx.ansage();
+    await bis(dt=>{if(!Z.da)return false;t+=dt;const hilf=D.patzer>0&&t>T*.45||sanft&&t>T*.55||D.sagt&&t>T*.25||liest(D)&&t>T*.75;if(hilf&&G.kap>=2)gesagt=true;
       da=echtDa(w)&&!gemischt(w)?da+dt:0;falsch=!ist(w)&&t>.45&&l.some(q=>q.w!==w&&echtDa(q.w))?falsch+dt:Math.max(0,falsch-dt);
       banner(hilf?w:'ruhig',Math.max(0,1-t/T),true,da>0,hilf?null:z.n?'Weißt du noch?':'Was siehst du?');G.soll=w;if(!hilf)markiere(null);
       if(t>.25&&da>lang(w,.16))aus=t<T*.5?'perfekt':'gut';else if(falsch>.55||t>T)aus='daneben';return aus!==null});
-    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);D.selbstN++;if(aus!=='daneben'){D.selbstGut++;if(!z.n&&G.kap>=0&&!G.dauer){G.held.sitzt??={};for(const k of w.split('+')){G.held.sitzt[k]=(G.held.sitzt[k]||0)+1;D.zk.add(k)}}}
+    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);D.selbstN++;if(aus!=='daneben'){if(!gesagt)D.selbstGut++;if(!z.n&&G.kap>=0&&!G.dauer)for(const k of w.split('+'))D.zk.add(k)}
     if(G.signal<=0){zu();return'tot'}
-    if(aus==='daneben'){setze('Mina',z.war);D.rat=[z.war,z.w];await warte(1.5)}else if(z.dank){setze(z.wer||'',z.dank);await warte(1.3)}
+    if(aus==='daneben'){setze('Mina',z.war);D.rat=[z.war,z.w];await warte(1.5);verlesen(D)}else if(z.dank){setze(z.wer||'',z.dank);await warte(1.3)}
     if(w.includes('zu'))await augenAuf();await warte(.4*S.tempo);zu();await warte(.25);
   }
 }
@@ -569,9 +600,12 @@ async function zauber(){
 function seiten(l){const neu=[0,0];let n=0,frei=false;return dt=>{n+=dt;if(Math.abs(F.steer)<.35)frei=true;const kopf=ist('links')?0:ist('rechts')?1:-1,da=l.map(echtDa);da.forEach((x,i)=>{if(!x)neu[i]+=dt;else if(neu[i]<=.2)neu[i]=0}); // nur eine zusammenhängende Lücke zählt, ein zitterndes Ruhegesicht nicht
  
   return da.map((x,i)=>kopf<0?x&&!da[1-i]&&(neu[i]>.2||n>3):kopf===i&&(frei||n>2))}}
-async function antwort(o,D){const a=ersatz(o.a),b=ersatz(o.b),el=$('wahl'),bs=[...el.children];if(a===b)return;let r=null,k=[0,0],n=0;const seite=seiten([a,b]);G.flug=false;banner();
-  bs.forEach((x,i)=>{x.firstChild.textContent=Ü(i?'{0}: mutig':'{0}: sicher',name(i?b:a));x.style.setProperty('--k',0);x.onclick=()=>r=i});el.hidden=false;markiere('wahl');$('feld').classList.add('blick','antwort');
-  await bis(dt=>{if(!Z.da)return false;n+=dt;seite(dt).forEach((ja,i)=>{k[i]=Math.max(0,k[i]+(n>.6&&ja?dt/1.1:-dt*1.5));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});if(n>16)r=-1;return r!==null});
+/* Ablesen: Was der Gegner lange zeigt, ist sicher. Was nur kurz aufblitzt, ist mutig. Die Wörter stehen beim ersten Mal dabei, danach nur noch für den, der lange zögert oder Hilfe braucht. Dann liegt die mutige Antwort auch nicht mehr immer rechts */
+async function antwort(o,D){const a=ersatz(o.a),b=ersatz(o.b),el=$('wahl'),bs=[...el.children];if(a===b)return;const za=ZEICHEN[D.d.name]?.[o.a]?.[0],zb=ZEICHEN[D.d.name]?.[o.b]?.[0],H=G.held;
+  let r=null,k=[0,0],n=0,worte=G.dauer||sanft||Gross.an||D.sagt||!za||!zb||a!==o.a||b!==o.b||!zweite&&!H.kenntMut;const um=!worte&&wuerfel()<.5,l=um?[b,a]:[a,b],seite=seiten(l),schild=()=>bs.forEach((x,i)=>x.firstChild.textContent=worte?Ü(i!=um?'{0}: mutig':'{0}: sicher',name(l[i])):name(l[i]));H.kenntMut=1;G.flug=false;banner();
+  schild();bs.forEach((x,i)=>{x.style.setProperty('--k',0);x.onclick=()=>r=i});el.hidden=false;markiere('wahl');$('feld').classList.add('blick','antwort');
+  await bis(dt=>{if(!Z.da)return false;n+=dt;if(za&&zb)G.p.zeichen=n%1.9>1.3?zb:za;if(!worte&&n>7){worte=true;schild()}seite(dt).forEach((ja,i)=>{k[i]=Math.max(0,k[i]+(n>.6&&ja?dt/1.1:-dt*1.5));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});if(n>16)r=-1;return r!==null});
+  G.p.zeichen=null;if(um&&r>=0)r=1-r;if(r===1&&!G.dauer&&!(H.mut??=[]).includes(G.name))H.mut.push(G.name);
   $('feld').classList.remove('blick','antwort');el.hidden=true;fx.gong();if(echtDa('zu'))await augenAuf();
   if(r<1){if(!r){urteil('gut',a,D,'Sicher!');D.R.gut--}setze(D.d.name,o.ra);await warte(1.8);return} // Wer gar nicht antwortet, bekommt keine Punkte. Sicher verbaut nie den besten Rang
   const vor=D.R.perfekt;let los=0;setze('Mina','Mutig! Jetzt muss es sitzen.');await warte(1);await bis(dt=>(los+=dt)>2.5||!echtDa(b)); // erst loslassen, sonst wäre es kein Wagnis
@@ -669,23 +703,24 @@ async function duell(d){
     const mina=saetze[0].startsWith('Mina: ');if(mina)saetze[0]=saetze[0].slice(6);
     if(neu&&mina&&st[0]==='parade'&&st[2].m.some(x=>ersatz(x)!==x))saetze[0]='Mach die Miene, die unten steht, wenn der Ring zugeht!';
     const wer=d.name==='Motten'||mina?'Mina':/^(Rost |Wuff)/.test(saetze[0])?'':d.name;
-    if(d.laut)fx[d.laut]();fx.ansage();if(neu)banner();else banner(ersatz(st[0]),0);
+    if(d.laut)fx[d.laut]();fx.ansage();if(neu)banner();else{const w=ersatz(st[0]),q=rate(w,D);banner(q?'ruhig':w,0,false,false,q);if(q){G.soll=w;G.p.zeichen=zeigt(w,D);markiere(null)}}
     if(st[0]==='lenken'&&D.lenkMal)saetze[0]=st[2].art==='auge'?'NOCH EINMAL.':'Da sind sie wieder!'; // beim Wiederholen nicht denselben langen Satz
     let reden=tippe(wer,saetze[0],true),teil=0;
     await warte(neu?Math.max(1.9,Ü(saetze[0]).length*.045):sanft||d.sanft?1.9:1.3);
     D.fort=k=>{G.p.hp=1-(i+k)/N;Musik.druck((i+k)/N)};D.zeile=q=>{if(saetze[teil+1]&&q>.42){teil++;reden=tippe(wer,saetze[teil],true)}};
     if(D.dran!==i){D.dran=i;D.gelernt=false}
     const tr=D.R.perfekt+D.R.gut,ve=D.R.daneben;let aus=neu?await MODI[st[0]](st[2],D):await halten(st[0],st[1],D);
+    if(await nachsehen(D)&&aus==='tot'){aufraeumen();D.harmlos=false;await reden;i--;continue} // am falschen Messen verliert keiner
     // Geschafft ist eine Aufgabe erst, wenn mindestens die Hälfte sitzt. Sonst wehrt sich der Gegner und es geht noch mal los
     if(aus!=='tot'&&!d.sanft&&['parade','ampel','blinzeln','spucken','lesen'].includes(st[0])&&D.R.perfekt+D.R.gut-tr<D.R.daneben-ve&&!hilft(D)){signal(G.signal-20*S.schaden);
       if(G.signal>0){aufraeumen();D.harmlos=false;await reden;banner();fx.knurr();D.R.kombo=0;anzeige(D.R);await tippe('Mina','Der steht noch! Das meiste ging daneben. Noch mal!',true);await warte(.7);i--;continue}aus='tot'}
     aufraeumen();D.harmlos=false;await reden;
     // Zweimal im Kampf springt Mina ein, gut sichtbar. Aber nur für Leute, die selbst schon etwas geschafft haben
     if(aus==='tot'&&D.mina>0&&D.R.tat>0){
-      D.mina--;D.patzer++;D.R.hilfe++;D.R.kombo=0;anzeige(D.R);banner();helferAnzeige(D);G.p.helfer=1;fx.stufe(3);pop('Mina springt ein!','#f0a062');G.p.wackel=.6;await warte(.5);fx.konter();funken('#f0a062',50);signal(70);
+      D.mina--;D.patzer++;if(liest(D))D.sagt=1;D.R.hilfe++;D.R.kombo=0;anzeige(D.R);banner();helferAnzeige(D);G.p.helfer=1;fx.stufe(3);pop('Mina springt ein!','#f0a062');G.p.wackel=.6;await warte(.5);fx.konter();funken('#f0a062',50);signal(70);
       await tippe('Mina',D.mina?'Finger weg von meinem Fernseher! Einmal kann ich noch.':'Das war mein letzter Trick. Jetzt musst du gucken!',true);await warte(.9);G.p.helfer=0;i--;continue}
     if(aus==='tot'){
-      nieder++;D.patzer++;D.R.kombo=0;anzeige(D.R);banner();if(!G.dauer&&!d.sanft){const neuer=!G.held.kratzer;G.held.kratzer=Math.min(4,(G.held.kratzer||0)+1);if(neuer)G.ersterKratzer=true}fx.aus();G.aus=1;G.p.rausch=ruhe?.15:1;await warte(.8);
+      nieder++;D.patzer++;if(liest(D))D.sagt=1;D.R.kombo=0;anzeige(D.R);banner();if(!G.dauer&&!d.sanft){const neuer=!G.held.kratzer;G.held.kratzer=Math.min(4,(G.held.kratzer||0)+1);if(neuer)G.ersterKratzer=true}fx.aus();G.aus=1;G.p.rausch=ruhe?.15:1;await warte(.8);
       await tippe('Mina',['Bild weg! Moment, ich hau mal drauf.','Komm schon, du alte Kiste. Noch mal!','Gleich hast du ihn. Ich drück dir die Daumen, hab ja welche.','Oma sagt, einmal mehr aufstehen als umfallen reicht.','Deine Antenne war schief. So. Jetzt aber.','Wir haben Zeit. Die Halde läuft nicht weg.','Kurz durchatmen. Du hast keine Lunge? Dann brumm.','Ich zähl das gar nicht mit. Ehrlich.'][nieder<4?nieder-1:3+(nieder-4)%5]);await warte(.9);
       G.aus=0;fx.an();signal(100);if(G.ersterKratzer){G.ersterKratzer=false;await tippe('Mina','Oh. Jetzt hast du einen Kratzer in der Scheibe. Steht dir.');await warte(1)}
       if(D.patzer>=2&&nieder%2===0){ // festgefahren: selbst entscheiden, statt durchgewinkt zu werden
@@ -699,7 +734,7 @@ async function duell(d){
      i++;$('stufen').children[i].className='weg';D.fort(1)} // die mutige Antwort erspart den nächsten Schritt, nie den letzten
     if(i===wo)await zapp(D,ernst?'auge':undefined);
   }
-  G.imDuell=G.still=false;if(scharf)G.haerte=1;S=STUFEN[stufe];sanft=stufe===0;G.p.hp=0;$('stufen').hidden=true;$('kombo').hidden=true;signal(100);helferAnzeige();
+  if(!G.dauer&&!d.sanft)G.held.vorgesagt=D.sagt?1:0;G.imDuell=G.still=false;if(scharf)G.haerte=1;S=STUFEN[stufe];sanft=stufe===0;G.p.hp=0;$('stufen').hidden=true;$('kombo').hidden=true;signal(100);helferAnzeige();
   // Rang: Anteil der sauberen Aktionen, Niederlagen kosten
   const genau=D.R.genN?D.R.gen/D.R.genN:1,R=D.R,q=(R.perfekt+R.gut*.6)/Math.max(1,R.perfekt+R.gut+R.daneben);let r=Math.max(0,nieder?Math.min(2,(q>.75?2:q>.5?1:0)):R.daneben===0&&R.gut<=(R.frueh||0)&&genau>=.55?4:q>=.85?3:q>=.65?2:1);const k=G.kap,zuschauer=R.tat<2;
   if(R.hilfe)r=Math.min(r,R.hilfe>1?2:3);if(zuschauer)r=0; // Gewinnen darf jeder, einen guten Rang gibt es nur fürs Mitspielen
@@ -756,7 +791,7 @@ async function runden(D,{orte=ORTE,ende=Infinity,start=null,sammeln=true,sek=0})
     aus=null;
     for(const[i,f]of plan.entries()){
       if(sek&&G.zeit-ab>sek){aus='zeit';break}
-      if(start!==null)saat(start+runde*1000+i+1);if(!runde&&i)setze('','');aus=await f();
+      if(start!==null)saat(start+runde*1000+i+1);if(!runde&&i)setze('','');aus=await f();if(await nachsehen(D)&&aus==='tot')aus=null;
       if(aus==='tot'&&L.leben===true){L.leben=false;aus=null;aufraeumen();banner();G.p.rausch=ruhe?.15:1;fx.an();signal(60);pop('Ersatzröhre!','#fbd28a');await warte(.9)}
       if(aus==='tot')break;await warte(.3);
       if(start!==null)saat(start+runde*1000+i+500);if(i<plan.length-1&&(regel==='zapp'||(sek?runde===0&&i===1:!D.zappt&&wuerfel()<.6))){D.zappt=true;await zapp(D)}}
@@ -956,11 +991,13 @@ async function auffrischen(neu){
   if(geht('boese')){setze('Mina','Und jetzt zeig mir deinen bösen Blick.');banner('boese',0);await warte(.8);if(await zeig('boese',5)){if(!G.flug)pop('Sitzt!','#fbd28a');fx.gut()}else{await normal();await bringbei('boese','Guck jetzt böse, so wie du es gleich im Spiel machst.')}}
   banner();Eingabe.messen.fertig();
 }
-/* Bei jedem Start ein Blick, den man nicht merkt: Sieht das Spiel schon ohne Miene etwas, sitzt da wohl jemand anderes. Dann kurz neu messen */
+/* Bei jedem Start ein Blick, den man nicht merkt: Sieht das Spiel schon ohne Miene etwas, sitzt da wohl jemand anderes. Dann kurz neu messen.
+   Auch ein Gesicht, das nur deutlich anders ruht als das gemerkte, gilt nicht still weiter: Mina misst es offen neu. FREMD ist gut ein Viertel einer bösen Miene */
+const FREMD=.15;
 async function begruesse(){
   if(!mitGesicht()||!Eingabe.messen.hat())return;if(Eingabe.messen.alt()){K.szene('halde',{an:1,mina:1});return auffrischen()}
-  let ok=0,t=0;await bis(dt=>{if(!Z.da)return false;t+=dt;ok=schonAn()?0:ok+dt;return ok>.4||t>2.5});
-  if(ok<=.4){K.szene('halde',{an:1,mina:1});await auffrischen(true)}
+  let ok=0,t=0;Eingabe.messen.start();await bis(dt=>{if(!Z.da)return false;t+=dt;const an=schonAn();if(an)Eingabe.messen.start();ok=an?0:ok+dt;return ok>.4&&Eingabe.messen.anzahl()>=5||t>2.5});const fern=Eingabe.messen.fern();Eingabe.messen.lass();
+  if(ok<=.4){K.szene('halde',{an:1,mina:1});await auffrischen(true)}else if(fern>FREMD){K.szene('halde',{an:1,mina:1});await normal();banner();Eingabe.messen.sichere()}
 }
 async function einmessen(){
   if(mitGesicht()&&Eingabe.messen.hat()&&!G.messen)return begruesse();
@@ -998,7 +1035,7 @@ function fotoBild(f){const k=document.createElement('canvas');k.width=256;k.heig
   const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1080;g.fillStyle='#241333';g.fillRect(0,0,1080,1080);g.imageSmoothingEnabled=false;g.drawImage(k,28,60,1024,768);g.textAlign='center';g.fillStyle='#fff3cf';g.font='88px Sixtyfour, monospace';g.fillText('Lidschlag',540,950);g.fillStyle='#f0a062';g.font='46px "Jersey 15", monospace';g.fillText(Ü('Gespielt mit dem eigenen Gesicht'),540,1020);return c}
 function fotoKnopf(){const alt=$('fotoKnopf');alt.hidden=!G.bild;if(!G.bild)return;const f=G.bild;alt.textContent=Ü('Foto mitnehmen');alt.onclick=()=>fotoBild(f).toBlob(async b=>{const d=new File([b],'lidschlag.png',{type:'image/png'});
   try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[d]})){await navigator.share({files:[d]});return}}catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lidschlag.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);alt.textContent=Ü('Gespeichert')},'image/png')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lidschlag.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);alt.textContent=Ü('Gespeichert').replace(/^(Gespei|Opge|Enregis)/,'$1\u00AD')},'image/png')}
 /* „Deine Sendung“: nach dem Abspann, später auch unter „Mehr Spielarten“. Läuft über die Uhr des Spiels, hält also bei Pause mit an */
 let sendungAus=null;function sendungZu(){sendungAus?.();sendungAus=null}
 const filmFoto=()=>{try{const f=G.bild||JSON.parse(lese('filmfoto','null'));return f&&typeof f==='object'?Object.fromEntries(Object.keys(leer()).map(k=>[k,Math.max(-1,Math.min(1,+f[k]||0))])):null}catch{return null}};
@@ -1061,11 +1098,13 @@ function weitBis(){return Math.max(0,Math.min(7,+lese('weit',0)|0))}
 async function codeKarte(n){merke('weit',Math.max(n,weitBis()));setze('','');const k=$('kapitel'),b=document.createElement('b'),o=document.createElement('small'),u=document.createElement('small');o.textContent=Ü('Dein Code für Kapitel {0}',n+1);b.textContent=CODES[n];b.className='S';b.style.fontFamily='VT323,monospace';b.style.fontSize='clamp(84px,28vw,150px)';b.style.letterSpacing='.08em';u.textContent=Ü('Damit geht es hier weiter, auch auf einem anderen Gerät.');k.replaceChildren(o,b,u);k.hidden=false;fx.faden();await warte(3.2);k.hidden=true}
 async function titelkarte(gross,klein,s=2.4){setze('','');const k=$('kapitel');k.replaceChildren(Ü(gross),Object.assign(document.createElement('small'),{textContent:Ü(klein)}));k.hidden=false;await warte(s);k.hidden=true}
 addEventListener('pagehide',()=>{G.sichere?.();Film.sichere()});
-function raeume(){lauscht=null;echoNr++;{const e=$('echo');if(e)e.style.opacity=0}dunkler();Post.zu();Abspann.zu();G.imDuell=G.still=G.misst=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick','antwort');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
+function raeume(){lauscht=null;echoNr++;{const e=$('echo');if(e)e.style.opacity=0}dunkler();Post.zu();Abspann.zu();G.imDuell=G.still=G.misst=G.guckt=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick','antwort');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
 function starte(n,nurMessen){return fange(laufKapitel(n,nurMessen))}
 async function laufKapitel(n,nurMessen){$('anmachen').hidden=true;
   wiederMerken();G.dauer=false;raeume();zuletzt=Z.modus;merke('art',zuletzt);if(zweite)L.blind=true;const id=G.lauf;$('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(n===0)G.blitz=false;const vonVorn=n===0;
+  /* Das Label vor der Geschichte, ein Tipp überspringt es */
+  if(vonVorn&&!kurz&&!nurMessen){Musik.leiser(0);await new Promise(r=>Tarius.zeig({danach:r}));Musik.leiser(1);if(id!==G.lauf)return}
   if(n===0||G.blitz&&n===1){G.geblinzelt=0;G.zeit=0;G.rekord=0;for(const k in G.held)delete G.held[k];Film.leeren()}
   G.starr=0;
   G.punkte=[];const vorher=[['ich','mina','iris'],['rost'],['krall'],['lampe'],['knister'],['oma']].slice(0,n).flat();for(const i of vorher)G.punkte.push({id:i,...GEDANKEN[i]});
@@ -1227,7 +1266,9 @@ function zeigeSteuerung(){G.leih=false;zuletzt=Z.modus;merke('art',zuletzt);cons
 function aufTasten(){const n=G.kap;melde('');Eingabe.stopp();if(!imLauf())return G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n);zeigeSteuerung();if(G.pause)void G.weiter();else G.pausen=(G.pausen||0)+1}
 /* Kennt das Spiel das Gesicht noch nicht, reicht ein ruhiger Blick in der Pause. Den Rest lernt es nebenbei */
 async function aufGesicht(){const id=G.lauf,da=()=>id===G.lauf&&G.pause&&!document.hidden;
-  if(!Eingabe.messen.hat()){melde('Guck kurz ganz normal.');for(let v=0;da()&&!Eingabe.messen.hat();v++){Eingabe.messen.start();for(let i=0;da()&&(i<12||Eingabe.messen.anzahl()<6);i++)await new Promise(ok=>setTimeout(ok,100));Eingabe.messen.ende('ruhig')}if(Eingabe.messen.hat())Eingabe.messen.sichere()}
+  // Auch ein gemerktes Gesicht wird verglichen, denn vielleicht hat das Gerät gerade die Hände gewechselt
+  const kannte=Eingabe.messen.hat();melde('Guck kurz ganz normal.');for(let ok=false;da()&&!ok;){Eingabe.messen.start();for(let i=0;da()&&(i<12||Eingabe.messen.anzahl()<6);i++)await new Promise(ok=>setTimeout(ok,100));if(kannte&&Eingabe.messen.fern()<=FREMD)break;ok=Eingabe.messen.ende('ruhig')}
+  Eingabe.messen.lass();if(Eingabe.messen.hat())Eingabe.messen.sichere()
   if(id!==G.lauf)return;if(!Eingabe.messen.hat())Eingabe.stopp();zeigeSteuerung();if(!G.pause)return;if(!mitGesicht()){melde('Pause');return}await G.weiter()}
 $('wegTasten').onclick=aufTasten;
 $('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();codeFach?.kameraWeg();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>void wiederDa())});

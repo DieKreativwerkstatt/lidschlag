@@ -22,6 +22,8 @@ function strecke(){
       if(mitNebel){for(let i=L.length;i--;)if((L[i].a==='motte'||L[i].a==='hund'||FREUDE[L[i].a])&&L[i].t>t+1&&L[i].t<t+6.6)L.splice(i,1);L.push({t:t+1.2,a:'nebel',s:[0]});
         // Im Nebel muss „Hopp!“ erst gerufen werden. Rohre ohne genug Vorlauf werden dort zu Schrott
         const R=L.filter(o=>'schrott rohr keks mauer'.includes(o.a)).sort((a,b)=>a.t-b.t);R.forEach((o,i)=>{if(o.a==='rohr'&&o.t>t&&o.t<t+6.6&&i&&o.t-R[i-1].t<2*TEMPO[tempo][1]){o.a='schrott';o.s=zuf([[-1,0],[0,1]])}})}}}
+  // Nach etwa 20 Sekunden der erste Zuruf: Im Nebel sieht nur einer, wo frei ist, und nur der andere kann hinfahren. Dafür fällt hier alles andere weg
+  {for(let i=L.length;i--;)if(L[i].t>(L[i].a==='motte'?15.6:17.4)&&L[i].t<27)L.splice(i,1);const k=zuf([-1,1]);L.push({t:18,a:'nebel',s:[0]},...[[21.4,k],[24.6,-k]].map(([t,k])=>({t,a:'schrott',s:[0,-k],hin:k,ruf:true,hoch:true,frage:allein})))}
   return[...L,...fest.map(([t,a,w,sek])=>({t,a,s:[0],w,sek}))].sort((a,b)=>a.t-b.t)}
 /* Zweite Nacht, die Lampenallee: Unter den Lampen lenkt einer mit geschlossenen Augen, der andere ruft. Über die Rampe geht es hinauf mit dem einen und hinunter mit dem anderen Fahrer */
 const fest=l=>l.map(([t,a,w,sek])=>({t,a,s:[0],w,sek}));
@@ -107,7 +109,7 @@ function mina(dt){ if(BAHN().mit)return minaMit(dt);// Mina lenkt selbst: sie sc
   const k=G.ki,z=naechstes(o=>o.a==='schrott'||o.a==='keks'||o.a==='mauer'&&o.offen),h=f(0).steer;
   if(z&&z.a==='schrott'&&z.frage&&!z.gefragt){k.frage=z.i;if(Math.abs(h)<.3)k.los=true;if(Math.abs(h)>.5&&k.los){k.los=false;z.gefragt=true;k.x=h<0?-1:1;fx.klick()}}
   else if(z&&!z.gefragt){const naehe=z.t-G.t<2.4;if(naehe){const frei=[-1,0,1].filter(s=>!z.s.includes(s));k.x=z.a==='keks'?z.s[0]:frei.sort((a,b)=>Math.abs(a-G.x)-Math.abs(b-G.x))[0]}}
-  if(z&&z.frage&&!z.gefragt&&z.t-G.t<.7&&!z.blind){z.gefragt=true;const frei=[-1,0,1].filter(s=>!z.s.includes(s));k.x=frei[0]} // im letzten Moment rettet sie sich selbst. Mit geschlossenen Augen kann sie das nicht
+  if(z&&z.frage&&!z.gefragt&&z.t-G.t<.7&&!z.blind&&!z.ruf){z.gefragt=true;const frei=[-1,0,1].filter(s=>!z.s.includes(s));k.x=frei[0]} // im letzten Moment rettet sie sich selbst. Mit geschlossenen Augen oder im Nebel kann sie das nicht
   if(G.tausch)k.frage=-1;const F=f(1),zz=naechstes(o=>ZUS[o.a]),rohr=naechstes(o=>HOPP[o.a]),ziel={boese:0,freundlich:.15,staunen:0,steer:(k.x-G.x)*.6};
   k.zu=!G.tausch&&imDunkeln()?1:0;if(G.tausch&&!(zz&&zz.t-G.t<2.2)){const a=naechstes(o=>(o.a==='motte'||o.a==='hund'||o.a==='laterne')&&o.t-G.t<2.1||zu(o)&&o.t-G.t<2.8);ziel.steer=0;if(a){ziel.freundlich=0;ziel[a.a==='hund'||a.a==='laterne'?'freundlich':'boese']=1}}
   if(zz&&zz.t-G.t<2.6){if(zz.a==='blick')ziel.steer=schaut(0)?-1:-.2;else if(zz.a==='dunkel'||zz.a==='lampe'){ziel.steer=0;k.zu=lid(0)?1:0}else if(zz.a==='argus'){ziel.steer=0;ziel.freundlich=0;if(zz.blick)k.zu=1;else ziel.boese=1}
@@ -125,6 +127,7 @@ function schritt(dt){
   let halt=1;if(o0){const d=o0.t-G.t;if(d<.9)halt=Math.max(0,(d-.35)/.55)}
   // Vor einer Wand wird der Wagen langsamer, bis sie offen ist und der Lenker Zeit für die Lücke hatte
   const w=naechstes(o=>o.a==='mauer');if(w&&w.t-G.t<1.9&&(!w.offen||(w.seit+=dt)<1.2))halt*=.5;
+  const rf=naechstes(o=>o.ruf);if(rf&&G.nebel>0){G.nebel=Math.max(G.nebel,.9);if(rf.t-G.t<1.9&&Math.abs(rf.hin-G.x)>.5)halt*=.5} // Beim ersten Zuruf genauso, und der Nebel bleibt bis zum letzten
   const ko=naechstes(o=>o.a==='koffer'&&o.t-G.t<3.2);if(ko&&ko.t-G.t<1.9)halt*=.5; // Auch ein Koffer lässt Zeit zum Zurufen
   if(ko&&fluestert()&&!ko.auf){lauscht(ko,1-ko.i%2,dt);if(ko.t-G.t<1.3)halt=0} // der Wagen wartet, bis der Hörer die Augen zu hat
   musik();if(G.zu){halt=0;G.schlaf+=dt;if(G.schlaf>5.5&&!G.ziel){G.ziel=true;G.zielT=uhr;ende(true)}}
@@ -172,6 +175,7 @@ function schritt(dt){
     if(an[0]&&an[1]){ko.k+=dt/.35;G.strahl=1;G.farbe='#fbd28a';G.auf=ko}else ko.k=Math.max(0,ko.k-dt*.5);if(ko.k>=1){const d=Math.abs(ko.a0-ko.a1);(G.zusammen??=[]).push(d);G.fix=(G.fix||0)+(d>=.45&&d<1?1:0);gut(ko,'z',d<.45?300:200,d<.45?'Wie aus einem Guss!':'Gefangen!');spritz(...lage(tiefe(ko)).slice(0,2),'#fff3cf',24)}}
   for(const o of G.obj){if(o.fertig||G.t<o.t)continue;const drin=o.s.some(s=>Math.abs(s-G.x)<.55);
     const pl=mit?'z':L?'m':'f';if(o.a==='mauer')!o.offen||drin?schlecht(o,o.offen?pl:pa,'Rums!'):gut(o,pl,200,'Durch!');
+    else if(o.ruf){G.rufT=uhr;drin?schlecht(o,'z','Rums!',SCHADEN[tempo]*.5):gut(o,'z',250,fluestert()?'Gut gehört!':'Zusammen!')}
     else if(o.a==='schrott'){drin&&(o.hoch||G.hoch<.4)?schlecht(o,pl,'Rums!',SCHADEN[tempo]*(gang===2?1.4:o.blind?.5:1)):gut(o,pl,o.blind?160:o.landung?250:100,o.blind?'Gut gehört!':o.landung?'Gelandet!':'');if(o.blind&&o.gut)G.signal=Math.min(100,G.signal+4)} // blind gefahren: Fehler kosten weniger, gut Gehörtes gibt etwas Signal zurück
     else if(o.a==='rohr')G.hoch>.25?gut(o,pl,150,'Hopp!'):schlecht(o,pl,'Autsch, Rohr!');
     else if(o.a==='loch')G.hoch>.25?gut(o,pl,200,'Hopp!'):schlecht(o,pl,'Autsch, Loch!');
@@ -179,7 +183,7 @@ function schritt(dt){
     else if(o.a==='blind'){o.fertig=true;G.blindBis=o.bis;G.offen=-.6;pop('Lampen!','#f0443c');fx.ansage()}
     else if(o.a==='rampe'){const ja=G.hoch>.25;ja?gut(o,pl,300,'Fliegender Wechsel!'):schlecht(o,pl,'Autsch, Rampe!');G.hoch=G.hop=0;G.flug=G.t;G.tausch=!G.tausch;G.tauschT=uhr;taste.forEach(t=>t.clear());fx.konter()}
     else if(o.a==='keks'){if(drin)gut(o,pl,80,'Keks!');o.fertig=true}
-    else if(o.a==='nebel'){o.fertig=true;G.nebel=4.6/TEMPO[tempo][1];if(allein&&G.tausch)G.freund=G.nebel;pop('Nebel!','#d8cdc6')}
+    else if(o.a==='nebel'){o.fertig=true;G.nebel=4.6/TEMPO[tempo][1];if(allein&&G.tausch)G.freund=G.nebel;if(!naechstes(o=>o.ruf))pop('Nebel!','#d8cdc6')}
     else if(o.a==='tausch'){o.fertig=true;G.tausch=!G.tausch;G.tauschT=uhr;G.hoch=G.hop=0;taste.forEach(t=>t.clear());pop(G.tausch?'Rollentausch!':'Zurückgetauscht!');fx.konter()}
     else if(o.a==='motte'){schlecht(o,pa,'Blick geklaut!');G.blind=2.6}
     else if(o.a==='hund'){o.fertig=true;G.treffer[pa][1]++;G.serie=0;pop('Weg ist er.','#d8cdc6')}
@@ -367,13 +371,15 @@ function bandBild(){
     if(gang===0){E(g,'#fff3cf',b+6,y-3,8,5);E(g,'#b3202f',b+6,y-3,3.4);E(g,'#0b0712',b+6,y-3,1.4)}else if(gang===1)lampKopf(g,b+6,y-6,.8,1,0,false);else{R(g,'#1a1f45',b-1,y-10,14,12);P(g,'#4b66a8',[b-4,y-10,b+6,y-17,b+16,y-10]);R(g,'#fbd28a',b+4,y-6,4,8)}
     const x=X(G.t),h=G.hoch*6+(G.sp>.1?Math.abs(Math.sin(t*9)):0);R(g,'#7a4a3a',x-7,y-7-h,14,4);R(g,'#67bfa6',x-6,y-14-h,6,7);E(g,'#f0a062',x+4,y-10-h,3,3.6);for(const s of[-4,4])E(g,'#756c76',x+s,y-2-h,2)}
   Bilder.raster(g,W,H);const z=G.kette>1?Ü('Kette: {0}',G.kette):'',n=e.querySelector('b');if(n.textContent!==z)n.textContent=z;n.classList.toggle('voll',!!(G.handT&&t-G.handT<1.4))}
+let schmal=false;
 function male(ctx){
-  const g=ctx,t=uhr,vor=G.t;g.save();if(G.wackel>0&&!ruhe)g.translate(Math.sin(t*60)*G.wackel*5,Math.cos(t*47)*G.wackel*3);
+  const g=ctx,t=uhr,vor=G.t;g.save();if(schmal)g.translate(-G.x*12,0); // im Hochformat fehlen dem Bild die Seiten: Der Blick geht ein Stück mit, damit am Rand kein Gesicht abgeschnitten wird
+  if(G.wackel>0&&!ruhe)g.translate(Math.sin(t*60)*G.wackel*5,Math.cos(t*47)*G.wackel*3);
   const gegend=BAHN().grenzen.filter(x=>vor>=x).length;{const male=[grund,grundAllee,grundGleis][gang];male(g,t,vor,gegend);if(titelbild?.tief&&titelbild.isConnected&&!$('karte').hidden){g.save();g.translate(0,titelbild.tief);male(g,t,vor,gegend);g.restore()}} // auf der Startkarte tiefer, damit der Schriftzug das Auge nicht verdeckt
 
-  for(const o of G.obj.filter(o=>G.t<o.t+.25&&o.t-G.t<VOR).sort((a,b)=>b.t-a.t))ding(g,o);
+  for(const o of G.obj.filter(o=>G.t<o.t+.25&&o.t-G.t<VOR).sort((a,b)=>b.t-a.t)){if(o.ruf)g.globalAlpha=clamp((.3-tiefe(o))*9);ding(g,o);g.globalAlpha=1} // beim ersten Zuruf taucht der Schrott erst spät aus dem Nebel auf
   // Ein Hund an Bord zeigt mit Pfotenspuren, wo frei ist
-  if(G.freund>0){const o=naechstes(o=>(o.a==='schrott'||o.a==='mauer'&&o.offen)&&o.t-G.t<VOR);if(o)for(const k of[-1,0,1])if(!o.s.includes(k))for(let i=0;i<7;i++){const[u,v,q]=lage(clamp((o.t-G.t)/VOR,0,1)*(i+.5)/7,k);g.globalAlpha=Math.min(1,G.freund)*.85;const d=(i%2?5:-5)*q;E(g,'#fbd28a',u+d,v,5*q,3.4*q);for(const m of[-1,0,1])E(g,'#fbd28a',u+d+m*4*q,v-(m?4:5.2)*q,1.7*q);g.globalAlpha=1}}
+  if(G.freund>0){const o=naechstes(o=>(o.a==='schrott'||o.a==='mauer'&&o.offen)&&o.t-G.t<VOR);if(o&&!o.ruf)for(const k of[-1,0,1])if(!o.s.includes(k))for(let i=0;i<7;i++){const[u,v,q]=lage(clamp((o.t-G.t)/VOR,0,1)*(i+.5)/7,k);g.globalAlpha=Math.min(1,G.freund)*.85;const d=(i%2?5:-5)*q;E(g,'#fbd28a',u+d,v,5*q,3.4*q);for(const m of[-1,0,1])E(g,'#fbd28a',u+d+m*4*q,v-(m?4:5.2)*q,1.7*q);g.globalAlpha=1}}
   // Eine durchgelassene Motte flattert Mina vor der Nase herum
   if(G.blind>0){const a=Math.min(1,G.blind*2);g.globalAlpha=a*.55;R(g,'#0b0712',-8,78,272,122);g.globalAlpha=a;for(let i=0;i<5;i++){const u=128+Math.sin(t*(1.3+i*.3)+i*2.1)*88,v=112+Math.cos(t*(1.7+i*.2)+i)*24,fl=ruhe?1:Math.sin(t*20+i)*.4+.8,q=1+hash(i)*.6;for(const k of[-1,1])P(g,i%2?'#756c76':'#a79ca0',[u,v,u+k*24*q*fl,v-15*q,u+k*20*q*fl,v+5*q,u+k*5*q,v+9*q]);E(g,'#4a4450',u,v,4*q,9*q)}g.globalAlpha=1}
   if(gang)lampenlicht(g,t,gegend);
@@ -385,6 +391,8 @@ function male(ctx){
   if(BAHN().mit)draisine(g,x,y,t);else{P(g,'#7a4a3a',[x-36,y-12,x+6,y-12,x+3,y,x-33,y]);R(g,'#b04e5e',x-36,y-12,42,2)}for(const k of BAHN().mit?[-28,2,32]:[-28,-2]){E(g,'#0b0712',x+k,y+1,6);E(g,'#756c76',x+k,y+1,2.4)}
   selbst(g,x-34,y-48,38,36,T,t);
   P(g,lin(g,x+12,0,x+40,0,'#f0a062','#d9735a','#83395f'),[x+19,y-20,x+33,y-20,x+39,y+3,x+13,y+3]);L(g,'#d9735a',5,[x+18,y-15,x+5,y-10]);minaKopf(g,x+26,y-29,14,f(1),t);schnur(g,[x-12,y-50],[x+27,y-44],t);
+  // Mit Tasten und allein: Worauf der Fernseher zeigt, leuchtet über seiner Antenne
+  {const o=naechstes(o=>o.ruf),k=o&&G.nebel>.2&&!fluestert()&&uhr-(G.rufT??-9)>.8?recht(0):0;if(k){const u=x-15,v=y-74;glow(g,u,v,26,'#67bfa6',.7);E(g,'#0b0712',u,v,13);E(g,'#67bfa6',u,v,11);P(g,'#0b0712',[u+k*7,v,u-k*3,v-7,u-k*3,v+7])}}
   for(const q of G.funken){g.fillStyle=q.c;g.fillRect(q.x|0,q.y|0,2,2)}
   {const d=Math.min(...BAHN().grenzen.map(x=>Math.abs(vor-x))),z=G.naeh?.[0],dun=(z?.a==='dunkel'||z?.a==='lampe')&&z.t-G.t<2.4?.35+Math.min(1,z.k)*.5:0,a=Math.max(d<.7?1-d/.7:0,dun);if(a>0){g.globalAlpha=a;R(g,'#0b0712',-8,-8,272,208);g.globalAlpha=1}}
   g.restore();
@@ -394,9 +402,12 @@ function male(ctx){
 }
 /* ---------- Anzeige ---------- */
 const g0=$('szene').getContext('2d',{willReadFrequently:true}),gk=[0,1].map(i=>$('w'+i).querySelector('canvas').getContext('2d',{willReadFrequently:true})),setze=(e,t)=>{t=Ü(t);if(e.textContent!==t)e.textContent=t};
+const zeigHin=k=>k<0?'Zeig nach links!':'Zeig nach rechts!';
+/* Die Ansage bei einem Gesicht. Ihr Platz wächst nie, lange Texte werden kleiner, bis sie hineinpassen */
+const passt=e=>{for(let k=10;k>5;k--){e.style.setProperty('--k',k/10);if(e.scrollHeight<=e.clientHeight+1)break}},sage=(i,t)=>{const e=$('w'+i).querySelector('p');t=Ü(t);if(e.textContent!==t){e.textContent=t;passt(e)}};addEventListener('resize',()=>document.querySelectorAll('.wer p').forEach(passt));
 function anzeige(){
   gk.forEach((g,i)=>{if(i&&Z.P[1].da)minaBild(g,zart(1),uhr);else Bilder.gesicht(g,72,60,zart(i),uhr,Z.P[i].da?100:0,!Z.P[i].da);Bilder.raster(g,72,60)});if(!G)return;if(du)return duAnzeige();if(hz)return herzAnzeige();
-  const z=naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4),v=sagtAn()?.7:0,a=naechstes(o=>boeses(o)||(o.a==='hund'||o.a==='motte')&&o.t-G.t<2.7+v),b=naechstes(o=>(o.a==='schrott'||HOPP[o.a]||o.a==='keks')&&o.t-G.t<(HOPP[o.a]?2.8:o.blind?3.3:2.4+v)||o.a==='mauer'&&o.t-G.t<3.2); // wer ansagen muss, sieht es etwas früher
+  const z=naechstes(o=>ZUS[o.a]&&o.t-G.t<2.4),v=sagtAn()?.7:0,a=naechstes(o=>boeses(o)||(o.a==='hund'||o.a==='motte')&&o.t-G.t<2.7+v),b=naechstes(o=>(o.a==='schrott'||HOPP[o.a]||o.a==='keks')&&o.t-G.t<(HOPP[o.a]?2.8:o.blind||o.ruf?3.3:2.4+v)||o.a==='mauer'&&o.t-G.t<3.2); // wer ansagen muss, sieht es etwas früher
   const A=wer(0),kiLenkt=allein&&!G.tausch,kiGuckt=allein&&G.tausch;let hz2='',T=null,tg='Freie Fahrt',hand=Z.modus!=='kamera',tl=kiLenkt?'Ich lenke!':hand?'Links und rechts lenkt':'Kopf drehen lenkt',ag=false,al=false,ruf='',rede='';
   if(z){ag=al=true;const m=[0,1].map(i=>z.w?NAME[miene(i,z.w)]:'');
     if(z.a==='argus'){const v=z.blick??0;T=[0,1].map(i=>i===v?'Sie sieht dich! Augen zu!':miene(i,'boese')==='boese'?'Böse gucken!':NAME[miene(i,'boese')]);ruf='Wen sie anguckt, der macht die Augen zu. Der andere guckt böse!'}
@@ -412,19 +423,21 @@ function anzeige(){
   else{if(a){ag=true;const w=a.a==='hund'?'freundlich':'boese',m=miene(A,w);tg=kiGuckt?'Ich gucke!':m===w?(w==='boese'?'Böse gucken!':'Freundlich gucken!'):NAME[m]}else{const fr=naechstes(o=>FREUDE[o.a]&&o.t-G.t<3);if(fr){ag=true;tg=kiGuckt?'Ich gucke!':fr.a==='katze'?(fr.s[0]<0?'Schau zur Katze: links!':'Schau zur Katze: rechts!'):'Lächle die Laterne an!'}else if(kiGuckt)tg='Ich gucke!'}
     if(b&&!kiLenkt){al=true;const frei=[-1,0,1].filter(s=>!b.s.includes(s)),h=miene(1-A,'staunen');tl=zu(b)?'Warte auf die Lücke!':HOPP[b.a]?((b.t-G.t)/TEMPO[tempo][1]>(!allein&&(G.nebel>.2||G.blind>.2)?2.2:1.5)?(b.a==='rampe'?'Achtung, gleich eine Rampe!':'Achtung, gleich ein Rohr!'):h==='staunen'?'Brauen hoch: Hopp!':NAME[h]):b.a==='keks'?'Hol den Keks!':frei.includes(Math.round(G.x))?'Bleib so!':frei[0]===0?'In die Mitte!':frei.length>1?'Ausweichen!':frei[0]<0?'Nach links!':'Nach rechts!'}
     if(imDunkeln()||b?.blind&&b.t-G.t<3.3&&!b.fertig){if(!kiLenkt){if(b&&!zu(b)){const q=[-1,0,1].filter(s=>!b.s.includes(s)).sort((u,v)=>Math.abs(u-G.x)-Math.abs(v-G.x))[0];const wo=Ü(Math.abs(q-G.x)<.5?'Bleib so!':q<0?'Nach links!':q>0?'Nach rechts!':'In die Mitte!');tg=Ü(hand&&!allein?'Zusammen: {0}':'Ruf laut: {0}',wo);if(hand&&!allein)hz2=Ü('Augen zu! {0}',wo)}else tg='Du bist jetzt der Blick!';ag=al=true}else if(!a)tg='Du bist jetzt der Blick!';tl=hz2||'Augen zu! Hör hin!';if(a&&!kiGuckt){const w=miene(A,a.a==='hund'?'freundlich':'boese');ruf=w==='boese'?'Böse gucken!':w==='freundlich'?'Freundlich gucken!':NAME[w]}}
-    if(kiLenkt&&b&&b.a==='schrott'&&b.frage&&!b.gefragt){al=ag=true;tl=tg=b.s.length>1&&b.blind?(b.s.includes(1)?'Zeig nach links!':'Zeig nach rechts!'):'Links oder rechts?!';ruf=hand?'Links oder rechts?!':'Mina: Links oder rechts? Zeig mit dem Kopf!'}
+    if(kiLenkt&&b&&b.ruf&&!b.gefragt){al=ag=true;tg=zeigHin(b.hin);tl='Ich seh nichts! Wohin?';ruf=hand?'Einer zeigt den Weg, der andere fährt!':'Mina: Links oder rechts? Zeig mit dem Kopf!'}
+    else if(kiLenkt&&b&&b.a==='schrott'&&b.frage&&!b.gefragt){al=ag=true;tl=tg=b.s.length>1&&b.blind?(b.s.includes(1)?'Zeig nach links!':'Zeig nach rechts!'):'Links oder rechts?!';ruf=hand?'Links oder rechts?!':'Mina: Links oder rechts? Zeig mit dem Kopf!'}
     else if(b&&zu(b)&&((G.wand??={})[A]??=b.i)===b.i)ruf='Eine Wand! Einer guckt sie auf, der andere fährt durch!'
     else if(imDunkeln()&&!ruf&&G.blindBis-G.t>10.5)ruf=allein?'Lampen! Mina fährt blind. Zeig ihr den Weg!':hand?'Lampen! Wer lenkt, hält die Augen zu. Lenken geht nur zusammen!':'Lampen! Wer lenkt, macht die Augen zu. Der andere ruft!';
     else if(G.tauschT&&uhr-G.tauschT<3.2)ruf=G.tausch?(allein?'Jetzt lenkst du! Mina guckt.':'Jetzt lenkt der Fernseher! Mina guckt.'):(allein?'Mina lenkt wieder, du guckst.':'Mina lenkt wieder, der Fernseher guckt.');
     else if(!ruf)rede=G.rede.findLast?.(([t])=>G.t>=t&&G.t<t+3.4)?.[1]||''}
   // Nebel oder Motten vor Minas Nase: Die Ansage bekommt der andere und muss sie rufen
   const springt=b&&!z&&HOPP[b.a]&&(b.t-G.t)/TEMPO[tempo][1]<=1.5;if(springt&&!(G.nebel>.2||G.blind>.2))b.gesagt=true; // wer „Hopp!“ schon liest, behält es
-  if(!BAHN().mit&&!allein&&b&&!zu(b)&&!z&&!b.gesagt&&!imDunkeln()&&!b.blind&&(G.nebel>.2||G.blind>.2)){if(hand){if(!HOPP[b.a])tg=tl=Ü('Zusammen: {0}',Ü(tl));ag=true;if(!ruf)ruf='Lenken geht jetzt nur zusammen!'}else{tg=Ü('Ruf laut: {0}',Ü(tl));ag=true;tl='Ich seh nichts! Wohin?';if(!ruf)ruf='Einer sagt an, der andere fährt!'}}
+  if(!BAHN().mit&&!allein&&b&&!zu(b)&&!z&&!b.gesagt&&!imDunkeln()&&!b.blind&&(G.nebel>.2||G.blind>.2)){if(hand&&b.ruf){const da=recht(A)===b.hin;ag=true;al=da;tg=da?'Bleib so!':zeigHin(b.hin);tl=da?b.hin<0?'Nach links!':'Nach rechts!':'Ich seh nichts! Wohin?';if(!ruf)ruf='Einer zeigt den Weg, der andere fährt!'}
+    else if(hand){if(!HOPP[b.a])tg=tl=Ü('Zusammen: {0}',Ü(tl));ag=true;if(!ruf)ruf='Lenken geht jetzt nur zusammen!'}else{tg=Ü('Ruf laut: {0}',Ü(tl));ag=true;tl='Ich seh nichts! Wohin?';if(!ruf)ruf='Einer sagt an, der andere fährt!'}}
   if(G.zu){tg=tl=ruf='';ag=al=false;rede=G.schlaf>1.4?BAHN().psst:'';T=null}if(G.ziel)rede='';if(G.anlauf>0){rede='';ruf=String(Math.ceil(G.anlauf))}
   let t0=T?T[0]:A?tl:tg,t1=T?T[1]:A?tg:tl;const an0=T&&!z?ag:A?al:ag,an1=T&&!z?al:A?ag:al;
   if(sagtAn()&&(!z||T)&&!G.zu&&!(G.anlauf>0)&&!(G.nebel>.2||G.blind>.2||imDunkeln()||b?.blind)){const x=[t0,t1],tun=[an0,an1];[t0,t1]=[0,1].map(i=>tun[1-i]&&x[1-i]&&x[1-i]!=='Bleib so!'?Ü('Sag an: {0}',Ü(x[1-i])):tun[i]?'Hör zu!':x[i]);if(!ruf&&G.t<4.5)ruf='Bei euch steht jetzt, was der andere tun soll. Sagt es an!'}
   if(!ruf)ruf=rede;$('ruf').classList.toggle('rede',!!rede&&ruf===rede);
-  setze($('w0').querySelector('p'),t0);setze($('w1').querySelector('p'),t1);$('w0').classList.toggle('tun',an0);$('w1').classList.toggle('tun',an1);[0,1].forEach(i=>$('w'+i).classList.toggle('gut',!!G.zus[i]||(i===A&&G.strahl>.9&&!z)));
+  sage(0,t0);sage(1,t1);$('w0').classList.toggle('tun',an0);$('w1').classList.toggle('tun',an1);[0,1].forEach(i=>$('w'+i).classList.toggle('gut',!!G.zus[i]||(i===A&&G.strahl>.9&&!z)));
   setze($('ruf'),ruf);{const z=G.punkte.toLocaleString(Sprache()),e=$('punkte');if(e.textContent!==z)e.textContent=z};{const z=G.kette>1?Ü('Kette: {0}',G.kette):'',e=$('kette');if(e.textContent!==z)e.textContent=z}$('signal').querySelector('i i').style.transform=`scaleX(${G.signal/100})`;
 }
 /* Was auf dem Koffer steht, liest nur einer. Der andere muss es hören */
@@ -594,7 +607,7 @@ function herzAnzeige(){
     else if(P==='letztes'){const l=hz.l.at(-1);an[i]=!ki;T[i]=ki?(l.heb&&hz.nah?(tasten?'Ich mach mit!':'Ich blinzel mit dir!'):'Ich schau mit!'):!l.heb?(hz.da?.[i]?'Dranbleiben!':tasten?'Steuer zum Licht ganz oben!':'Schau das Licht ganz oben an!'):hz.nah?(tasten?'Zusammen loslassen!':'Zusammen blinzeln!'):'Tragt es zusammen nach unten!'}}
   if(!ruf&&P==='letztes'){const l=hz.l.at(-1);ruf=l.heb&&hz.nah?(allein?'Jetzt! Mina macht mit.':'Zählt laut an: drei, zwei, eins!'):!l.heb?(allein?'Mina schaut mit. Zusammen hebt es ab.':'Nur wenn ihr beide hinschaut, hebt es ab.'):''}
   if(P==='start')ruf='Zauberin: „Jeder eine Hälfte. Nur so wird es ein Herz.“';
-  if(P==='vor'||P==='nach')ruf='';[0,1].forEach(i=>{const e=$('w'+i);setze(e.querySelector('p'),T[i]);e.classList.toggle('tun',an[i]);e.classList.toggle('gut',P==='herz'||P==='haelften'&&!meine(i).length||P==='letztes'&&!!hz.da?.[i])});
+  if(P==='vor'||P==='nach')ruf='';[0,1].forEach(i=>{const e=$('w'+i);sage(i,T[i]);e.classList.toggle('tun',an[i]);e.classList.toggle('gut',P==='herz'||P==='haelften'&&!meine(i).length||P==='letztes'&&!!hz.da?.[i])});
   $('ruf').classList.toggle('rede',/„/.test(ruf));setze($('ruf'),ruf)}
 /* Unter den Gesichtern im Hochformat: zwei Kabel, dazwischen wächst dasselbe Herz */
 function herzBand(g,W,H){
@@ -687,14 +700,15 @@ function duMale(g){const t=uhr,r=du.r,a=du.art,ph=du.phase,lauf=ph==='lauf',F=[z
   // Mach es nach: das Vorbild in der Mitte, darunter läuft die Zeit
   if(a==='nach'&&lauf&&r.pose){const w=r.pose;E(g,'#0b0712',128,128,19);if(w==='links'||w==='rechts'){const k=w==='links'?-1:1;E(g,'#67bfa6',128,128,16);P(g,'#0b0712',[128+k*10,128,128-k*4,118,128-k*4,138])}else gesichtchen(g,w,128,128,16);const q=clamp(1-r.zugT/(r.frist||3));R(g,'#0b0712',96,152,64,6);R(g,q<.3?'#f0443c':'#fbd28a',97,153,62*q,4)}
   for(const q of G.funken){g.globalAlpha=clamp(q.l*2);R(g,q.c,q.x,q.y,2,2)}g.globalAlpha=1;Bilder.raster(g,256,192)}
-function duAnzeige(){const r=du.r,a=du.art,P=du.phase,cam=!hatTasten(),T=['',''],an=[false,false];let ruf='';$('punkte').textContent='';$('kette').textContent='';
+function duAnzeige(){const r=du.r,a=du.art,P=du.phase,cam=!hatTasten(),T=['',''],an=[false,false];let ruf='';$('punkte').textContent='';$('kette').textContent='';const davor=()=>{T[r.vor]='Mach etwas vor!';T[1-r.vor]='Mach es nach!'};
   if(P==='aus')ruf=du.satz;else if(P==='vor'){const probe=a==='blinzeln'&&!(r.probe[0]&&r.probe[1]);
     ruf=du.t<1.5?Ü({blinzeln:'Runde {0}: Nicht blinzeln!',lachen:'Runde {0}: Nicht lachen!',nach:'Runde {0}: Mach es nach!',zieh:'Runde {0}: Zieh!'}[a],du.nr+1):probe?'Blinzelt beide einmal zur Probe.':{blinzeln:'Augen auf! Wer zuerst blinzelt oder wegschaut, verliert.',lachen:'Wer zuerst lächelt, verliert. Grimassen sind erlaubt.',nach:'Einer macht ein Gesicht vor, der andere macht es nach. Es wird immer schneller.',zieh:'Drückt „Augen zu“, sobald das Auge blinzelt. Zu früh verliert.'}[a];
-    if(a==='blinzeln')for(const i of[0,1]){T[i]=r.probe[i]?'Augen auf!':'Einmal blinzeln!';an[i]=!r.probe[i]}}
+    if(a==='blinzeln')for(const i of[0,1]){T[i]=r.probe[i]?'Augen auf!':'Einmal blinzeln!';an[i]=!r.probe[i]}else if(a==='nach')davor();else T[0]=T[1]=a==='zieh'?'Warte auf das Auge!':'Bleib ernst!'}
   else if(a==='blinzeln'){T[0]=T[1]='Augen auf!';an[0]=an[1]=true}else if(a==='lachen'){T[0]=T[1]='Bleib ernst!';an[0]=an[1]=true}
   else if(a==='zieh'){T[0]=T[1]=du.t>=r.T?'Jetzt!':'Warte auf das Auge!';an[0]=an[1]=du.t>=r.T}
-  else{const v=r.vor;T[v]=r.pose?'':r.zugT<0?'':'Mach etwas vor!';T[1-v]=r.pose?duPose(r.pose):'';an[v]=!r.pose&&r.zugT>=0;an[1-v]=!!r.pose;ruf=r.zugT<0?'':r.pose?Ü('{0} macht nach!',duName(1-v)):Ü('{0} macht vor!',duName(v))}
-  [0,1].forEach(i=>{const e=$('w'+i);setze(e.querySelector('p'),T[i]);e.classList.toggle('tun',an[i]);e.classList.toggle('gut',P==='aus'&&(r.aus===2||r.aus===1-i))});$('ruf').classList.remove('rede');setze($('ruf'),ruf)}
+  else{const v=r.vor;if(r.pose){T[v]='';T[1-v]=duPose(r.pose)}else davor();an[v]=!r.pose&&r.zugT>=0;an[1-v]=!!r.pose;ruf=r.zugT<0?'':r.pose?Ü('{0} macht nach!',duName(1-v)):Ü('{0} macht vor!',duName(v))}
+  // Wer gerade nichts zu tun hat, sieht seinen Stand
+  [0,1].forEach(i=>{const e=$('w'+i);sage(i,T[i]||`${duName(i)}: ${du.pkt[i]}`);e.classList.toggle('tun',an[i]);e.classList.toggle('gut',P==='aus'&&(r.aus===2||r.aus===1-i))});$('ruf').classList.remove('rede');setze($('ruf'),ruf)}
 function duBand(g,W,H){for(const i of[0,1])for(let k=0;k<3;k++){const x=i?W*.75-k*16+16:W*.25+k*16-16;E(g,'#0b0712',x,H*.5,7);E(g,du.pkt[i]>k?'#fbd28a':'#3a1c48',x,H*.5,5)}E(g,'#fff3cf',W/2,H*.5,9,6*du.lid+.5);E(g,'#b3202f',W/2,H*.5,3.6*du.lid);Bilder.raster(g,W,H)}
 /* Gewertet wird nur, was zwei zusammen können: gemeinsam geschafft, gleichzeitig geguckt, hin und her gespielt. Wer von beiden schlechter war, steht nirgends */
 // Beim Koffer muss der andere erst zuhören, da gilt auch noch eine Sekunde als gleichzeitig (G.fix)
@@ -722,7 +736,7 @@ function heim(solo){const n=[0,1,2].reduce((s,i)=>s+kabel(i),0),k=el('div','','k
   const p=el('p','','regel');p.textContent=n>8?Ü('Alle neun Kabel stecken. Mehr passen an keinen Fernseher.'):Ü('Kabel: {0} von 9. Die Nächte laufen nicht weg.',n);
   karte([el('h2','Drei Nächte'),el('p','Drei Nächte, drei Fahrten. Das Auge schläft, die Lampen sind aus, am Bahnhof brennt Licht. Mina: „Und morgen?“'),el('p','Fernseher: „Morgen senden wir wieder. Gleiche Welle.“'),k,p],[Ü('Weiter: {0}',Ü(BAHNEN[hin].name)),()=>auftakt(solo,hin)],['Zum Zelt',()=>herzKarte(solo),1],['Zum Titel',titel,1]);$('karte').classList.add('ziel')}
 /* Pause und Ton sitzen im Spiel rechts oben im Bild, auf den Karten am Rand */
-const platz=()=>{const b=$('bild'),k=$('knoepfe');k.style.setProperty('--r',$('karte').hidden?Math.max(0,innerWidth-b.offsetLeft-b.offsetWidth)+'px':'0px');k.style.top=$('karte').hidden?`calc(${Math.max(0,b.offsetTop)+4}px + env(safe-area-inset-top))`:''};
+const platz=()=>{const b=$('bild'),k=$('knoepfe');schmal=b.clientWidth<b.clientHeight*1.15;k.style.setProperty('--r',$('karte').hidden?Math.max(0,innerWidth-b.offsetLeft-b.offsetWidth)+'px':'0px');k.style.top=$('karte').hidden?`calc(${Math.max(0,b.offsetTop)+4}px + env(safe-area-inset-top))`:''};
 addEventListener('resize',platz);new MutationObserver(platz).observe($('karte'),{attributes:true,attributeFilter:['hidden']});
 $('halt').onclick=anhalten;/* App gewechselt: Pause, und die Kamera geht wirklich aus. Wer schon eingerichtet ist, bekommt sie beim Zurückkommen wieder. Mitten im Einrichten geht es zum Titel */
 let kamRuht=false,kamHolt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){anhalten();if(Z.modus==='kamera'||kamHolt){if(sitzt){kamRuht=true;Zwei.stopp()}else titel()}}else{if(!pause)wach();if(kamRuht){kamRuht=false;kamHolt++;Zwei.kamera().catch(()=>Z.beiEnde?.()).finally(()=>kamHolt--)}}});

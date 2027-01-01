@@ -113,6 +113,7 @@ S.halde={bg(g){himmel(g,'#0b0712','#1a1f45','#5a2a5a','#b04e5e');sterne(g,60,80)
   for(let i=0;i<120;i++){const x=hash(i)*W,y=125+hash(i+7)*60,s=3+hash(i+3)*10,c=['#2b2730','#4a4450','#5a2a5a','#7a4a3a','#0e2a33','#756c76'][i%6];
     g.save();g.translate(x,y);g.rotate(hash(i+20)*3);if(i%5==0){L(g,c,2,[-s,0,0,-s/2,s,0])}else if(i%7==0){E(g,c,0,0,s*.7);E(g,'#170d22',0,0,s*.35)}else{R(g,c,-s/2,-s/2,s,s*.7);R(g,'#ffffff18',-s/2,-s/2,s,1)}g.restore()}},
  fg(g,t,p){rauch(g,40,70,t,'#5a2a5a');schlot(g,216,112,60,t,p.ruht?.12:1);if(p.stern){glow(g,92,30,24,'#fff3cf',.7);L(g,'#fff3cf',1,[85,30,99,30]);L(g,'#fff3cf',1,[92,23,92,37]);E(g,'#fff3cf',92,30,1.8)}
+  besuch(g,t,p,206,118,.24);
   glow(g,142,118,70,'#67bfa6',p.an?.55+.1*Math.sin(t*9):.05);
   if(p.an)fernseher(g,112,86,60,50,t,p);else{fernseher(g,112,86,60,50,2,p);R(g,'#08161c',119,94,34,32)}
   P(g,'#170d22',[96,140,120,132,170,135,196,142,186,150,100,150]);
@@ -350,6 +351,8 @@ S.karte={bg(g){R(g,rad(g,128,96,160,'#1a1f45','#170d22','#0b0712'),0,0,W,H);ster
 const schrift=(g,t,x,y,c,n=13,breit=180)=>{t=Ü(t);g.font=`bold ${n}px monospace`;g.textAlign='center';
   if(Sprache()!=='de'&&breit){let w=g.measureText(t).width;while(w>breit&&n>8){n--;g.font=`bold ${n}px monospace`;w=g.measureText(t).width}if(breit===180)x=Math.max(38+w/2,Math.min(218-w/2,x))}
   g.fillStyle='#0b0712';g.fillText(t,x+1,y+1);g.fillStyle=c;g.fillText(t,x,y)};
+/* Abendbesuch für alle, die mitten im Kampf mutig waren: ganz klein unten am Weg, mit einem Schein um sich (p.besuch) */
+const besuch=(g,t,p,x,y,s)=>{const w=p.besuch;if(!w)return;glow(g,x,y+4,26,'#fbd28a',.55+.1*Math.sin(t*2));g.save();g.beginPath();g.rect(x-22,y-30,44,52);g.clip();gast(g,w,t,{zeichen:{bruecke:'will',laterne:'muede',sender:'lacht'}[w]},x,y,s);g.restore()};
 const gast=(g,wer,t,p,x,y,s,r=0)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.translate(-128,-90);S[wer].fg(g,t,{hp:.2,hit:0,talk:p.talk||0,steer:0,zeichen:p.zeichen,klein:p.zeichen});g.restore()};
 /* Im Finale schauen die Freunde durch einen hellen Kreis herein: p.freund={n,z,k} */
 const FREUNDE={tor:[128,90,.62],laterne:[128,88,.62],sender:[128,84,.66]};
@@ -617,6 +620,7 @@ S.heim={bg(g){R(g,lin(g,0,0,0,160,'#241333','#3a1c48','#5a2a5a'),0,0,W,160);for(
   g.save();g.beginPath();g.rect(40,10,176,118);g.clip();
   schlot(g,186,100,52,t,.1);for(let i=0;i<2;i++){const k=(t*.12+i*.5)%1,q=3+k*3,u=198+k*10,v=40-k*16;g.globalAlpha=.7*(1-k);R(g,'#d8cdc6',u,v,q,1);R(g,'#d8cdc6',u,v+q*.8,q,1);L(g,'#d8cdc6',1,[u+q,v,u,v+q*.8])}g.globalAlpha=1;
   if(p.stern){const f=.75+.25*Math.sin(t*2.1);glow(g,64,26,24,'#fff3cf',.75*f);L(g,'#fff3cf',1,[57,26,71,26]);L(g,'#fff3cf',1,[64,19,64,33]);E(g,'#fff3cf',64,26,2)}
+  besuch(g,t,p,64,100,.2);
   // Die Spiegelung: der Fernseher von vorn in der Scheibe, durchscheinend vor der Halde. Das Gesicht ist deins
   glow(g,104,60,44,'#67bfa6',.4);g.save();g.globalAlpha=.6+.05*Math.sin(t*1.7);g.translate(128,0);g.scale(-1,1);g.translate(-128,0);selbst(g,112,36,66,52,p.F||LEER,t,true);g.restore();g.globalAlpha=.16;P(g,'#fff3cf',[96,36,108,36,88,88,78,88]);P(g,'#fff3cf',[120,36,125,36,105,88,100,88]);g.globalAlpha=1;
   g.globalAlpha=.09;P(g,'#b4e6c6',[60,10,90,10,52,128,40,128]);P(g,'#b4e6c6',[196,10,206,10,178,128,170,128]);g.globalAlpha=1;g.restore();

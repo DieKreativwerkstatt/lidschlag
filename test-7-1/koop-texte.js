@@ -1452,3 +1452,7 @@ for(const[d,...u]of [
 ["{0} hat dafür den wärmeren Blick.", "{0} has the warmer gaze, though.", "{0} a le regard le plus chaleureux, en revanche.", "{0} heeft wel de warmere blik.", "Za to cieplejsze spojrzenie ma: {0}.", "{0} are, în schimb, privirea mai caldă.", "{0} in compenso ha lo sguardo più caldo.", "{0}, eso sí, tiene la mirada más cálida.", "{0}, em troca, tem o olhar mais caloroso."],
 ["Unentschieden. Zuerst geblinzelt hat das Auge.", "A draw. The first to blink was the Eye.", "Égalité. Le premier à cligner, c'était l'Œil.", "Gelijkspel. Het Oog knipperde als eerste.", "Remis. Pierwsze mrugnęło Oko.", "Egalitate. Primul a clipit Ochiul.", "Pareggio. Il primo a battere le ciglia è stato l'Occhio.", "Empate. El primero en parpadear fue el Ojo.", "Empate. O primeiro a piscar foi o Olho."]
 ])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>TEXTE[k][d]=u[i]);
+/* 7.1: der erste Zuruf in der ersten Nacht */
+for(const[d,...u]of [
+["Einer zeigt den Weg, der andere fährt!","One shows the way, the other drives!","L'un montre le chemin, l'autre conduit !","De een wijst de weg, de ander stuurt!","Jedno wskazuje drogę, drugie jedzie!","Unul arată drumul, celălalt conduce!","Uno indica la strada, l'altro guida!","¡Uno señala el camino, el otro conduce!","Um mostra o caminho, o outro conduz!"]
+])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>TEXTE[k][d]=u[i]);
