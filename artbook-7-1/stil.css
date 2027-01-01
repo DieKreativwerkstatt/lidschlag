@@ -1,0 +1,49 @@
+/* Linie 9: Farben wie im Spiel, oben das Schild, in der Mitte die Scheibe, unten Text und Haltewunsch */
+:root{color-scheme:dark;--kopf:calc(100px + env(safe-area-inset-top,0px));--unten:258px;--creme:#fff3cf;--glut:#f0a062;--gold:#fbd28a;--nacht:#0b0712}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--nacht)}
+body{position:fixed;inset:0;color:var(--creme);font:22px/1.15 VT323,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+canvas{display:block;image-rendering:pixelated}button{font:400 21px/1 'Jersey 15',monospace;color:var(--creme);border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,.scheibe:focus-visible{outline:3px solid var(--glut);outline-offset:3px}
+#wand{position:absolute;inset:0}
+/* Kopf: Leuchtschild und Linienplan */
+#kopf{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;z-index:3}
+#schildkasten{display:flex;align-items:center;height:36px;background:#120a06;border:2px solid #2b2730;box-shadow:inset 0 0 14px #000;padding:0 10px;overflow:hidden}
+#schildkasten b{font:400 21px/1 'Jersey 15',monospace;color:#120a06;background:var(--glut);padding:3px 7px 4px;margin-right:10px;flex:none}#schild{font:400 21px/1 'Jersey 15',monospace;color:var(--glut);text-shadow:0 0 8px #f0a06299;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em}
+#linie{position:relative;display:flex;margin:0 -2px}#linie::before{content:'';position:absolute;left:5%;right:5%;top:50%;height:2px;margin-top:-1px;background:#4a4450}
+#linie button{position:relative;flex:1;min-width:0;height:44px;padding:0;background:none;display:grid;place-items:center}#linie i{width:10px;height:10px;background:#170d22;box-shadow:0 0 0 2px #756c76}#linie .halb i{background:#7a4a3a}#linie .hell i{background:var(--gold);box-shadow:0 0 0 2px #7a4a3a,0 0 12px #fbd28acc}#linie [aria-current] i{width:16px;height:16px;box-shadow:0 0 0 3px var(--creme)}
+/* Die Scheibe */
+#rahmen{position:absolute;left:10px;right:10px;top:var(--kopf);bottom:calc(var(--unten) + env(safe-area-inset-bottom,0px));overflow:hidden;background:#0b0712;border:5px solid #241333;outline:3px solid #0b0712;box-shadow:0 0 0 7px #2b2730,0 14px 0 4px #0006;border-radius:14px}
+#aussen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden}.unterwegs #aussen,.nurmusik #aussen{visibility:visible}.voll:not(.unterwegs):not(.nurmusik) #aussen{visibility:hidden}
+#scheiben{position:absolute;inset:0;display:grid;will-change:transform}#scheiben.vier{grid-template:1fr 1fr/1fr 1fr;gap:5px;background:#241333}#scheiben.drei{grid-template-rows:1fr 1fr 1fr;gap:5px;background:#241333}
+.scheibe{position:relative;overflow:hidden;min-width:0;min-height:0;touch-action:none;cursor:default;background:#0b0712}.scheibe:focus-visible{outline-offset:-6px}.scheibe canvas{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#rahmen::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#fff0 24%,#b4e6c60d 24% 33%,#fff0 33% 38%,#b4e6c60a 38% 41%,#fff0 41%)}
+/* Unten */
+#unten{position:absolute;left:0;right:0;bottom:0;height:calc(var(--unten) + env(safe-area-inset-bottom,0px));padding:20px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:space-between;z-index:3;touch-action:none}
+#text{min-height:0;overflow:hidden;text-wrap:pretty}#text p{margin:0}#satz{font:400 25px/1.1 'Jersey 15',monospace;color:var(--gold)}#satz.leise{color:var(--creme)}#rand{margin-top:6px!important;font-size:22px}#mache{margin-top:7px!important;font-size:17px;line-height:1.1;color:#a79ca0}
+@media(prefers-reduced-motion:no-preference){#text.neu p{animation:kommt .9s steps(8) both}#text.neu #rand{animation-delay:.9s}#text.neu #mache{animation-delay:2s}}@keyframes kommt{from{opacity:0}}
+#knoepfe{display:flex;align-items:center;gap:8px}#knoepfe button{height:48px;min-width:48px;padding:0;background:#170d22cc;display:grid;place-items:center}#knoepfe svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6}#ton[aria-pressed=false]{opacity:.45}
+#weiter{flex:1;display:flex!important;align-items:center;justify-content:center;gap:11px;background:#3a1c48!important;box-shadow:inset 0 -4px 0 #0006;font-size:23px}#weiter i{width:20px;height:20px;border-radius:50%;background:#6e1424;box-shadow:inset 0 -3px 0 #0005,0 0 0 2px #170d22}#weiter.reif{background:#6e1424!important}#weiter.reif i{background:#f0443c;box-shadow:0 0 14px #f0443c}
+.unterwegs #knoepfe button,.unterwegs #linie{pointer-events:none}.unterwegs #weiter{opacity:.55}
+/* Draußen: erster und letzter Halt füllen den ganzen Schirm */
+.voll #rahmen{left:0;right:0;top:0;bottom:0;border:0;outline:0;border-radius:0;box-shadow:none}.voll #rahmen::after{display:none}body[data-halt='0'].voll:not(.nurmusik) #rahmen{top:calc(36px + env(safe-area-inset-top,0px));bottom:calc(var(--unten) - 8px + env(safe-area-inset-bottom,0px))}.voll #unten{background:linear-gradient(#0b071200,#0b0712d9 34%,#0b0712f2);padding-top:54px;height:calc(var(--unten) + 44px + env(safe-area-inset-bottom,0px))}.voll #kopf{background:linear-gradient(#0b0712cc,#0b071200)}
+#titel{position:absolute;left:0;right:0;top:calc(var(--kopf) + 6px);text-align:center;z-index:2;pointer-events:none;display:none;margin:0;font-weight:400}body[data-halt='0']:not(.unterwegs):not(.nurmusik) #titel{display:block}
+#titel span{display:block;font:400 clamp(30px,9.4vw,64px)/1.05 Sixtyfour,monospace;text-transform:uppercase;letter-spacing:-.02em;color:#fffbe8;text-shadow:-3px 0 #f0443ccc,3px 0 #35d0e0cc,0 4px 0 #0b0712,0 0 18px #0b0712}#titel small{display:inline-block;margin-top:10px;padding:3px 10px 5px;background:var(--glut);color:#241333;font:400 clamp(20px,5.4vw,30px)/1 'Jersey 15',monospace;transform:rotate(-1.6deg)}
+#scheiben .stadt{position:absolute;left:0;top:0}
+/* Nur Musik: das Licht geht aus, draußen zieht die Stadt vorbei */
+.nurmusik :is(#kopf,#unten,#scheiben){visibility:hidden}.nurmusik #rahmen{left:10px;right:10px;top:calc(40px + env(safe-area-inset-top,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));border:5px solid #241333;border-radius:14px;box-shadow:0 0 0 7px #2b2730}#musikaus{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:5;height:48px;padding:0 22px;background:#170d22cc;color:#d8cdc6}
+/* Einstellungen */
+dialog{width:min(92vw,440px);max-height:88vh;overflow:auto;padding:18px;border:3px solid #5a2a5a;background:#241333;color:var(--creme)}dialog::backdrop{background:#0b0712cc}dialog h2{margin:0 0 12px;font:400 28px/1 'Jersey 15',monospace;color:var(--gold)}dialog button{display:block;width:100%;min-height:48px;margin:0 0 8px;padding:8px 12px;background:#5a2a5a;box-shadow:inset 0 -4px 0 #0005;text-align:left}dialog #einstZu{background:var(--glut);color:#241333;text-align:center}#ruhe::before{content:'';display:inline-block;width:16px;height:16px;margin-right:10px;border:3px solid currentColor;vertical-align:-4px}#ruhe[aria-pressed=true]::before{background:var(--glut);box-shadow:inset 0 0 0 2px #5a2a5a}
+#sprachen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}#sprachen button{margin:0;padding:6px 2px;text-align:center;font-size:18px;min-height:44px;background:#3a1c48}#sprachen [aria-pressed=true]{background:#67bfa6;color:#241333}dialog .wege{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0}dialog a{color:#b4e6c6;padding:10px 0;font-size:21px}
+/* Kleine Handys */
+@media(max-height:700px) and (orientation:portrait){:root{--unten:236px}#satz{font-size:22px}#rand{font-size:19px}#mache{font-size:15px}#unten{padding-top:16px}}
+/* Quer und Computer: Scheibe links, Text rechts */
+@media(min-aspect-ratio:1/1){:root{--rechts:clamp(250px,32vw,460px)}#rahmen{right:calc(var(--rechts) + 14px + env(safe-area-inset-right,0px));left:calc(14px + env(safe-area-inset-left,0px));bottom:16px}#unten{left:auto;width:calc(var(--rechts) + env(safe-area-inset-right,0px));top:var(--kopf);height:auto!important;padding:8px 14px 16px 12px}
+ .voll #rahmen,body[data-halt='0'].voll:not(.nurmusik) #rahmen{left:0;right:0;top:0;bottom:0}.voll #unten{background:linear-gradient(90deg,#0b071200,#0b0712d9 30%);padding:60px 18px 16px 60px;width:calc(var(--rechts) + 70px)}#scheiben.drei{grid-template:1fr 1fr/1fr 1fr}#scheiben.drei .scheibe:first-child{grid-column:1/-1}#titel{right:var(--rechts)}#titel span{font-size:clamp(28px,5.4vw,84px)}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){:root{--kopf:58px}#kopf{display:flex;gap:10px;align-items:center;padding-top:6px}#schildkasten{flex:0 0 46%}#linie{flex:1}#satz{font-size:21px}#rand{font-size:19px}#mache{font-size:15px}#knoepfe{gap:4px}#knoepfe button{min-width:42px}#weiter{font-size:18px;gap:6px}#weiter i{width:12px;height:12px}}
+@media(min-width:1000px) and (min-height:640px){#satz{font-size:34px}#rand{font-size:29px;margin-top:12px!important}#mache{font-size:21px;margin-top:16px!important}#unten{padding-top:24px}}
+/* quer: die Haltegriffe hängen über dem Text, nicht darin */
+@media(min-aspect-ratio:1/1){body:not(.voll) #unten{padding-top:calc(5vmin + 12px)}}
+/* ganz kleine Handys: Das Schild bleibt ganz lesbar, quer entfällt die kleinste Zeile */
+@media(max-width:359px){#schildkasten{padding:0 6px}#schildkasten b{margin-right:6px}#schild{font-size:17px;letter-spacing:0}}
+@media(min-aspect-ratio:1/1) and (max-height:340px){#schildkasten{flex-basis:54%;padding:0 6px}#schildkasten b{margin-right:6px}#schild{font-size:17px;letter-spacing:0}#mache{display:none}.voll #unten{padding-top:22px}}
