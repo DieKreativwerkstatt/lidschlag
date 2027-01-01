@@ -189,11 +189,15 @@ S.bruecke={bg(g){himmel(g,'#1a1f45','#2c3a74','#83395f','#f0a062');werk(g,110,60
   E(g,'#b3202f',x,66+y,25,15);E(g,'#b3202f',x,54+y,21,14);E(g,'#d9735a',x-3,47+y,14,7);E(g,'#b3202f',x-21,80+y,6,14);E(g,'#b3202f',x+21,80+y,6,14);
   for(let i=0;i<4;i++)L(g,'#6e1424',1,[x-20+i,56+i*6+y,x,60+i*6+y,x+20-i,55+i*6+y]);
   // Brille
-  for(const s of[-1,1]){P(g,'#14444c',[x+s*2,84+y,x+s*19,79+y,x+s*17,95+y,x+s*6,96+y]);P(g,'#b4e6c6',[x+s*4,86+y,x+s*16,82+y,x+s*15,93+y,x+s*7,94+y]);
-   E(g,'#0b0712',x+s*10+p.steer*2,89+y,2,a>.4?2.2:3);L(g,'#6e1424',2,[x+s*4,80+y-(1-a)*3,x+s*16,75+y+(1-a)*3]);E(g,'#d9735a',x+s*13,101+y,4,2.5)}
+  const Z=p.zeichen,gy=Z==='brille'?9:0; // Körperzeichen: will (Hand auf), stempel (Stempel oben), brille (auf der Nasenspitze)
+  for(const s of[-1,1]){if(gy){E(g,'#fff3cf',x+s*10,86+y,5.5,5);L(g,'#6e1424',2,[x+s*4,74+y,x+s*16,73+y])}
+   P(g,'#14444c',[x+s*2,84+y+gy,x+s*19,79+y+gy,x+s*17,95+y+gy,x+s*6,96+y+gy]);P(g,Z==='stempel'?'#f0443c':'#b4e6c6',[x+s*4,86+y+gy,x+s*16,82+y+gy,x+s*15,93+y+gy,x+s*7,94+y+gy]);
+   E(g,'#0b0712',x+s*10+p.steer*2,(gy?86:89)+y,2,a>.4||Z?2.2:3);if(!gy)L(g,'#6e1424',2,Z==='stempel'?[x+s*3,84+y,x+s*17,75+y]:Z==='will'?[x+s*4,77+y,x+s*16,76+y]:[x+s*4,80+y-(1-a)*3,x+s*16,75+y+(1-a)*3]);E(g,'#d9735a',x+s*13,101+y+gy*.4,4,2.5)}
   if(p.weg)for(const s of[-1,1]){P(g,'#f0a062',[x+s*4,86+y,x+s*16,82+y,x+s*15,93+y,x+s*7,94+y]);L(g,'#6e1424',1.4,[x+s*5,92+y,x+s*15,91+y])}
   P(g,'#d9735a',[x,90+y,x-3,101+y,x+3,101+y]);
-  const m=mix(-3,5,1-a);g.strokeStyle='#b3202f';g.lineWidth=3;g.beginPath();g.moveTo(x-9,107+y);g.quadraticCurveTo(x,107+m+y,x+9,107+y);g.stroke();if(p.talk>.2)E(g,'#6e1424',x,108+m*.4+y,5,p.talk*4);
+  const m=Z==='will'?7:Z==='stempel'?-5:mix(-3,5,1-a);if(Z==='brille'){E(g,'#6e1424',x,110+y,4,5)}else{g.strokeStyle='#b3202f';g.lineWidth=3;g.beginPath();g.moveTo(x-9,107+y+(Z==='brille'?3:0));g.quadraticCurveTo(x,107+m+y,x+9,107+y);g.stroke()}if(p.talk>.2&&!Z)E(g,'#6e1424',x,108+m*.4+y,5,p.talk*4);
+  if(Z==='will'){glow(g,x,134+y,26,'#fbd28a',.7);L(g,'#83395f',7,[x+30,140+y,x+14,142+y]);E(g,'#f0a062',x,140+y,14,5);for(let i=0;i<4;i++)R(g,'#f0a062',x-12+i*6,133+y,4,6);R(g,'#f0a062',x+12,137+y,6,3);for(const[u,v]of[[-4,-10],[6,-14],[1,-20]])R(g,'#fff3cf',x+u,128+y+v+Math.sin(t*5+u)*1.5,2,2)}
+  if(Z==='stempel'){const w=Math.sin(t*9)*2;glow(g,x+44,58+y,26,'#f0443c',.7);L(g,'#83395f',7,[x+34,128+y,x+44,86+y+w]);E(g,'#f0a062',x+44,82+y+w,5,5);R(g,'#7a4a3a',x+41,58+y+w,6,22);R(g,'#b3202f',x+33,46+y+w,22,13);R(g,'#fbd28a',x+33,57+y+w,22,2)}
   R(g,'#ffffff14',62,46,20,104);R(g,'#ffffff10',90,46,6,104);
   R(g,lin(g,0,150,0,170,'#a79ca0','#4a4450'),50,150,156,12);
   R(g,'#fbd28a',92,154,72,20);R(g,'#170d22',94,156,68,16);g.fillStyle='#fbd28a';g.font='bold 13px monospace';g.textAlign='center';{const z=Ü('ZOLL');let n=13;while(g.measureText(z).width>64&&n>7)g.font=`bold ${--n}px monospace`;g.fillText(z,128,169)}
@@ -207,7 +211,7 @@ S.laterne={bg(g){himmel(g,'#08161c','#0e2a33','#14444c','#1f666a');
   P(g,lin(g,x-50,0,x+50,0,'#756c76','#4a4450','#170d22'),[x-20,y-38,x+20,y-38,x+50,y-6,x+50,y+4,x-50,y+4,x-50,y-6]);
   R(g,'#a79ca0',x-50,y-6,100,2);E(g,'#170d22',x,y+6,50,47);E(g,'#756c76',x,y+6,47,44);E(g,'#2b2730',x,y+7,45,42);
   {const Z=p.zeichen; // wach, muede, blickL, blickR
-  augeGross(g,x,y+8,40,{bx:Z==='blickL'?-1.05:Z==='blickR'?1.05:p.steer*.6+Math.sin(t*.7)*.12,by:Z?.1:.35,lid:Z==='muede'?.34+Math.sin(t*1.6)*.07:Z?1:p.augelid??clamp(.55+a*.45+Math.sin(t*3)*.03),t,pup:Z==='wach'?.45:1,iris:Z==='wach'?['#fbd28a','#f0443c','#b3202f','#241333']:['#fff3cf','#fbd28a','#d9735a','#6e1424']});
+  augeGross(g,x,y+8,40,{bx:Z==='blickL'?-1.05:Z==='blickR'?1.05:p.steer*.6+Math.sin(t*.7)*.12,by:Z?.1:.35,lid:Z==='muede'?.34+Math.sin(t*1.6)*.07:Z?1:p.augelid??clamp(.55+a*.45+Math.sin(t*3)*.03),t,pup:Z==='wach'?.45:Z==='weit'?1.8:1,iris:Z==='wach'?['#fbd28a','#f0443c','#b3202f','#241333']:Z==='weit'?['#fff3cf','#b4e6c6','#67bfa6','#14444c']:['#fff3cf','#fbd28a','#d9735a','#6e1424']});if(Z==='weit')glow(g,x,y+8,60,'#b4e6c6',.5);
   if(Z==='wach')glow(g,x,y+8,60,'#f0443c',.6)}
   if(a<.7)L(g,'#0b0712',1,[x-22,y-8,x-12,y+2,x-16,y+12]);if(a<.4)L(g,'#0b0712',1,[x+26,y-6,x+14,y+4,x+20,y+18,x+10,y+26]);
   if(a<.8){const k=(t*.5)%1;E(g,'#0b0712',x-14,y+40+k*60,2,3.5)}
@@ -227,8 +231,8 @@ S.sender={bg(g){R(g,lin(g,0,0,0,192,'#3a1c48','#170d22'),0,0,W,H);
   L(g,'#d8cdc6',1.5,[30,-34,56,-66]);E(g,'#f0443c',56,-66,2.5);
   R(g,lin(g,0,-36,0,44,'#d9735a','#b04e5e','#5a2a5a'),-50,-36,100,78);R(g,'#fbd28a',-50,-36,100,2);R(g,'#241333',-45,-31,90,68);
   R(g,'#fbd28a',-38,-28,76,8);for(let i=0;i<13;i++)R(g,'#5a2a5a',-35+i*6,-27,1,i%3?3:6);R(g,'#f0443c',-34+(t*9%66),-28,2,8);
-  for(const s of[-1,1]){E(g,rad(g,s*22-3,-8,14,'#fff3cf','#d8cdc6','#756c76'),s*22,-5,13);const q=t*2*s*a+p.steer;if(p.zeichen){const Z=p.zeichen;if(Z==='staunt')E(g,'#fff3cf',s*22,-7,16);E(g,'#170d22',s*22,Z==='traurig'?-1:Z==='staunt'?-9:-5,Z==='staunt'?5:8);if(Z==='lacht')L(g,'#170d22',3,[s*22-11,-2,s*22,-12,s*22+11,-2]);if(Z==='traurig'){P(g,'#b04e5e',[s*22-15,-20,s*22+15,-20,s*22+s*15,-6,s*22-s*15,-15]);const k=(t*.6+(s>0?.5:0))%1;E(g,'#86a5d6',s*26,6+k*26,2.4,4)}}else{E(g,'#170d22',s*22,-5,8);L(g,'#f0443c',2,[s*22,-5,s*22+Math.cos(q)*7,-5+Math.sin(q)*7])}}
-  if(p.zeichen==='traurig'){L(g,'#fff3cf',4,[-26,32,-14,23,0,20,14,23,26,32])}else if(p.zeichen==='staunt'){E(g,'#fff3cf',0,24,10,11);E(g,'#241333',0,24,6,7)}else{
+  for(const s of[-1,1]){E(g,rad(g,s*22-3,-8,14,'#fff3cf','#d8cdc6','#756c76'),s*22,-5,13);const q=t*2*s*a+p.steer;if(p.zeichen){const Z=p.zeichen;if(Z==='staunt')E(g,'#fff3cf',s*22,-7,16);E(g,'#170d22',s*22,Z==='traurig'?-1:Z==='staunt'?-9:-5,Z==='staunt'?5:8);if(Z==='lacht')L(g,'#170d22',3,[s*22-11,-2,s*22,-12,s*22+11,-2]);if(Z==='sauer'){L(g,'#f0443c',4,[s*35,-19,s*9,-9]);glow(g,s*22,-5,14,'#f0443c',.5)}if(Z==='traurig'){P(g,'#b04e5e',[s*22-15,-20,s*22+15,-20,s*22+s*15,-6,s*22-s*15,-15]);const k=(t*.6+(s>0?.5:0))%1;E(g,'#86a5d6',s*26,6+k*26,2.4,4)}}else{E(g,'#170d22',s*22,-5,8);L(g,'#f0443c',2,[s*22,-5,s*22+Math.cos(q)*7,-5+Math.sin(q)*7])}}
+  if(p.zeichen==='traurig'){L(g,'#fff3cf',4,[-26,32,-14,23,0,20,14,23,26,32])}else if(p.zeichen==='staunt'){E(g,'#fff3cf',0,24,10,11);E(g,'#241333',0,24,6,7)}else if(p.zeichen==='sauer'){R(g,'#fff3cf',-26,17,52,10);for(let i=1;i<7;i++)R(g,'#241333',-26+i*7.4,17,1.5,10);R(g,'#241333',-26,21.5,52,1.5)}else{
   g.fillStyle='#fff3cf';g.beginPath();const j=p.zeichen==='lacht'?22:8+p.talk*12;g.moveTo(-36,12);g.quadraticCurveTo(0,16+(a-.5)*10,36,12);g.quadraticCurveTo(28,20+j*a+6,0,20+j*a+6);g.quadraticCurveTo(-28,20+j*a+6,-36,12);g.fill();
   for(let i=0;i<11;i++)R(g,'#241333',-31+i*6,10,1,34);L(g,'#241333',1,[-36,20,36,20])}
   if(a<.5){L(g,'#0b0712',1,[-48,-34,-30,-22,-36,-8]);}g.restore();
@@ -273,7 +277,7 @@ S.auge={bg(g){himmel(g,'#0b0712','#241333','#6e1424','#b3202f','#d9735a');
   for(let i=0;i<8;i++){const s=i%2?1:-1,q=i*.5;g.strokeStyle=i%3?'#4a4450':'#83395f';g.lineWidth=5-i*.3;g.beginPath();g.moveTo(128+s*(12+i*4),140);g.bezierCurveTo(128+s*(70+i*8),150-i*9,x+s*(88-i*3),y+34-q*20,x+s*56,y+20-i*7);g.stroke()}
   E(g,'#170d22',x,y,66,64);for(let i=0;i<16;i++){const q=i/16*TAU;E(g,'#756c76',x+Math.cos(q)*63,y+Math.sin(q)*61,2.2)}
   const Z=p.zeichen; // angst, gier, muede, suchtL, suchtR
-  augeGross(g,x+(Z==='angst'&&!p.ruhe?Math.sin(t*31)*1.2:0),y,58,{bx:Z==='suchtL'?-1.05:Z==='suchtR'?1.05:p.steer*.7+Math.sin(t*.9)*.18,by:.12+Math.cos(t*.6)*.1,lid:Z==='muede'?.38+Math.sin(t*1.5)*.06:p.augelid??1,t,pup:Z==='gier'?1.75:p.angst||Z==='angst'?.42:1,iris:p.gut?['#fff3cf','#b4e6c6','#35908a','#14444c']:['#fbd28a','#f0443c','#6e1424','#241333']});
+  augeGross(g,x+(Z==='angst'&&!p.ruhe?Math.sin(t*31)*1.2:0),y,58,{bx:Z==='suchtL'?-1.05:Z==='suchtR'?1.05:p.steer*.7+Math.sin(t*.9)*.18,by:.12+Math.cos(t*.6)*.1,lid:Z==='muede'?.38+Math.sin(t*1.5)*.06:p.augelid??1,t,pup:Z==='gier'?1.75:p.angst||Z==='angst'?.42:Z==='hell'?1.2:1,iris:p.gut||Z==='hell'?['#fff3cf','#b4e6c6','#35908a','#14444c']:['#fbd28a','#f0443c','#6e1424','#241333']});if(Z==='hell')glow(g,x,y,70,'#b4e6c6',.55);
   if(p.bruch){for(let i=0;i<11;i++){const q=i/11*TAU+.3;L(g,'#fff3cf',1.6,[x,y,x+Math.cos(q)*24,y+Math.sin(q+.2)*24,x+Math.cos(q+.2)*58,y+Math.sin(q)*56])}}
   if(p.traene||Z==='angst'){const k=(t*.35)%1;E(g,'#86a5d6',x-20,y+44+k*70,3.5,6);E(g,'#fff3cf',x-21,y+42+k*70,1,2)}
   mina(g,40,190,t,{wagen:1,lid:p.lid});rauch(g,200,96,t,'#5a2a5a',.8)}};
@@ -671,13 +675,14 @@ const hin=new Map();
 function male(ctx,name,t,p){
   const wo=name+Sprache();let b=hin.get(wo);const s=S[name];
   if(!b){b=document.createElement('canvas');b.width=W;b.height=H;s.bg(b.getContext('2d'));hin.set(wo,b)}
-  ctx.globalAlpha=1;ctx.drawImage(b,0,0);s.fg(ctx,t,p);ctx.globalAlpha=1;kampf(ctx,name,t,p);
+  ctx.globalAlpha=1;ctx.drawImage(b,0,0);if(p.neig){ctx.save();ctx.translate(128+p.neig*9,176);ctx.rotate(p.neig*.11);ctx.translate(-128,-176)} // der Gegner kippt zur Seite: die Richtung als Körperzeichen
+  s.fg(ctx,t,p);if(p.neig)ctx.restore();ctx.globalAlpha=1;kampf(ctx,name,t,p);
   if(p.stoss>0||p.dx||p.dy){const z=1+(p.stoss||0)*.16;ctx.imageSmoothingEnabled=false;ctx.drawImage(ctx.canvas,0,0,W,H,128-128*z+(p.dx||0),92-92*z+(p.dy||0),W*z,H*z)}
   if(p.strahl>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(p.ruhe?.35:1,p.strahl);for(const k of[-1,1]){ctx.fillStyle=p.strahlfarbe;const w=p.strahl*7;ctx.beginPath();ctx.moveTo(128+k*30-w,192);ctx.lineTo(128+k*30+w,192);ctx.lineTo(128+k*9+1.5,88);ctx.lineTo(128+k*9-1.5,88);ctx.fill()}ctx.restore();glow(ctx,128,88,60*p.strahl+10,p.strahlfarbe,p.ruhe?.25:.9)}
   if(p.ring!=null&&!p.dunkel){const k=p.ring,r=26+(1-k)*74;ctx.lineWidth=3;ctx.strokeStyle='#0b0712';ctx.beginPath();ctx.arc(128,88,26,0,TAU);ctx.stroke();ctx.lineWidth=p.sitzt?4:1.6;ctx.strokeStyle=p.sitzt?'#9fd53a':'#fff3cf';ctx.stroke();
     ctx.lineWidth=5;ctx.strokeStyle='#0b0712';ctx.beginPath();ctx.arc(128,88,r,0,TAU);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=k>.82||p.gold?'#fbd28a':p.luege?'#f0443c':'#67bfa6';ctx.stroke()}
-  // Der Blick im Ring: In der Geschichte zeigt der Gegner selbst, welche Miene er gerade wirft. Groß und in der Bildmitte, damit man nicht unten lesen muss
-  if(p.blickbild&&p.ring!=null&&!p.dunkel){ctx.save();ctx.beginPath();ctx.arc(128,88,23,0,TAU);ctx.clip();ctx.translate(100,62);gesicht(ctx,56,52,p.blickbild,t,100,false,true);ctx.restore()}
+  // Der Blick im Ring: In der Geschichte zeigt der Gegner selbst, welche Miene er gerade wirft. Sie verschwindet, sobald man sein Körperzeichen kennt
+  if(p.blickbild&&p.ring!=null&&!p.dunkel){ctx.save();ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.arc(128,140,18.5,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(128,140,17,0,TAU);ctx.clip();ctx.translate(107,120);gesicht(ctx,42,40,p.blickbild,t,100,false,true);ctx.restore()} // unter dem Gesicht des Gegners, damit sein eigenes Zeichen frei bleibt
   for(const f of p.funken||[]){ctx.fillStyle=f.c;ctx.fillRect(f.x|0,f.y|0,f.g,f.g)}
   if(p.dunkel>0){ctx.fillStyle=`rgba(8,5,14,${p.dunkel})`;ctx.fillRect(0,0,W,H)}
   if(p.rausch>0)for(let i=0;i<p.rausch*500;i++){ctx.fillStyle=['#67bfa6','#0e2a33','#b4e6c6','#0b0712'][i%4];ctx.fillRect(Math.random()*W|0,Math.random()*H|0,2+Math.random()*9,1)}

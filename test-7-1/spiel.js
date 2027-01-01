@@ -169,6 +169,14 @@ const gemischt=w=>['boese','freundlich','staunen','mund'].filter(q=>!w.includes(
 const GESEHEN={boese:'böse',freundlich:'lieb',staunen:'Brauen hoch',mund:'Mund auf',links:'links',rechts:'rechts',zu:'Augen zu'};
 const FRECH=['Alles auf einmal? Frech!','Entscheid dich mal!','Das ist kein Gesicht!'];
 /* Parade: Die Miene muss sitzen, wenn der Ring zugeht. Kurz vorher aufsetzen ist perfekt, dauernd halten nur gut. */
+/* Körperzeichen: Was der Gegner im Ring selbst zeigt. Je Gegner: Miene oder Richtung → [Zeichen im Bild (bilder.js), Minas Satz beim ersten Mal].
+   Die Richtung zeigen sonst alle gleich: Sie kippen zur Seite, wie Rost den Kopf schief legt */
+const ZEICHEN={
+ 'Rost':{boese:['drohen','Ohren nach vorn heißt: Er droht.'],freundlich:['angst','Ohren hinten heißt: Er hat Angst.'],links:['schiefL','Kopf schief heißt: Mach mit, zur selben Seite.'],rechts:['schiefR','Kopf schief heißt: Mach mit, zur selben Seite.']},
+ 'Frau Krall':{freundlich:['will','Hand auf: Sie will ein Lächeln. Gib ihr eins, aber ein echtes!'],boese:['stempel','Stempel oben: Sie droht. Guck böse zurück!'],staunen:['brille','Brille auf der Nasenspitze: Sie staunt selbst. Staun mit!']},
+ 'Argus 7':{boese:['wach','Rot und eng heißt: Er sucht Streit.'],zu:['muede','Klappe halb unten heißt: Er ist müde.'],staunen:['weit','Linse ganz weit: Er staunt. Staun mit!'],links:['blickL','Er hat zur Seite geschielt. Mitgucken!'],rechts:['blickR','Er hat zur Seite geschielt. Mitgucken!']},
+ 'Onkel Funk':{mund:['lacht','Zugekniffene Augen: Das war echtes Lachen.'],freundlich:['traurig','Mund nach unten heißt: Er ist traurig.'],staunen:['staunt','Augen wie Teller: Er hat gestaunt.'],boese:['sauer','Beide Zeiger nach innen: Er ist sauer. Guck böse zurück!']},
+ 'Das Auge':{boese:['gier','Pupille riesig heißt: Hunger.'],freundlich:['angst','Winzig und zittrig heißt: Angst.'],zu:['muede','Deckel unten heißt: Es ist müde.'],staunen:['hell','Das Auge wird ganz hell: Es staunt. Staun mit!'],links:['suchtL','Es hat gesucht. Geh dahin, wo es hinschaut.'],rechts:['suchtR','Es hat gesucht. Geh dahin, wo es hinschaut.']}};
 async function parade(o,D){
   const m=vorrat(o.m,o.gegen);let alt=null;const fest=o.sicher?1+wuerfel()*(o.n-1)|0:-1; // sicher: mindestens eine Finte, nie gleich die erste Attacke
   for(let j=0;j<o.n;j++){
@@ -176,15 +184,23 @@ async function parade(o,D){
     const zeig=o.gegen?GEGEN[w]:w,tausch=m.filter(x=>x!==w&&!x.includes('zu')),finte=!o.gegen&&tausch.length>0&&o.finte&&(j===fest||(fest<0||j>fest)&&wuerfel()<o.finte),falsch=finte?zufall(tausch):null; // nie „Augen zu“ antäuschen: Den Wechsel sähe dann keiner
     const roh=(o.tempo||1.5)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.92**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
     let weit=1,t=0,war=ist(w),seit=war?-9:0,tick=0,aus=null,gezeigt=null,pz=G.pausen,luecke=0,frech=false;const dir=w.includes('links')?1:w.includes('rechts')?-1:0;
-    // In der Geschichte wirft der Gegner den Blick selbst in den Ring. Die Ansage in Worten steht nur da, bis man dieses Zeichen bei ihm einmal getroffen hat, und kommt nach einem Fehler einmal zurück.
-    // Bei Rost in der ersten Sendung, auf „sanft“ und mit „Große Schrift, mehr Zeit“ bleibt sie immer stehen
-    const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_'),selbst=lies&&!sanft&&!Gross.an&&(zweite||D.d.name!=='Rost')&&(zweite||w.split('+').every(k=>D.kann.has(k)))&&!D.hilf.has(w); // gemerkt wird je Miene und Richtung, nicht je Kombination
+    // In der Geschichte liest man den Gegner. Drei Stufen je Ring: 0 mit Worten, 1 ohne Worte mit der Fratze im Ring, 2 nur noch mit dem Körperzeichen des Gegners.
+    // Worte braucht eine Miene, bis sie in dieser Geschichte zweimal saß. Die Fratze bleibt, bis man das Zeichen dieses Gegners einmal getroffen hat oder wenn er für die Miene keins hat.
+    // Nach einem Fehler kommt die nächste Hilfe einmal zurück. Rost in der ersten Sendung, „sanft“ und „Große Schrift, mehr Zeit“ behalten die Worte, die Zweite Sendung hat nie welche
+    const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_'),H=G.held,zt=ZEICHEN[D.d.name]||{},teil=m=>{const l=m.split('+'),mi=l.find(k=>k!=='links'&&k!=='rechts'),ri=l.find(k=>k==='links'||k==='rechts');return{l,mi,ri,zm:mi?zt[mi]:!mi&&ri?zt[ri]:null}};
+    let rs=0;const tw=teil(w),neigt=tw.ri&&(tw.mi||!tw.zm),lernM=!!tw.zm&&!D.zk.has(tw.mi||tw.ri),lernR=neigt&&!H.neig;
+    if(lies){H.sitzt??={};const wort=!zweite&&(sanft||Gross.an||D.d.name==='Rost'||tw.l.some(k=>(H.sitzt[k]||0)<2)||D.hilfW.has(w));
+      rs=wort?0:tw.mi&&!tw.zm||lernM||lernR||D.hilf.has(w)?1:2;
+      // Ein Rat vom vorigen Ring, der jetzt in die Irre führt, verschwindet
+      if(D.rat&&$('satz').textContent===Ü(D.rat[0])&&(o.gegen||!w.includes(D.rat[1]))){setze('','');D.rat=null}
+      if(o.gegen||!zweite&&D.d.name==='Rost'){} /* beim Gegenteil wäre der Rat falsch, bei Rost erklärt Mina die Ohren selbst, im Lese-Schritt */ else if(lernM&&!D.gesagt.has(tw.zm[0])){D.gesagt.add(tw.zm[0]);setze('Mina',tw.zm[1]);D.rat=[tw.zm[1],tw.mi||tw.ri]}else if(lernR&&!H.neigGesagt){H.neigGesagt=1;setze('Mina','Alles kippt zur Seite: Kipp mit, zur selben Seite!');D.rat=['Alles kippt zur Seite: Kipp mit, zur selben Seite!',tw.ri]}}
+    const zeichne=m=>{const q=teil(m);G.p.zeichen=q.zm?q.zm[0]:null;G.p.neig=q.ri&&(q.mi||!q.zm)?q.ri==='links'?-1:1:0},selbst=rs>0;
     G.p.luege=!!o.gegen;G.p.gold=G.dauer?(D.ring=(D.ring||0)+1)%(L.gold?2:6)===0:wuerfel()<.16;if(D.d.name==='Motten')G.p.welle=dir;
     await bis(dt=>{
       if(!Z.da){luecke+=dt;return false}t+=dt;
       const jetzt=finte&&t<T*.4?falsch:zeig;
       if(jetzt!==gezeigt){const wechsel=gezeigt!==null;gezeigt=jetzt;if(wechsel){fx.klick();pop('Finte!','#f0a062')}}
-      G.p.blickbild=lies?Object.assign(leer(),...gezeigt.split('+').map(k=>POSE[k])):null;
+      if(lies){zeichne(gezeigt);G.p.blickbild=rs<2?Object.assign(leer(),...gezeigt.split('+').map(k=>POSE[k])):null}
       G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(selbst?'ruhig':gezeigt,G.p.dunkel?0:Math.min(1,t/T),true,false,L.blind||selbst?(o.gegen?'Gegenteil! Schau genau hin ...':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||selbst||o.stumm&&!sanft&&!D.patzer)markiere(null);
       G.p.ring=Math.min(1,t/T);G.p.wurf={k:Math.min(1.12,t/T),dir};G.p.stoss=ruhe?0:Math.max(0,t/T-.8)*2;
       if(t/T>tick/4&&tick<4)fx.tick(tick++/4);
@@ -195,7 +211,9 @@ async function parade(o,D){
       return aus!==null;
     });
     G.p.ring=null;G.p.wurf=null;G.p.blickbild=null;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
-    if(lies){D.selbstN+=selbst?1:0;if(aus==='daneben'){if(selbst)D.hilf.add(w)}else{for(const k of w.split('+'))D.kann.add(k);D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
+    if(lies){G.p.zeichen=null;G.p.neig=0;((H.ringe??={})[D.d.name]??=[0,0,0])[rs]++;D.selbstN+=selbst?1:0;
+      if(aus==='daneben'){if(rs===2)D.hilf.add(w);else if(rs===1&&!zweite)D.hilfW.add(w)}
+      else{for(const k of tw.l)H.sitzt[k]=(H.sitzt[k]||0)+1;if(tw.zm)D.zk.add(tw.mi||tw.ri);if(neigt)H.neig=1;if(rs<1)D.hilfW.delete(w);if(rs<2)D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
     D.genau=aus==='perfekt'?Math.max(0,Math.min(1,1-(T-seit-.05)/weit)):null;
     const statt=aus==='daneben'?['boese','freundlich','staunen','mund','links','rechts'].find(q=>!w.includes(q)&&ist(q)):null;if(aus==='daneben')G.p.platsch=1;else{G.p.konter=1;G.p.konterDir=dir;fx.konter()}
     urteil(aus,w,D,aus==='gut'?(t>T+.05?'Knapp!':'Zu früh, zählt!'):aus==='daneben'?(statt?(finte&&statt===falsch?'Reingefallen!':Ü('Das war {0}!',Ü(GESEHEN[statt]))):seit>0?'Zu kurz gehalten!':'Nichts gesehen!'):D.genau>.8?'Auf den Punkt!':null,frech);D.genau=null;D.fort((j+1)/o.n);
@@ -404,9 +422,9 @@ async function lesen(o,D){
       da=echtDa(w)&&!gemischt(w)?da+dt:0;falsch=!ist(w)&&t>.45&&l.some(q=>q.w!==w&&echtDa(q.w))?falsch+dt:Math.max(0,falsch-dt);
       banner(hilf?w:'ruhig',Math.max(0,1-t/T),true,da>0,hilf?null:z.n?'Weißt du noch?':'Was siehst du?');G.soll=w;if(!hilf)markiere(null);
       if(t>.25&&da>lang(w,.16))aus=t<T*.5?'perfekt':'gut';else if(falsch>.55||t>T)aus='daneben';return aus!==null});
-    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);D.selbstN++;if(aus!=='daneben')D.selbstGut++;
+    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);D.selbstN++;if(aus!=='daneben'){D.selbstGut++;if(!z.n&&G.kap>=0&&!G.dauer){G.held.sitzt??={};for(const k of w.split('+')){G.held.sitzt[k]=(G.held.sitzt[k]||0)+1;D.zk.add(k)}}}
     if(G.signal<=0){zu();return'tot'}
-    if(aus==='daneben'){setze('Mina',z.war);await warte(1.5)}else if(z.dank){setze(z.wer||'',z.dank);await warte(1.3)}
+    if(aus==='daneben'){setze('Mina',z.war);D.rat=[z.war,z.w];await warte(1.5)}else if(z.dank){setze(z.wer||'',z.dank);await warte(1.3)}
     if(w.includes('zu'))await augenAuf();await warte(.4*S.tempo);zu();await warte(.25);
   }
 }
@@ -547,7 +565,7 @@ async function leuchten(sek=9){const p=G.p,mix=(a,b,k)=>a+(b-a)*k;let t=0,weg=0,
   banner();p.schein=null;p.licht=1;fx.gong()}
 async function duell(d){
   G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
-  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0,kann:new Set,hilf:new Set,selbstN:0,selbstGut:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
+  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0,zk:new Set,gesagt:new Set,hilf:new Set,hilfW:new Set,selbstN:0,selbstGut:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
   // Umgeschaltet wird, wenn man nicht damit rechnet: einmal zwischen zwei Aufgaben, einmal mitten in einer. Bei Oma Edda bleibt es ruhig
   const ernst=d.name==='Das Auge',erstes=!enden.length&&!G.dauer,wo=d.sanft||erstes&&G.kap<3?-1:1+zufall([...Array(N-2).keys()]);D.ueber=d.sanft||ernst||erstes?0:1; /* Beim ersten Mal lernt man die Gegner erst kennen: falsche Kanäle ab Kapitel 4, höchstens einer je Kampf */ // im Finale gibt es keine Scherzkanäle, nur Kanal 0
   $('stufen').innerHTML=d.schritte.map(()=>'<i></i>').join('');$('stufen').hidden=false;
