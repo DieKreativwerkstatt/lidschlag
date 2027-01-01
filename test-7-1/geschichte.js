@@ -81,10 +81,13 @@ const KAPITEL=[
   await k.sag('Mina','Komm, ein Stück fahren wir mit. Meine Arme sind schon ganz lang vom Ziehen.');
   const koepfe=[0,0,0,0],kind={w:'freundlich',da:0};k.szene('bus',{fahrt:1,koepfe});k.fx('an');
   await k.sag('','Vier Leute, vier Paar Knie. Der Fahrer schaut nie nach hinten.');
+  let hilfe=9; // wer einmal gar nichts tut, bekommt die Hilfe danach sofort
+  if(!k.zweite()){ // die Zweite Sendung ist gestrafft: Hier fällt das Spiegelspiel weg
   await k.sag('Mina','Er sucht dich! Aber im Spiegel ist alles verdreht. Schaut er nach links, guckst du nach rechts.');
-  const s0=Math.random()<.5?-1:1;let hilfe=9; // wer einmal gar nichts tut, bekommt die Hilfe danach sofort
+  const s0=Math.random()<.5?-1:1;
   for(const[i,s]of[s0,-s0,s0].entries()){k.p.spiegel=s;if(!(await k.gib(s<0?'rechts':'links',{hilfe,text:'Der Fahrer schaut in den Spiegel',falsch:[s<0?'links':'rechts'],mina:'Andersrum! Im Spiegel ist links rechts.'})).gut)hilfe=2;await k.gleite('froh',(i+1)/3,.4);k.p.spiegel=0;await k.warte(.5)}
   await k.sag('','Im Spiegel gehen zwei Augenbrauen hoch. Mehr nicht. Aber der Bus fährt jetzt ein bisschen weicher.');
+  }else k.p.froh=1;
   k.musik('oma');k.p.kind=kind;await k.zieh(kind,'da',1,.5);
   await k.sag('','Ein Kind. Es zieht eine Grimasse und wartet.');
   await k.sag('Mina','Die will wissen, ob du das auch kannst. Mach es ihr nach!');
@@ -133,7 +136,7 @@ const KAPITEL=[
   await k.sag('','Hinter den Lampen liegt die Stadt. Alle sind zu Hause. Keiner guckt raus.');
   await k.sag('Mina','Wir klopfen nicht. Wir gucken nur kurz rein. Zeig ihnen irgendein Gesicht, sie haben so lange keins gesehen.');
   let an=0;
-  for(const[i,f]of FENSTER.entries()){
+  for(const[i,f]of FENSTER.entries()){if(k.zweite()&&(i===1||i===2)){hell[i]=1;an++;continue} // in der Zweiten Sendung nur das erste und das letzte Fenster
     k.p.nr=i;k.p.licht=0;await k.sag('',f.s);const w=await k.zeigen();
     if(w!=='ruhig'){hell[i]=1;an++}await k.sag('',f[w]||(w==='zu'?'Du machst die Augen zu und bleibst trotzdem da. Das merkt man auch durch Glas.':'Du schaust einfach nur. Nach einer Weile schaut jemand zurück.'));hell[i]=1}
   k.held.fenster=an;
@@ -147,8 +150,8 @@ const KAPITEL=[
   await k.duell({name:'Onkel Funk',musik:'knister',schritte:[
    ['ruhig',6,['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!']],
    ['parade','Musik! Und alle machen mit!',{n:4,m:['mund','staunen','boese'],tempo:1.5,finte:.3}],
-   ['antwort','Mina: Er schielt zu dir rüber. Böse ist sicher. Mitlachen ist mutig: Vielleicht vergisst er seinen Text.',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
    ['echo','Jetzt das Publikum! Sing mir nach!',{n:3}],
+   ['antwort','Mina: Er schielt zu dir rüber. Böse ist sicher. Mitlachen ist mutig: Vielleicht vergisst er seinen Text.',{a:'boese',b:'mund',ra:'Schwieriges Publikum heute! Kenn ich.',rb:'Da lacht einer! Ein echter! Äh ... wo war ich?'}],
    ['ruhig',6,['Treffen sich zwei Magneten. Sagt der eine:','Was soll ich heute bloß anziehen?']],
    ['parade','Und jetzt ganz großes Theater! Alles auf einmal!',{n:3,m:['mund+staunen','links+mund','rechts+mund'],tempo:2}],
    ['lesen','Mina: Hör nicht auf die Witze. Guck auf sein Gesicht!',{n:4,z:[
@@ -167,8 +170,9 @@ const KAPITEL=[
    ['Elf Jahre','Elf Jahre Lampen. Elf Jahre Radio ohne Hörer. Elf Jahre Halde. Damals ist etwas passiert.'],
    ['Das Rauschen','Zwischen zwei Sendern sagt eine Frauenstimme: Mina, bist du das? Dann ist sie weg.']);
 }},
-{t:'Oma Edda',async lauf(k){
+{t:'Nur mit dem Blick',async lauf(k){
   // Das Zelt der Zauberin: nehmen, tragen und loslassen, nur mit dem Blick
+  if(k.zweite()){k.szene('zelt',{draussen:2});k.musik('titel');await k.sag('','Zwischen den zwei Häusern hängt nur noch das Plakat mit dem Herz. So ein Zelt kommt nicht zweimal.')}else{
   k.szene('zelt',{draussen:1});k.musik('titel');
   await k.sag('','Zwischen zwei Häusern steht ein Zelt. Gestern war da noch keins.');
   await k.sag('Mina','Da drin ist Licht. Nur kurz gucken, ja?');
@@ -184,6 +188,7 @@ const KAPITEL=[
   await k.sag('Zauberin','Nichts. Ihr habt schon bezahlt. Mit Hinschauen.');
   k.szene('zelt',{draussen:2});
   await k.sag('','Als ihr euch umdreht, steht da nur noch eine Mauer. Und daran hängt ein Plakat mit einem Herz.');
+  }
   k.szene('kueche');k.musik('oma');
   await k.sag('','Eine Küche. Der Tee ist heiß, die Uhr steht. Am Tisch sitzt eine Frau und schaut ins Leere.');
   await k.sag('Mina','Oma? Ich hab wen mitgebracht.');
@@ -210,7 +215,7 @@ const KAPITEL=[
    ['Rost war ihr Hund','Früher hieß er Buster. Er hat elf Jahre am Tor gewartet. Heute Abend liegt er vor dem Ofen und taut.'],
    ['Nie angeschaut','Ein Auge, das alles sieht und das keiner sieht. Vielleicht frisst es deshalb.']);
 }},
-{t:'Der Schlot',async lauf(k){
+{t:'Augen zu und los',async lauf(k){
   // Vertrauen: das Stück ohne Laternen. Man sieht nichts und hört, dass man nicht allein ist
   k.szene('nacht',{fahrt:1});k.musik('oma');
   await k.sag('','Es ist noch ein Stück bis zum Schlot. Mina zieht. Die Räder singen ein bisschen.');
@@ -245,7 +250,7 @@ const KAPITEL=[
   await k.sag('Mina','Motten! Die sammeln verlorene Blicke. Und du leuchtest wie ein Schaufenster.');
   await k.sag('Mina','Dreh den Kopf weg, dann fliegen sie dahin, wo du hinschaust!');
   await k.duell({name:'Motten',musik:'kampf',schritte:[
-   ['parade','Weg von ihnen! Kopf zur anderen Seite!',{n:3,m:['links','rechts'],tempo:1.6}],
+   ['lenken','Die fliegen dahin, wo du hinschaust! Führ sie zum Licht, dann sind sie weg von dir!',{art:'motten'}],
    ['spuck',2,'Spitz den Mund und puste sie weg!'],
    ['parade','Alle auf einmal? Dann Augen zu, dann sehen sie dich nicht!',{n:4,m:['links','rechts','zu'],tempo:1.5}],
    ['starr',4,'Die Dicken starren dich an. Starr zurück, bis sie abdrehen!'],
@@ -272,8 +277,8 @@ const KAPITEL=[
      {z:'angst',w:'freundlich',lern:'Pupille winzig, und es zittert. Das ist Angst. Guck lieb, auch wenn es schwerfällt.',war:'Winzig und zittrig heißt: Angst.'},
      {z:'muede',w:'zu',lern:'Der Deckel sackt ab. Es kann nicht mehr. Mach ihm vor, wie es geht.',war:'Deckel unten heißt: Es ist müde.'},
      {z:'suchtL',w:'links',lern:'Es sucht jemanden. Geh dahin, wo es hinschaut.',war:'Es hat gesucht. Geh dahin, wo es hinschaut.'}]}],
+   ['lenken','ALLES, WAS DU TUST, TUE ICH AUCH. ABER ANSEHEN WILL ICH SIE.',{art:'auge'}],
    ['antwort','Mina: Es zögert! Böse ist sicher. Lieb ist mutig. Ich würd mich trauen.',{a:'boese',b:'freundlich',ra:'SO SEHEN MICH ALLE AN.',rb:'DAS KENNE ICH NICHT. HÖR AUF DAMIT.'}],
-   ['parade','WEICH NUR AUS, KLEINER FERNSEHER.',{n:3,m:['links+boese','rechts+boese','links+mund','rechts+mund'],tempo:2}],
    ['spucken','Mina: Spuck ihm ins Auge!',{n:4}],
    ['schein','ICH ... SEHE ... NICHTS MEHR ...',{}],
    ['lesen','Mina: Du bist nicht allein hier oben. Guck, wer da ist!',{n:5,tempo:3.4,los:'Du kennst sie alle. Guck sie an wie damals.',z:[
@@ -309,12 +314,14 @@ const KAPITEL=[
   await k.sag('Oma Edda','Halt! Erst ein Foto. Alle hinstellen. Rost, der Auslöser ist kein Knochen.');
   const m=await k.foto(),bild=k.p.foto;
   await k.sag('Mina',{boese:'Du guckst ja böse! Super. Das hängen wir genau so auf.',freundlich:'Du lächelst ja. Das hat gar keiner verlangt.',quatsch:'Was ist das denn für ein Gesicht? Das behalten wir!',ruhig:'Ganz normal geguckt. Das kann auch nicht jeder.'}[m]);
+  if(!k.zweite()){
   k.szene('spiegel');k.musik('oma');
   await k.sag('','Bei Oma Edda im Flur hängt ein Spiegel. Mina schiebt den Bollerwagen davor.');
   await k.sag('Mina','Du hast heute alle angeguckt. Rost, Frau Krall, sogar das Auge. Einen hast du ausgelassen.');
   const s=await k.wahl('Wen siehst du da?','Einen alten Fernseher','Einen, der hinguckt');k.p.glanz=1;
   await k.sag('Mina',s===0?'Stimmt. Aber einen, der an ist.':'Den seh ich auch. Schon die ganze Zeit.');
   await k.spiegel();
+  }
   k.szene('foto',{foto:bild});k.musik('morgen');
   await k.sag('Mina',mit?'Das Foto kommt an die Wand. Gleich neben die Uhr, die steht.':'Das Foto kleb ich dir hinten drauf. Dann weißt du, wer alles zu dir gehört.');
   // Das Schlussbild richtet sich nach der Antwort: zu Hause auf der Fensterbank oder auf der Halde, mit Besuch

@@ -12,7 +12,10 @@ let zuf=Math.random;const saat=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 const leer=()=>({boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0}),wuerfel=l=>l[zuf()*l.length|0];
 const misch=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const k=zuf()*(i+1)|0;[l[i],l[k]]=[l[k],l[i]]}return l};
 /* Der Ablauf des Abends. Was ihr noch nicht im Album habt, kommt zuerst dran. Wer eine Revanche will, drängelt sich vor */
-function plan(o){const kennt=new Set(o.kennt||[]),nimm=(h,k)=>misch(AKT[h].filter(a=>o.n>3||a!=='halb')).sort((a,b)=>kennt.has(a)-kennt.has(b)).slice(0,k);
+/* Zwei weitere Filme aus denselben Bausteinen. Der Krimi sucht den Keksdieb und gipfelt im Geheimnis, die Nacht ohne Strom spielt im Dunkeln */
+const FILME={krimi:o=>[{h:'argus',l:['zeig',...(o.lang?['licht']:[])]},{h:'krall',l:['pass','ernst']},...(o.lang?[{h:'argus',l:['anders']}]:[]),...(o.n>2?[{h:'geheim',l:['geheim']}]:[]),{h:'auge',l:['luege','finale','schluss']}],
+ grusel:o=>[{h:'dunkel',l:['bunt']},{h:'rost',l:['boese','rost',...(o.lang?['tennis']:[])]},{h:'funk',l:['echo',...(o.lang?['welle','kuh']:[])]},...(o.lang?[{h:'dunkel',l:['staunen']}]:[]),{h:'auge',l:['wechsel','finale','schluss']}]};
+function plan(o){if(FILME[o.film])return FILME[o.film](o);const kennt=new Set(o.kennt||[]),nimm=(h,k)=>misch(AKT[h].filter(a=>o.n>3||a!=='halb')).sort((a,b)=>kennt.has(a)-kennt.has(b)).slice(0,k);
  let m=misch(['rost','krall','funk','argus']);if(m.includes(o.revanche))m=[o.revanche,...m.filter(h=>h!==o.revanche)];if(!o.lang)m=m.slice(0,2);
  const l=[{h:'oma',l:['freundlich',...(o.lang?nimm('oma',1):[])]},...m.map(h=>({h,l:nimm(h,2)}))];if(o.lang)l.splice(3+(zuf()*2|0),0,{h:'dunkel',l:['bunt']});
  if(o.n>2)l.push({h:'geheim',l:['geheim']}); // kurz vor dem Auge: die Runde mit dem Geheimnis
@@ -83,7 +86,8 @@ function gespielt(G,dt){if(G.o.bot==='echt')return;for(const p of G.P){p.fort-=d
   const F=leer(),w=!selbst&&zuf()<.03?'':p.will;if(G.starrt&&!selbst){F.steer=richtung(G,p.i,0)==='links'?-1:.6;F.staunen=.8}else if(w==='links')F.steer=-1;else if(w==='rechts')F.steer=1;else if(w)F[w]=1;if(p.taub&&w===p.taub)F[w]=.3;melde(G,p.i,F)}}
 function fertig(G,gut){const A=G.auf;A.fertig=G.uhr;A.gut=gut;const l=da(G),w=A.wer==null&&!A.mi&&A.a!=='halb'&&A.a!=='bunt'?soll(A):'';
  if(POSE.includes(w))for(const p of l){const s=A.spitze[p.i][w]||0;if(zeigt(G,p,w))p.schw[w]=0;else if(s>.18&&s<.6)p.sw[w]=Math.max(.24,s*.8);else p.schw[w]=(p.schw[w]||0)+1}
- A.ab=G.P.filter(p=>!passt(G,p)).map(p=>({i:p.i,w:p.weg<WEG?zeigtWas(p):'weg'}));A.alle=gut&&!A.ab.length&&!A.lacht;if(A.a==='geheim'){A.ab=[];A.alle=!!A.tat}const b=G.bilanz[G.host]??=[0,0];b[gut?0:1]++;
+ A.ab=G.P.filter(p=>!passt(G,p)).map(p=>({i:p.i,w:p.weg<WEG?zeigtWas(p):'weg'}));A.alle=gut&&!A.ab.length&&!A.lacht;if(A.a==='geheim'){A.ab=[];A.alle=!!A.tat}if(G.P.some(p=>p.weg>=.9))A.alle=false; // wer auf dem Bild nur ein Kissen ist, ist nicht drauf
+  const b=G.bilanz[G.host]??=[0,0];b[gut?0:1]++;
  if(gut){for(const p of l)if(passt(G,p))p.mit++;else p.st.eigen++;
   G.fotos++;G.serie++;A.wert=100+Math.max(0,Math.round((1-A.t/A.frist)*10))*5+(A.alle?50:0)+Math.min(5,G.serie-1)*10;if(A.a==='finale')A.wert+=100;G.punkte+=A.wert;G.strom=Math.min(100,G.strom+(A.a==='rettung'?40:G.o.lang?7:8));G.blitz=1}
  else{G.fehl++;G.serie=0;G.strom=Math.max(0,G.strom-(G.o.frech?26:20)*(G.o.lang&&!mensch(G)?.8:1));G.wackel=.5}}
@@ -134,7 +138,7 @@ function orden(G){const v=(p,o)=>{const a=p.st;return o==='fleiss'?p.mit/Math.ma
 /* Wer am öftesten verwackelt hat, will beim nächsten Mal eine Revanche */
 const revanche=G=>Object.entries(G.bilanz).filter(([h,b])=>['rost','krall','funk','argus'].includes(h)&&b[1]).sort((a,b)=>b[1][1]-a[1][1])[0]?.[0];
 function sim(o){const G=neu(o),z={};if(o.immer)G.o.bot='hand';for(const p of G.P){if(o.immer)p.will=o.immer;if(o.taub&&p.i<o.taub[1])p.taub=o.taub[0]}for(let i=0;i<20000&&!G.ende;i++){const f=G.fotos+G.fehl;o.tu?.(G);schritt(G,.02);if(G.fotos+G.fehl>f){const a=z[G.auf.a]??=[0,0];a[G.auf.gut?0:1]++}}return{ende:G.ende,t:+G.t.toFixed(1),fotos:G.fotos,fehl:G.fehl,strom:G.strom,punkte:G.punkte,kerze:G.kerze,z,orden:orden(G)}}
-return{neu,schritt,sim,GEHEIM,passt,da,melde,auftrag,zeigt,zeigtWas,soll,will,halbe,noetig,richtung,orden,revanche,TUN,GEGEN,POSE,AKT,MOTIVE,ORDEN,licht,WEG,BALL,TAKT}})();
+return{neu,schritt,sim,GEHEIM,FILME,passt,da,melde,auftrag,zeigt,zeigtWas,soll,will,halbe,noetig,richtung,orden,revanche,TUN,GEGEN,POSE,AKT,MOTIVE,ORDEN,licht,WEG,BALL,TAKT}})();
 
 if(typeof document!=='undefined')(()=>{
 const {R,P,E,L,lin,rad,glow,augeGross,kuh,werk,sterne,rauch,schlot,hund,hash,mix,clamp}=Bilder.T,{V}=Viele,$=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d',{willReadFrequently:true}),fx=Musik.fx,TAU=Math.PI*2;
@@ -267,7 +271,7 @@ function sofa(h,eins,br,vorne){const w=(eins?118:120)*br,y=eins?120:106-(plaetze
 /* ---------- Ein ganzes Bild. S: Größe und was zu sehen sein soll. Fürs Album immer im selben Ausschnitt, egal auf welchem Gerät ---------- */
 const eck=(k)=>k*k*(3-2*k);
 const ball=A=>{const s=k=>k%2?236:20,b=(A.t-1.4)/Sofa.BALL,n=Math.max(0,Math.floor(b)),q=clamp(b-n),von=n?s(n+A.start+1):128,zu=s(n+A.start);if(b<0)return 128;if(n===A.finte&&q<.3)return von+((n?von<128?-14:14:0))*Math.sin(q/.3*Math.PI)+(n?0:0);const k=n===A.finte?Math.min(1,(q-.3)*2.2):Math.min(1,q*1.7);return von+(zu-von)*eck(Math.max(0,k))};
-function zimmer(h,S){const{W,H,A}=S,f=fenster(W,H),t=uhr,auge=G.host==='auge'&&zustand==='spiel';h.drawImage(wand(W,H),0,0);
+function zimmer(h,S){const{W,H,A}=S,f=fenster(W,H),t=uhr,auge=G.host==='auge'&&zustand==='spiel';h.drawImage(wand(W,H),0,0);if(film==='grusel'&&zustand!=='titel'){h.fillStyle='#0a0f33a6';h.fillRect(0,0,W,H)} // die Nacht ohne Strom: das Zimmer liegt im Blauen
   h.save();h.beginPath();h.rect(f.x,f.y,f.w,f.h);h.clip();const sx=f.x+f.w*.74,g0=f.y+f.h;rauch(h,f.x+f.w*.12,g0-34,t,'#83395f',.7);
   schlot(h,sx,g0-6,W>300||H<216?S.foto?30:15:Math.min(58,f.h*.38),t,auge||A?.fertig&&G.uhr-A.fertig<.16?0:1);for(let i=0;i<9;i++)if(Math.sin(t*(.6+hash(i))+i*3)>.2)R(h,'#fbd28a',f.x+hash(i+2)*f.w|0,g0-9-hash(i+5)*18|0,1,1);
   if(A?.a==='pass'&&!S.foto){const k=(A.t-1.2)/5;if(k>0&&k<1)kuh(h,f.x-20+k*(f.w+50),f.y+f.h*.45+Math.sin(k*9)*8,.75,t)}
@@ -336,6 +340,11 @@ const SPRUCH={freundlich:[['Oma Edda','Es gibt Kuchen. Vielleicht.'],['Oma Edda'
  ampel:[['Frau Krall','Sehe ich weg, sparen wir Strom.']],pass:[['Frau Krall','Für den Ausweis wird nicht gelacht.'],['Frau Krall','Da fliegt nichts. Gucken Sie geradeaus.']],ernst:[['Frau Krall','Wer lacht, spült.']],
  kuh:[['Onkel Funk','Eine Kuh! Auf Kanal 4!']],welle:[['Onkel Funk','Das Sofa macht die Welle. Kissen 1 fängt an.']],zeig:[['Argus 7','Ein Keks fehlt.'],['Argus 7','Ich weiß es. Ich sage es nicht.']],anders:[['Argus 7','Abweichung gefunden. Sie gefällt mir.']],licht:[['Argus 7','Bewegen Sie sich unauffällig.']],
  bunt:[['Mina','Sieht ja keiner. Also traut euch!']],luege:[['Das Auge','Ich lüge. Tut das Gegenteil.']],finale:[['Das Auge','Nur noch fünf Bilder auf dem Film!']],schluss:[['Das Auge','Darf ich mit drauf?'],['Oma Edda','Rutscht mal. Das Auge kommt mit drauf.']],rettung:[['Oma Edda','Strom ist auch nur Liebe mit Kabel.']],geheim:[['Mina','Nicht linsen. Ich seh das.']]};
+/* Jeder Film hat seinen Titel, seine Auftritte und seinen Schlusssatz. '' ist das Familienalbum */
+const FILM={'':{titel:'Das Familienalbum'},
+ krimi:{titel:'Der Fall Keks',ende:'Fall gelöst!',bilanz:['1 Beweisfoto, {1} Punkte. Der Keks bleibt verschwunden.','{0} Beweisfotos, {1} Punkte. Der Keks bleibt verschwunden.'],auftritt:{argus:['Der Fall Keks. Regie: Argus 7.',['Argus 7','Ein Keks fehlt. Niemand verlässt das Sofa.']],krall:['Frau Krall führt das Verhör.',['Frau Krall','Ich frage nur einmal. Dann frage ich noch mal.']],geheim:['Einer von euch war es.',['Mina','Ich weiß, wer. Ich sag es nur dem Täter.']],auge:['Das Auge sagt aus.',['Das Auge','Ich habe alles gesehen. Ich sehe ja sonst nichts.']]}},
+ grusel:{titel:'Die Nacht ohne Strom',ende:'Licht an!',bilanz:['1 Foto, {1} Punkte. Gegruselt hat sich nur das Auge.','{0} Fotos, {1} Punkte. Gegruselt hat sich nur das Auge.'],auftritt:{dunkel:['Die Nacht ohne Strom. Regie: die Sicherung.',['Mina','Nicht erschrecken. Das bin nur ich. Glaub ich.']],rost:['Im Flur knurrt etwas.',['Mina','Das ist Rost. Oder der Kühlschrank.']],funk:['Onkel Funk erzählt vom Rauschen.',['Onkel Funk','Es war einmal ein Sender. Der sendete nur nachts.']],auge:['Am Fenster leuchtet etwas.',['Das Auge','Keine Angst. Ich hab selber welche.']]}}},FOLGE={'':'krimi',krimi:'grusel',grusel:''};
+let film='';
 const WITZ=[['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!'],['Treffen sich zwei Magneten. Sagt der eine:','Was soll ich heute bloß anziehen?'],['Ich hab mit dem Kühlschrank geredet.','Er war ganz offen zu mir.'],['Mein Arzt sagt, ich brauche eine Brille.','Komisch. Ich sehe hier gar keinen Arzt.']];
 const DAZU=[['Frau Krall','Halt. So geht das nicht.'],['Onkel Funk','Werbepause! Anderes Gesicht!'],['Das Auge','Ich kann mich nicht entscheiden.']];
 const GUT={oma:['Oma Edda','Das kommt in den Flur.'],rost:['Mina','Er wedelt. Das heißt: noch mal!'],krall:['Frau Krall','Genehmigt. Mit Stempel.'],funk:['Onkel Funk','Applaus! Vom Band, aber ehrlich!'],argus:['Argus 7','Objekte erfasst. Objekte sind nett.'],dunkel:['Mina','Ihr habt ja Gesichter da drunter!'],geheim:['Mina','Ich hab nichts verraten. Fast nichts.'],auge:['Das Auge','Noch eins. Bitte.'],kerze:['Oma Edda','Na also. Geht doch.']};
@@ -351,16 +360,18 @@ const verpennt=A=>probe&&A.ab?.some(x=>x.i===0);
 let zeitbalken;function ruf(gross,klein='',zeit=null){const k=gross+'|'+klein+'|'+(zeit!=null),r=$('ruf');if(k!==alt){alt=k;r.innerHTML='';r.classList.toggle('lang',gross.length>27);r.append(gross);if(klein)r.append(el('small',klein));zeitbalken=null;if(zeit!=null){const z=el('div','',{id:'zeit'});z.append(zeitbalken=el('i'));r.append(z)}}if(zeitbalken)zeitbalken.style.transform=`scaleX(${zeit})`}
 function anzeige(){const A=G.auf,B=G.buehne,sp=zustand==='spiel';$('oben').style.visibility=sp?'':'hidden';$('alles').classList.toggle('auftritt',sp&&!!B&&!!WIRT[B.h]&&B.t<B.d-.45);$('alles').classList.toggle('mitte',!sp||!A&&!B);
   if(sp){setze($('pkt'),G.punkte.toLocaleString(Sprache()));$('strom').style.transform=`scaleX(${G.strom/100})`;$('strom').style.background=G.strom<30?'#f0443c':'';setze($('uhr'),Math.min(G.alle,G.nr)+'/'+G.alle);
-    if(G.pause)ruf(Ü('Ist da wer?'),Ü('Das Auge sieht nur Kissen.'));else if(B){const[a,[w,t]]=AUFTRITT[B.h];ruf(Ü(a),stimme(w,t,G.o.n))}else if(!A)ruf(Ü('Gleich geht es los.'),Ü('Macht einfach, was hier steht.'));
+    if(G.pause)ruf(Ü('Ist da wer?'),Ü('Das Auge sieht nur Kissen.'));else if(B){B.erst??=!(G.gez??=new Set).has(B.h)&&!!G.gez.add(B.h);const[a,[w,t]]=B.erst&&FILM[film].auftritt?.[B.h]||AUFTRITT[B.h];ruf(Ü(a),stimme(w,t,G.o.n))}else if(!A)ruf(Ü('Gleich geht es los.'),Ü('Macht einfach, was hier steht.'));
     else if(A.fertig&&A.a==='geheim')ruf(Ü(!A.tat?'Kissen {0} hatte das Geheimnis. Es blieb eins.':A.richtig?'Erwischt! Es war Kissen {0}.':'Es war Kissen {0}. Keiner hat es gemerkt!',wer(A.wer)),stimme(...GUT.geheim));
     else if(A.fertig){const[w,t]=A.lacht?['Frau Krall','Gelacht. Na gut. Dann spüle ich.']:(A.gut?GUT:FEHL)[G.host];ruf(A.gut?Ü(A.alle?'Klick! Alle drauf!':'Klick! Fürs Album.')+' +'+A.wert:Ü('Verwackelt!'),!A.gut&&verpennt(A)?Ü('Kissen 1 hält den Auslöser. Kissen 1 bist du.'):stimme(w,t))}
-    else ruf(ansage(A),A.a==='geheim'&&(A.ph==='zu'||A.ph==='reihe')?(ton?'':Ü('Für diese Runde braucht ihr den Ton.')):G.starrt?Ü('Alle gucken zu dir. Du hältst den Auslöser!'):dazu(A),Math.max(0,1-A.t/A.frist))}
+    else ruf(ansage(A),A.a==='geheim'&&(A.ph==='zu'||A.ph==='reihe')?(ton?'':Ü('Ohne Ton: Zählt mit, wie oft es hell wird.')):G.starrt?Ü('Alle gucken zu dir. Du hältst den Auslöser!'):dazu(A),Math.max(0,1-A.t/A.frist))}
   [...$('nummern').children].forEach((b,i)=>{b.style.visibility=sp&&B&&WIRT[B.h]&&B.t<B.d-.45?'hidden':'';b.classList.toggle('dran',sp&&!!A&&!A.fertig&&(A.a==='geheim'?(A.ph==='rat'?A.licht===i:A.ph==='reihe'&&A.dran===i):A.wer===i||A.mi&&Sofa.licht(A)===i));b.classList.toggle('weg',(G.P[i]?.weg||0)>.9)})}
 /* ---------- Ablauf ---------- */
 const MUSIK={geheim:'stille',oma:'oma',rost:'knister',krall:'weg',funk:'knister',argus:'kampf',dunkel:'stille',kerze:'stille',auge:'auge'};
+/* Augen wieder auf: Der Schirm wird einmal weich warm und hell, das merkt man durch die Lider. Dazu auf Android ein kurzes Brummen. Höchstens alle 1,5 Sekunden, mit „Ohne Wackeln und Blitze“ schwächer */
+let hellT=-9;function hell(lang){const jetzt=performance.now()/1000;if(jetzt-hellT<1.5)return;hellT=jetzt;let e=document.getElementById('hell');if(!e){e=document.createElement('div');e.id='hell';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;inset:0;background:#ffdca8;opacity:0;pointer-events:none;z-index:9;transition:opacity .45s ease';document.body.append(e)}e.style.opacity=ruhe?.3:.8;setTimeout(()=>{e.style.opacity=0},lang?900:520);try{navigator.vibrate?.(lang?[70,60,70]:70)}catch{}}
 function klang(vor){const A=G.auf,B=G.buehne;if(G.fotos>vor.fotos){fx.klick();A.alle?fx.stufe(3):fx.perfekt(Math.min(7,G.serie-1));foto(true);if(A.a==='rettung')Musik.spiele(MUSIK.oma)}else if(G.fehl>vor.fehl){fx.autsch();foto(false)}
   else if(B&&B!==vor.B){({rost:fx.knurr,funk:fx.an,dunkel:fx.aus,kerze:fx.aus}[B.h]||fx.gong)();Musik.spiele(MUSIK[B.h])}
-  else if(A&&!A.fertig){if(A.umschalt){A.umschalt=false;A.a==='finale'?fx.klick():A.a==='geheim'?(A.ph==='auf'?fx.gong():A.ph==='reihe'?fx.perfekt(Math.min(7,A.dran)):A.ph==='rat'?fx.klick():fx.tick(.3)):fx.gut()}if(A.a==='tennis'&&A.ball!==vor.ball&&A.ball>=0)fx.klick();if(A.mi&&A.fest.size>vor.fest)fx.perfekt(Math.min(7,A.fest.size-1));if(A.k>vor.k&&uhr>tonT&&!A.mi){tonT=uhr+.22;fx.laden(Math.min(1,A.k))}}
+  else if(A&&!A.fertig){if(A.umschalt){A.umschalt=false;A.a==='finale'?fx.klick():A.a==='geheim'?(A.ph==='auf'?(fx.gong(),hell(true)):A.ph==='reihe'?(fx.perfekt(Math.min(7,A.dran)),hell()):A.ph==='rat'?fx.klick():fx.tick(.3)):fx.gut()}if(A.a==='tennis'&&A.ball!==vor.ball&&A.ball>=0)fx.klick();if(A.mi&&A.fest.size>vor.fest)fx.perfekt(Math.min(7,A.fest.size-1));if(A.k>vor.k&&uhr>tonT&&!A.mi){tonT=uhr+.22;fx.laden(Math.min(1,A.k))}}
   Musik.druck(Math.min(1,G.nr/G.alle));Musik.eile(A?.a==='finale'?1.18:A&&!A.fertig&&A.t>A.frist*.7?1.08:1)}
 /* ---------- Unterschriften: Sie erzählen, was auf dem Bild wirklich los war. Über Leute wird nur nett geredet ---------- */
 const BILD={freundlich:['So seht ihr aus, wenn keiner Hunger hat.','Lächeln in Arbeit.'],kuchen:['Von diesem Kuchen gibt es nur noch dieses Foto.','Der Kuchen ist einfach weitergeflogen.'],halb:['Die eine Hälfte hat beim Würfeln gewonnen.','Am Ende wusste keiner mehr, auf welcher Seite er ist.'],staunen:['In diesem Moment kam die Stromrechnung.','Die Überraschung kam zu früh.'],
@@ -378,7 +389,8 @@ function foto(gut){const A=G.auf,k=el('canvas');k.width=256;k.height=200;const h
   if(!gut){const z=el('canvas');z.width=256;z.height=200;z.getContext('2d').drawImage(k,0,0);h.globalAlpha=.5;h.drawImage(z,9,-3);h.globalAlpha=.34;h.drawImage(z,-8,4);h.globalAlpha=1}
   Bilder.raster(h,256,200);const m=el('canvas');m.width=40;m.height=28;const q=m.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(k,8,22,240,168,0,0,40,28);
   bilder.push({bild:k,klein:m,gut,a:A.a,alle:A.alle,t:unterschrift(A,gut),seit:uhr})}
-let malT=0;function tick(z){requestAnimationFrame(tick);const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;uhr+=dt;Viele.takt(dt);if(haelt)return;
+let malT=0;function tick(z){requestAnimationFrame(tick);try{takt(z)}catch(e){riss(e)}}
+function takt(z){const dt=Math.min(.05,(z-letzt)/1000||0);letzt=z;uhr+=dt;Viele.takt(dt);if(haelt)return;
   if(zustand==='titel'&&titelbild?.isConnected&&uhr>=malT){malT=uhr+.05;titelMalen()}if(zustand==='suche')suchbild();if(zustand==='messen')staende();
   if(zustand==='spiel'){if(!probe)G.o.rate=Math.max(1.5,V.rate);else G.P[0].will=[...taste].pop()||'';const A=G.auf,vor={fotos:G.fotos,fehl:G.fehl,k:A?.k||0,B:G.buehne,fest:A?.fest.size||0,ball:A?.ball};Sofa.schritt(G,dt);if(!G.ende)klang(vor);else return schluss()}
   if(zustand==='suche'||zustand==='spiel'){anzeige();if(uhr>=malT||malT>uhr+1){malT=uhr+(BW*BH>62000?.03:0);male()}}}
@@ -393,7 +405,7 @@ function rand(...teile){const a=$('rand');a.innerHTML='';a.hidden=!teile.length;
 function stelle(z){echtWeg();zustand=z;haelt=false;$('halt').hidden=z!=='spiel';$('alles').classList.toggle('suche',z==='suche');eng()}
 const eng=()=>{masse();$('alles').classList.toggle('eng',innerWidth-$('bild').getBoundingClientRect().right<104)};
 addEventListener('resize',eng);document.fonts?.ready.then(eng);
-function titel(){gang++;stelle('titel');Viele.stopp();V.modus='';lass();rand();ruf('');Musik.eile(1);Musik.spiele('titel');
+function titel(){gang++;film='';stelle('titel');Viele.stopp();V.modus='';lass();rand();ruf('');Musik.eile(1);Musik.spiele('titel');
   V.modus='';besetze(6);
   const wahl=(t,k,v)=>[t,()=>{if(k==='lang')lang=v;else frech=v;merke('sofa-'+k,v?1:'')},'still',()=>(k==='lang'?lang:frech)===v];
   titelbild=startkarte($('karte'),{schild:'Das ganze Sofa',zeile:Ü('3 bis 8 Leute, eine Kamera'),text:'Das Auge möchte ein Familienfoto. Macht alle, was auf dem Bildschirm steht. Die Mehrheit zählt, keiner muss perfekt sein.',achtung:'Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen.',
@@ -411,6 +423,11 @@ async function suche(){
   try{await Viele.kamera();if(ich!==gang)return;await Viele.lade(k=>p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(k*100)));if(ich!==gang)return}catch(e){if(ich===gang)panne(e);return}
   bereite()}
 function panne(e){gang++;Viele.stopp();V.modus='';stelle('panne');rand();const n=e?.name;karte([['h2',Ü('Das hat nicht geklappt')],['p',Ü(n==='NotAllowedError'||n==='SecurityError'?'Die Kamera ist nicht erlaubt. Erlaubt sie im Browser und versucht es noch mal.':n==='NotFoundError'||n==='OverconstrainedError'?'Hier ist keine Kamera zu finden.':n==='NotReadableError'||n==='AbortError'?'Die Kamera ist gerade woanders beschäftigt. Schließt andere Programme mit Kamera.':'Kamera oder Gesichtserkennung lassen sich nicht starten.')]],['Noch mal',()=>suche()],['Probieren ohne Kamera',probieren,1],['Zurück',titel,1])}
+/* Reißt etwas mitten in der Runde, siehe fangnetz.js. Die Kamera geht aus, aber wer wo sitzt, bleibt gemerkt. Am Titel läuft das Menü einfach weiter */
+function riss(e){if(!Fangnetz.zaehlt(e)||zustand==='titel'||zustand==='panne')return;const wo=zustand,ohne=probe,runde=wo==='spiel'||wo==='album',sitzen=!ohne&&runde&&V.an;
+  gang++;if(sitzen)Viele.ruh();else Viele.stopp();V.fehler=String(e?.name||'Error');try{stelle('panne');rand();ruf('');lass()}catch(x){console.error(x)}Musik.eile(1);Musik.spiele('stille');
+  Fangnetz.zeige(wo+(ohne?' probe':''),karte,async()=>{if(!runde)return suche();if(ohne)return start(true);if(!sitzen)return suche();const ich=++gang;try{stelle('laden');wach();await Viele.weiter();if(ich===gang)start(false)}catch(x){if(ich===gang)panne(x)}},titel)}
+Fangnetz.spanne(riss);
 let vor,anzahl,los,knopf,gezeigt='',gleich=0,gleichN=0,viele=-99; // gleich: So lange haben alle Zeit, sich nach dem Tippen wieder hinzusetzen
 /* Spitznamen für die Kissen liegen auf den Plätzen 2 bis 9, damit der Name aus der Geschichte bleibt */
 const AB=2,kissen=i=>Name.mit(String(i+1),AB+i);
@@ -457,8 +474,8 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'||e.code==
 /* Wer den Auftritt schon kennt, tippt ihn weg */
 $('bild').onclick=()=>{const B=G.buehne;if(zustand==='spiel'&&!haelt&&B&&B.t>.6&&B.t<B.d-.5)B.t=B.d-.45};
 const motive=()=>{try{const l=JSON.parse(lese('sofa-motive','[]'));return Array.isArray(l)?l.filter(a=>Sofa.MOTIVE.includes(a)):[]}catch{return[]}};
-function start(ohne){gang++;probe=ohne;stelle('spiel');bilder=[];F=[];alt='';taste.clear();Musik.wecke();wach();const n=ohne?zahl:V.P.length;if(ohne){Viele.stopp();V.modus='probe'}
-  G=Sofa.neu({n,lang,frech,bot:ohne?'mit':'echt',saat:window.SAAT,kennt:motive(),revanche:rache,...(ohne?{}:{reihen:V.reihen})});if(!ohne){V.P.forEach((p,i)=>{G.P[i].weg=p.weg});V.beiWerten=(i,w)=>{if(zustand==='spiel'&&!haelt)Sofa.melde(G,i,w)}}$('karte').hidden=true;setzeHin(n,ohne?undefined:V.reihen);ohne?knoepfe():rand();eng();requestAnimationFrame(eng);Musik.spiele('oma')}
+function start(ohne,f=film){gang++;film=f;probe=ohne;stelle('spiel');bilder=[];F=[];alt='';taste.clear();Musik.wecke();wach();const n=ohne?zahl:V.P.length;if(ohne){Viele.stopp();V.modus='probe'}
+  G=Sofa.neu({n,lang,frech,film,bot:ohne?'mit':'echt',saat:window.SAAT,kennt:motive(),revanche:rache,...(ohne?{}:{reihen:V.reihen})});if(!ohne){V.P.forEach((p,i)=>{G.P[i].weg=p.weg});V.beiWerten=(i,w)=>{if(zustand==='spiel'&&!haelt)Sofa.melde(G,i,w)}}$('karte').hidden=true;setzeHin(n,ohne?undefined:V.reihen);ohne?knoepfe():rand();eng();requestAnimationFrame(eng);Musik.spiele('oma')}
 function pause(){if(zustand!=='spiel'||haelt)return;haelt=true;TAST.forEach(t=>mt(t[1],false));Musik.spiele('stille');titelbild=startkarte($('karte'),{schild:'Pause',gruppen:[{spalten:3,knoepfe:[['Weiterspielen',weiter,'haupt breit'],['Von vorn',()=>start(probe)],['Zum Titel',titel]]},einstellungen()]});const c=$('c'),h=Math.min(c.height,c.width*.75);titelbild.getContext('2d').drawImage(c,0,c.height-h,c.width,h,0,0,256,192)}
 function weiter(){haelt=false;$('karte').hidden=true;Musik.wecke();Musik.spiele(MUSIK[G.host]||'knister');wach()}
 /* ---------- Das Album ---------- */
@@ -467,10 +484,10 @@ const TITEL={freundlich:'Sonnenschein vom Dienst',boese:'Bester Wachhund nach Ro
 function auswahl(){const gut=bilder.filter(b=>b.gut&&b.a!=='schluss'),fehl=bilder.filter(b=>!b.gut),max=lang?9:7,k=new Set([...gut.sort((a,b)=>b.alle-a.alle).slice(0,max-Math.min(2,fehl.length)),...fehl.slice(-(gut.length?2:4))]);return[...bilder.filter(b=>b.a==='schluss'&&b.gut),...bilder.filter(b=>k.has(b))]}
 function schluss(){stelle('album');const ziel=G.ende==='ziel',ich=++gang,S=Sprache();Musik.eile(1);ziel?fx.sieg():fx.aus();Musik.spiele(ziel?'oma':'stille');rand();ruf('');const pkt=G.punkte.toLocaleString(S);
   const b=auswahl(),f=el('div','',{id:'fotos'});b.forEach((x,i)=>{const o=el('figure','',{class:(x.a==='schluss'&&x.gut?'gross ':'')+(x.gut?x.alle?'gold':'':'fehl'),style:`--r:${((i*37%7)-3)*.55}deg;--n:${i}`}),t=Ü(...x.t);o.append(el('img','',{src:x.bild.toDataURL(),alt:Ü('Familienfoto')+': '+t}),el('figcaption',t));f.append(o)});
-  const t=[['h2',Ü(ziel?'Album voll!':'Sendeschluss')],['p',ziel?Ü(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.',G.fotos,pkt):G.fotos?Ü(G.fotos===1?'1 Foto ist trotzdem was geworden. {1} Punkte.':'{0} Fotos sind trotzdem was geworden. {1} Punkte.',G.fotos,pkt):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
+  const t=[['h2',Ü(ziel?FILM[film].ende||'Album voll!':'Sendeschluss')],['p',ziel?Ü(FILM[film].bilanz?.[G.fotos===1?0:1]||(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.'),G.fotos,pkt):G.fotos?Ü(G.fotos===1?'1 Foto ist trotzdem was geworden. {1} Punkte.':'{0} Fotos sind trotzdem was geworden. {1} Punkte.',G.fotos,pkt):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
   if(!ziel&&probe)t.push(['p',Ü('Kissen 1 hält den Auslöser. Kissen 1 bist du.')]);
   if(ziel){const gold=bilder.filter(x=>x.gut&&x.alle).length,p=el('p',gold<G.alle?Ü('{0} von {1} Fotos mit allen drauf. Schafft ihr {1}?',gold,G.alle):Ü('Alle {0} Fotos mit allen drauf. Jedes bekommt einen Goldrand.',gold),{class:'gold'});t.push(p)}
-  if(ziel){const k=`sofa-best-${G.o.n}-${lang?1:0}${frech?1:0}${probe?'p':''}`,alt=+lese(k,0);if(G.punkte>alt)merke(k,G.punkte);if(G.punkte>alt&&alt)t.push(['p',Ü('Neuer Rekord!')]);else if(alt)t.push(['p',Ü('Rekord: {0}',alt.toLocaleString(S))])}
+  if(ziel){const k=`sofa-best-${G.o.n}-${lang?1:0}${frech?1:0}${probe?'p':''}${film}`,alt=+lese(k,0);if(G.punkte>alt)merke(k,G.punkte);if(G.punkte>alt&&alt)t.push(['p',Ü('Neuer Rekord!')]);else if(alt)t.push(['p',Ü('Rekord: {0}',alt.toLocaleString(S))])}
   if(b.length)t.push(f);
   const o=ziel?Sofa.orden(G):[],orden1=(a,i)=>{const z=el('div'),k=el('canvas');k.width=44;k.height=46;const q={...leer(),...(Sofa.POSE.includes(a)?{[a]:1}:a==='dreh'?{steer:.9}:a==='fleiss'||a==='schnell'?{freundlich:1}:a==='eigen'?{staunen:1}:{})};gesichtchen(k,q,a==='weg',i);const s=el('span');s.append(el('b',nenne(i)),' '+Ü(TITEL[a]));z.append(k,s);return z};
   if(ziel){const l=el('div','',{id:'orden'});l.append(el('h2',Ü('Orden des Abends')));o.forEach((a,i)=>l.append(orden1(a,i)));t.push(l)}
@@ -478,7 +495,7 @@ function schluss(){stelle('album');const ziel=G.ende==='ziel',ich=++gang,S=Sprac
   const mehr=[];if(rache)mehr.push(Ü('{0} will eine Revanche.',Ü(NAME[rache])));if(neu.size)mehr.push(fehlt?Ü('Motive im Album: {0} von {1}.',neu.size,Sofa.MOTIVE.length):neu.size>vorher?Ü('Alle {0} Motive gesammelt! Das Auge weint ein bisschen.',neu.size):'');if(mehr.some(Boolean))t.push(['p',mehr.filter(Boolean).join(' ')]);
   /* Ein echtes Foto gibt es nur, wenn die Kamera läuft und jemand ausdrücklich darauf tippt */
   const kann=ziel&&!probe&&V.an&&$('kamera')?.videoWidth>0;if(kann){const z=el('div','',{id:'echtfrage'});z.append(el('p',Ü('Mina: „Darf es noch ein echtes Foto sein? Nur wenn alle wollen.“')),Pikto(el('button',Ü('Echtes Schlussfoto'),{class:'leise',onclick:()=>echtFoto(album)}),'Echtes Schlussfoto'));t.push(z)}
-  const album=(still)=>{if(still)f.classList.add('still');karte(t,['Noch mal',()=>probe?start(true):V.an?start(false):suche()],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1]).classList.add('album');if(!still)(async()=>{const ich=++gang;for(let i=0;i<b.length;i++){await warte(i?.28:.5);if(ich!==gang)return;fx.klick()}})()};
+  const album=(still)=>{if(still)f.classList.add('still');karte(t,...(ziel&&(probe||V.an)?[[Ü('Noch ein Film: {0}',Ü(FILM[FOLGE[film]].titel)),()=>start(probe,FOLGE[film])]]:[]),['Noch mal',()=>probe?start(true):V.an?start(false):suche(),...(ziel&&(probe||V.an)?[1]:[])],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1]).classList.add('album');if(!still)(async()=>{const ich=++gang;for(let i=0;i<b.length;i++){await warte(i?.28:.5);if(ich!==gang)return;fx.klick()}})()};
   if(ziel&&b.length)feier(b,o,orden1,()=>album(true));else album()}
 /* Die Feier: jedes Foto einzeln groß, das Gruppenbild zuletzt, dann jeder Orden für sich. Tippen geht einen Schritt weiter */
 async function feier(b,o,orden1,album){const ich=++gang,k=karte([]),gr=el('div','',{id:'gross'}),wo=el('p','',{class:'wo','aria-hidden':'true'});k.className='feier';k.append(gr,wo);let jetzt=()=>{};
@@ -516,7 +533,7 @@ $('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;M
 {const z=k=>{const v=+lese(k,100);return v>=0&&v<=100?v/100:1};Musik.laut(z('lautM'),z('lautF'));const k=lese('klang','synth');Musik.klang(['beides','akustik'].includes(k)?k:'synth')}
 const wach=()=>Wach.an(),lass=()=>Wach.aus();
 /* App gewechselt: Pause, und die Kamera geht wirklich aus. Beim Zurückkommen geht sie wieder an, die Plätze bleiben */
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Viele.ruh()}else{if(zustand!=='titel')wach();if(V.an)Viele.weiter().catch(()=>V.beiEnde?.())}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Viele.ruh()}else{if(zustand==='panne')return;if(zustand!=='titel')wach();if(V.an)Viele.weiter().catch(()=>V.beiEnde?.())}});
 /* Stört die Kamera mitten im Spiel, gibt es eine Pause und sie wird einmal still neu verbunden. Die Plätze bleiben. Hilft das nicht, kommt die Karte */
 let kamNeu=-99;V.beiEnde=async()=>{if(zustand==='titel'||zustand==='panne')return;if(zustand!=='spiel'||uhr-kamNeu<15)return panne({name:'AbortError'});kamNeu=uhr;pause();
   try{V.an=true;Viele.ruh();await Viele.weiter()}catch(e){if(zustand==='spiel')panne(e)}};

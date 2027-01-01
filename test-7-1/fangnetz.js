@@ -1,0 +1,16 @@
+/* Fangnetz für „Zu zweit“ und Sofa, wie in der Geschichte (spiel.js): Reißt mitten in der Runde etwas, kommt eine Karte statt eines stehenden Bildes.
+   Hier liegen nur der Ablauf und die Sätze. Was dabei ausgeht, weiß jede Seite selbst. Klemmt es zweimal an derselben Stelle, gibt es kein „Noch mal“ mehr */
+const Fangnetz=(()=>{
+  for(const[d,...u]of[
+["Bei mir ist eine Leitung gerissen. Das liegt nicht an euch. Eure Plätze und Namen sind noch da.","One of my wires has snapped. It's not your fault. Your seats and names are still here.","Un de mes fils a lâché. Ce n'est pas votre faute. Vos places et vos noms sont toujours là.","Bij mij is een draadje gebroken. Dat ligt niet aan jullie. Jullie plekken en namen zijn er nog.","Zerwał mi się kabel. To nie wasza wina. Wasze miejsca i imiona wciąż tu są.","Mi s-a rupt un fir. Nu e vina voastră. Locurile și numele voastre sunt tot aici.","Mi si è spezzato un filo. Non è colpa vostra. I vostri posti e nomi sono ancora qui.","Se me ha roto un cable. No es culpa vuestra. Vuestros sitios y nombres siguen aquí.","Partiu-se-me um fio. A culpa não é vossa. Os vossos lugares e nomes ainda estão aqui."],
+["Schon wieder dieselbe Stelle. Die klemmt wirklich. Mögt ihr den Käfer losschicken?","The same spot again. It really is stuck. Would you like to send the bug?","Encore au même endroit. Là, ça coince vraiment. Vous voulez envoyer le bug ?","Weer dezelfde plek. Die klemt echt. Willen jullie de kever op pad sturen?","Znowu to samo miejsce. Naprawdę się zacięło. Wyślecie robaka?","Iar același loc. Chiar s-a blocat. Vreți să trimiteți gândăcelul?","Di nuovo lo stesso punto. È proprio bloccato. Volete mandare il baco?","Otra vez el mismo sitio. Está atascado de verdad. ¿Queréis enviar el bicho?","Outra vez o mesmo sítio. Está mesmo encravado. Querem enviar o bicho?"]
+])["en","fr","nl","pl","ro","it","es","pt"].forEach((k,i)=>TEXTE[k][d]??=u[i]);
+  let letzt={wo:'',n:0,t:-1e9};const gemeldet=new Set,netz={offen:false,
+    /* Jeder Fehler steht einmal in der Konsole. Geplante Abbrüche sind keine. Gibt false, wenn nichts zu tun ist */
+    zaehlt(e){if(e?.name==='AbortError'||e?.message==='abgebrochen')return false;const s=String(e?.stack||e);if(!gemeldet.has(s)){gemeldet.add(s);console.error(e)}return!netz.offen},
+    /* karte: die eigene Karte der Seite. Den Käfer hängt kaefer.js an, sobald die Überschrift dasteht */
+    zeige(wo,karte,nochmal,raus){const jetzt=performance.now(),el=(a,t)=>Object.assign(document.createElement(a),{textContent:Ü(t)}),zu=f=>()=>{netz.offen=false;f()};letzt={wo,n:letzt.wo===wo&&jetzt-letzt.t<180000?letzt.n+1:1,t:jetzt};netz.offen=true;
+      karte([el('h2','Das hat nicht geklappt'),el('p',letzt.n>1?'Schon wieder dieselbe Stelle. Die klemmt wirklich. Mögt ihr den Käfer losschicken?':'Bei mir ist eine Leitung gerissen. Das liegt nicht an euch. Eure Plätze und Namen sind noch da.')],...(letzt.n<2?[['Noch mal',zu(nochmal)]]:[]),['Zurück',zu(raus),letzt.n<2?1:0])},
+    /* Was außerhalb des Bildtakts reißt. Nur Fehler aus unseren eigenen Dateien */
+    spanne(riss){const eigen=e=>e instanceof Error&&!(e instanceof DOMException)&&String(e.stack).includes(new URL('.',location.href).href);addEventListener('unhandledrejection',e=>{if(eigen(e.reason))riss(e.reason)});addEventListener('error',e=>{if(eigen(e.error))riss(e.error)})}};
+  return netz})();
