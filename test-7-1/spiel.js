@@ -774,7 +774,7 @@ const tagZahl=nr=>Math.round(Date.UTC(nr/1e4|0,(nr/100|0)%100-1,nr%100)/864e5),s
 function serieWeiter(nr){const q=serieRoh();if(q?.nr===nr)return;merke('serie',JSON.stringify({nr,tage:q&&tagZahl(nr)-tagZahl(q.nr)===1?(+q.tage|0)+1:1}))}
 /* Freiwilliger Probelauf nach dem Einrichten: jede Miene zweimal, in bunter Folge. Am Ende stehen nur Zahlen da, zum Kopieren für alle, die uns beim Testen helfen. Nie ein Bild, und gesendet wird nichts */
 /* Ein Ergebnis als Text weitergeben: auf dem Handy auf Wunsch gleich teilen, sonst kopieren, notfalls zum Markieren hinlegen */
-function gibText(wort,text,gleich){const f=$('fotoKnopf');f.textContent=Ü(wort);f.hidden=false;f.onclick=async()=>{let ab=false;const teile=async()=>{try{await navigator.share({text});return true}catch(e){ab=e.name==='AbortError';return ab}};
+function gibText(wort,was,gleich){const f=$('fotoKnopf');f.textContent=Ü(wort);f.hidden=false;f.onclick=async()=>{let ab=false;const text=typeof was==='function'?was():was;const teile=async()=>{try{await navigator.share({text});return true}catch(e){ab=e.name==='AbortError';return ab}};
   if(gleich&&navigator.share&&matchMedia('(pointer:coarse)').matches&&await teile())return;
   try{await navigator.clipboard.writeText(text)}catch{if(await teile()){if(ab)return}else{const x=document.createElement('textarea');x.readOnly=true;x.value=text;x.rows=5;x.style.cssText='width:100%;font:18px VT323,monospace;user-select:text;-webkit-user-select:text';x.setAttribute('aria-label',Ü('Ergebnis kopieren'));f.after(x);x.select();setTimeout(()=>x.remove(),30000);return}}f.textContent=Ü('Kopiert')};return f}
 async function probelauf(){
@@ -798,21 +798,25 @@ async function probelauf(){
   const zeilen=dran.map(k=>{const l=erg[k].filter(x=>x!==null);return`${name(k)}: ${l.length}/${erg[k].length}${l.length?`, ${schnitt(l)} s`:''}`}),rest=Ü('Verwechselt: {0}x. Ohne Ansage ausgelöst: {1}x.',vertauscht,grundlos)+(neu?'\n'+Ü('Ruhegesicht neu gemessen: {0}x.',neu):'');
   const text=['Lidschlag 7.1, '+Ü('Probelauf'),satz,...zeilen,rest,Ü('{0} Bilder in der Sekunde. Licht: {1}.',Math.round((Z.bilder-bilder0)/Math.max(1,sehzeit)),Ü(dunkel>sehzeit/2?'sehr dunkel':'hell genug')),Ü('Brille? Bart? Schreib dazu, was du magst:')+' '].join('\n');
   const k=$('kapitel'),b=document.createElement('b'),s=document.createElement('small');b.textContent=`${da.length}/${alle.length}`;b.style.fontSize='clamp(56px,17cqw,96px)';s.textContent=zeilen.join('\n')+'\n'+rest;s.style.cssText='font-size:clamp(15px,min(5.4cqw,6.6cqh),27px);line-height:1.08;color:#fff3cf';k.replaceChildren(b,s);k.hidden=false;fx.sieg();
-  const f=gibText('Ergebnis kopieren',text);
-  window.lidschlag.probe={text,erg,vertauscht,grundlos,neu};await wahl(satz+'\n'+Ü('Nur Zahlen, kein Bild. Verschickt wird nichts, außer du machst es selbst.'),'Weiter','Noch mal').then(async r=>{k.hidden=true;f.hidden=true;if(r===1&&id===G.lauf)await probelauf()})}
+  /* Ab hier wählt nur noch der Finger, und der Text bleibt auf dem Gerät liegen, bis die nächste Probe kommt: Wer zu schnell weitergeht, findet ihn unter „Probelauf“ wieder */
+  let danach=0;const ganz=()=>danach?text.replace(rest,()=>rest+'\n'+Ü('Nach der Probe: Der Kopf hätte {0}x von selbst gewählt.',danach)):text,lege=()=>merke('probe',ganz());lege();
+  probeHand=()=>{danach++;lege()};const f=gibText('Ergebnis kopieren',ganz);
+  window.lidschlag.probe={get text(){return ganz()},erg,vertauscht,grundlos,neu};await wahl(satz+'\n'+Ü('Nur Zahlen, kein Bild. Verschickt wird nichts, außer du machst es selbst.'),'Weiter','Noch mal',null,false,probeHand).then(async r=>{k.hidden=true;if(r===1&&id===G.lauf){f.hidden=true;await probelauf()}})}
+/* Nach einem Probelauf bleibt „Ergebnis kopieren“ auch bei der nächsten Frage stehen */
+let probeHand=null;const gleichLos=async()=>{const h=probeHand;probeHand=null;const id=G.lauf,r=await wahl('Gleich losspielen?','Losspielen','Zum Titel',null,false,h);if(id===G.lauf)$('fotoKnopf').hidden=true;return r===0};
 function dauer(art='dauer'){return fange(laufArt(art))}
 /* Der Probelauf ohne Einrichten davor, aber immer mit frischem Ruhegesicht, denn oft sitzt hier jemand anderes als sonst: eigener Knopf unter „Mehr Spielarten“, oder die Adresse mit #probe am Ende, für Leute, die uns beim Testen helfen */
 let nurProbe=false;const probeAb=()=>{nurProbe=true;gesicht('kali')};
-async function laufArt(art){$('anmachen').hidden=true;const probe=nurProbe||art==='kali'&&G.dauer==='kali'&&G.probe;nurProbe=false;
+async function laufArt(art){$('anmachen').hidden=true;const probe=nurProbe||art==='kali'&&G.dauer==='kali'&&G.probe;nurProbe=false;probeHand=null;
   wiederMerken();raeume();const id=G.lauf;zuletzt=Z.modus;merke('art',zuletzt);G.kap=0;G.dauer=art;G.starr=0;
   $('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   G.probe=probe;if(art==='kali'&&probe&&mitGesicht()){const fremd=!Eingabe.messen.hat();K.szene('halde',{an:1,mina:1});Musik.spiele('titel');await messend(normal)();if(id!==G.lauf)return;await probelauf();if(id!==G.lauf)return;
-    if(await wahl('Gleich losspielen?','Losspielen','Zum Titel')===0){G.blitz=true;starte(1,fremd)}else titel();return}
+    if(await gleichLos()){G.blitz=true;starte(1,fremd)}else titel();return}
   if(art==='kali'){ // Gesicht einrichten: jeder Befehl wird gezeigt, gemessen und nachgeprüft
     K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;ohneMiene=[];merke('ohne','[]');await messend(einmessen)();if(id!==G.lauf)return; // immer mit allen Mienen, vielleicht sitzt hier jemand Neues
     const weg=['boese','freundlich','staunen','mund','spuck','zu'].filter(k=>!geht(k));fx.sieg();setze('Mina',weg.length?Ü('Fertig! Ohne: {0}. Im Menü kannst du das ändern.',weg.map(name).join(', ')):'Alles sitzt! Dein Gesicht ist eingerichtet.');await warte(weg.length?4:2.6);
     if(mitGesicht()&&await wahl('Noch eine Probe? Eine Minute, jede Miene zweimal. Danach steht da, wie gut ich dich erkenne.','Probe machen','Heute nicht')===0){if(id!==G.lauf)return;await probelauf()}if(id!==G.lauf)return;
-    if(await wahl('Gleich losspielen?','Losspielen','Zum Titel')===0){G.blitz=true;starte(1)}else titel();return}
+    if(await gleichLos()){G.blitz=true;starte(1)}else titel();return}
   if(mitGesicht()&&(!Eingabe.messen.hat()||G.messen)){K.szene('halde',{an:1,mina:1});await messend(einmessen)()}else await messend(begruesse)();if(id!==G.lauf)return;
   const D=Object.assign(neuesDuell({name:''}),{fort(){}}),tag=art==='tag'?heute():null;let orte=ORTE;
   const tagErst=()=>{try{const e=JSON.parse(lese('tagerst','null'));return e?.nr===tag.nr?e:null}catch{return null}},ersterLauf=tag&&!tagErst();if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:0}));
@@ -861,15 +865,16 @@ async function frage(text,ja='Ja',nein='Nein'){const r=await wahl(text,ja,nein,n
 /* Zwei Antworten: Kopf zur Seite halten oder tippen */
 /* Stille ist nie eine Antwort: Nach 40 Sekunden fragt das Spiel noch mal leise nach, nach 65 macht es Pause und wartet */
 let antworte=null; // solange eine Frage offen ist: 1 und 2 oder ein kurzer Pfeil antworten
-async function wahl(frage,a,b,an,jn){let geste=null,art=null,gefragt=false;
+/* hand: Hier wählt nur Finger oder Taste. Der Kopf wird nur mitgezählt, damit man beim Kopieren nicht aus Versehen weitergeht */
+async function wahl(frage,a,b,an,jn,hand){let geste=null,art=null,gefragt=false;const MAHNT=hand?170:40;
   G.flug=false;
   setze('',frage);const el=$('wahl'),bs=[...el.children];bs.forEach((x,i)=>{x.firstChild.textContent=Ü([a,b][i]);x.style.setProperty('--k',0)});el.setAttribute('role','group');el.setAttribute('aria-label',$('satz').textContent);el.hidden=false;
   let r=null,k=[0,0],frei=false,n=0,t=0;bs.forEach((x,i)=>x.onclick=()=>r=i);
   /* Die Tastatur steht gleich auf der ersten Antwort. Wer noch vom Weitertippen auf Enter drückt, antwortet damit nicht */
   el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&(e.repeat||t<.7))e.preventDefault()};bs[0].focus({preventScroll:true});antworte=i=>{if(t>.35)r=i};
-  const wink=()=>{art=Z.modus;geste=jn&&mitGesicht()?Geste():null;n=0;gefragt=false;$('wink').textContent=geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):matchMedia('(hover:hover) and (pointer:fine)').matches?Ü('Taste 1 oder 2. Pfeile gehen auch.'):''};wink();markiere('wahl');
-  await bis(dt=>{t+=dt;if(art!==Z.modus){wink();frei=false}const gs=geste?.(dt);if(gs){r=gs==='ja'?0:1;return true}if(Math.abs(F.steer)<.35)frei=true;[['links',0],['rechts',1]].forEach(([w,i])=>{k[i]=Math.max(0,k[i]+(frei&&ist(w)?dt/1.3:-dt*2));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});an?.(k[0]>k[1]?0:k[1]>0?1:-1);if(k[0]||k[1])n=Math.min(n,30);else if(mitGesicht()&&Z.da)n+=dt;
-    if(r===null&&n>40&&!gefragt){gefragt=true;$('wink').textContent=$('ansage').textContent=Ü('Bist du noch da? Ich warte auf dich.');fx.ansage()}if(r===null&&n>65){wink();pausiere();melde('Lass dir Zeit. Die Frage läuft nicht weg.')}return r!==null});
+  const wink=()=>{art=Z.modus;geste=jn&&mitGesicht()?Geste():null;n=0;gefragt=false;$('wink').textContent=hand?Ü('Hier nur tippen. Dein Gesicht hat Pause.'):geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):matchMedia('(hover:hover) and (pointer:fine)').matches?Ü('Taste 1 oder 2. Pfeile gehen auch.'):''};wink();markiere('wahl');
+  await bis(dt=>{t+=dt;if(art!==Z.modus){wink();frei=false}const gs=geste?.(dt);if(gs){r=gs==='ja'?0:1;return true}if(Math.abs(F.steer)<.35)frei=true;[['links',0],['rechts',1]].forEach(([w,i])=>{k[i]=Math.max(0,k[i]+(frei&&ist(w)?dt/1.3:-dt*2));if(hand){if(k[i]>=1){k=[0,0];frei=false;hand(w)}return}bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});an?.(k[0]>k[1]?0:k[1]>0?1:-1);if(!hand&&(k[0]||k[1]))n=Math.min(n,30);else if(mitGesicht()&&Z.da)n+=dt;
+    if(r===null&&n>MAHNT&&!gefragt){gefragt=true;$('wink').textContent=$('ansage').textContent=Ü('Bist du noch da? Ich warte auf dich.');fx.ansage()}if(r===null&&n>MAHNT+25){wink();pausiere();melde('Lass dir Zeit. Die Frage läuft nicht weg.')}return r!==null});
   antworte=null;el.hidden=true;fx.gong();$('wink').textContent='';return r;
 }
 /* Entscheidung mit dem Blick selbst */
@@ -1087,7 +1092,7 @@ function titel(){
   $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=weitBis();zeigeMenue();
   $('arten').hidden=false;zeigeMehr();$('weiterKap')?.remove();if(w>0){const b=knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t))+(zweite?' ②':''),()=>modus(Math.min(w,7)));b.id='weiterKap';Pikto(b,'play');b.classList.add('haupt');$('haupt').prepend(b)}
   $('codeKnopf')?.remove();{const b=knopf('Code eingeben',()=>codeAuf());b.id='codeKnopf';$('mehrAuf').after(b)}
-  $('mehr').replaceChildren(knopf('Blickpost',postAb),...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',filmAb)]:[]),...(enden.length?[knopf('Mitwirkende',()=>fange(Abspann.zeig(),()=>fange(Abspann.zeig())))]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>{nurProbe=false;gesicht('kali')}),knopf('Probelauf',()=>probeFrage()),knopf('Dauerglotzen',()=>modus('dauer')),Pikto(knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):'')+(serie()>1?' · '+Ü('{0} Tage',serie()):''),()=>modus('tag')),'tag'),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
+  $('mehr').replaceChildren(knopf('Blickpost',postAb),...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',filmAb)]:[]),...(enden.length?[knopf('Mitwirkende',()=>fange(Abspann.zeig(),()=>fange(Abspann.zeig())))]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>{nurProbe=false;gesicht('kali')}),knopf('Probelauf',()=>probeFrage()),...(probeKopie()),knopf('Dauerglotzen',()=>modus('dauer')),Pikto(knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):'')+(serie()>1?' · '+Ü('{0} Tage',serie()):''),()=>modus('tag')),'tag'),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
   kapitelBau();
   Eingabe.Z.da=true;postDa();
 }
@@ -1275,7 +1280,8 @@ $('anmachen').onclick=()=>{Musik.wecke();$('anmachen').hidden=true;fx.an();($('w
 /* Der Link zeigt nur den Knopf. Die Kamera startet erst, wenn jemand selbst darauf tippt, nie durch den Link */
 function probeLink(){if(location.hash!=='#probe'||G.kap>=0)return;history.replaceState(null,'',location.pathname+location.search);probeFrage()}
 /* Erst das Versprechen, dann der Knopf: Link und Menü zeigen dieselbe Stelle */
-function probeFrage(still){if(laeuft)return;melde('Probelauf: eine Minute, jede Miene zweimal.');verspricht('Dein Bild bleibt auf deinem Gerät.');const m=$('meldung'),b=knopf('Probe machen',probeAb);b.classList.add('haupt');m.append(Ü('Niemand sieht es, und es wird nicht gespeichert. Am Ende stehen nur Zahlen. Die schickst du nur, wenn du willst.'),b);if(still)return;const eng=m.getBoundingClientRect().height>Math.min(innerHeight,$('start').getBoundingClientRect().height);(eng?m.querySelector('strong'):m).scrollIntoView({block:eng?'start':'center'});b.focus({preventScroll:true})}
+const probeKopie=()=>lese('probe','')?[knopf('Letzte Probe kopieren',async e=>{const b=e.currentTarget,t=lese('probe','');try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[];
+function probeFrage(still){if(laeuft)return;melde('Probelauf: eine Minute, jede Miene zweimal.');verspricht('Dein Bild bleibt auf deinem Gerät.');const m=$('meldung'),b=knopf('Probe machen',probeAb);b.classList.add('haupt');m.append(Ü('Niemand sieht es, und es wird nicht gespeichert. Am Ende stehen nur Zahlen. Die schickst du nur, wenn du willst.'),b,...probeKopie());if(still)return;const eng=m.getBoundingClientRect().height>Math.min(innerHeight,$('start').getBoundingClientRect().height);(eng?m.querySelector('strong'):m).scrollIntoView({block:eng?'start':'center'});b.focus({preventScroll:true})}
 const anmachen=()=>{if(tonArt>0&&!Musik.laeuft()&&G.kap<0&&!Eingabe.an())$('anmachen').hidden=false};
 /* Musik ist bei jedem Start an. Der Browser lässt sie oft erst nach dem ersten Antippen spielen: War sie bis dahin still, schaltet der Tonknopf sie ein, nicht aus */
 let warStill=true;$('ton').onclick=()=>{tonArt=warStill&&!tonArt?3:warStill?tonArt:[3,2,0,1][tonArt];warStill=false;try{sessionStorage.setItem('tonwahl',tonArt)}catch{}zeigeTon();$('ton').blur()};

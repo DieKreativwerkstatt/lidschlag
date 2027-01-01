@@ -49,7 +49,7 @@ class Scheibe{
     this.bild=bau('canvas');this.nebel=bau('canvas');for(const c of[this.bild,this.nebel]){c.width=W;c.height=H;c.setAttribute('aria-hidden','true');el.append(c)}this.nebel.className='nebel';
     this.g=this.bild.getContext('2d',{willReadFrequently:true});this.n=this.nebel.getContext('2d');this.im=this.n.createImageData(W,H);
     el.tabIndex=0;el.setAttribute('role','button');this.sag();
-    const ort=e=>{const r=this.bild.getBoundingClientRect(),q=el.getBoundingClientRect();this.fx=clamp((e.clientX-r.left)/r.width*W,0,W);this.fy=clamp((e.clientY-r.top)/r.height*H,0,H);this.ziel=clamp(mix(PLAN[this.h].blick??.5,(e.clientX-q.left)/q.width,.55))};
+    const ort=this.ort=e=>{const r=this.bild.getBoundingClientRect(),q=el.getBoundingClientRect();this.fx=clamp((e.clientX-r.left)/r.width*W,0,W);this.fy=clamp((e.clientY-r.top)/r.height*H,0,H);this.ziel=clamp(mix(PLAN[this.h].blick??.5,(e.clientX-q.left)/q.width,.55))};
     el.addEventListener('pointerdown',e=>{if(e.button)return;wecke();try{el.setPointerCapture(e.pointerId)}catch{}ort(e);this.haelt=true;this.maus=e.pointerType==='mouse'&&!PLAN[this.h].zu});
     el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ort(e);if(!this.haelt&&!PLAN[this.h].zu){this.haelt=true;this.maus=true}}else if(this.haelt)ort(e)});
     for(const n of['pointerup','pointercancel','lostpointercapture','pointerleave'])el.addEventListener(n,e=>{if(n==='pointerup'&&e.pointerType==='mouse'&&!PLAN[this.h].zu)return;if(n==='pointerleave'&&!this.maus)return;this.haelt=false;this.ziel=PLAN[this.h].blick??.5});
@@ -103,7 +103,11 @@ function rolle(dt,t){const f=faehrt,b=$('scheiben');f.t+=dt;const AB=ruhe?.35:.9
   else if(f.t<AB+FAHRT){if(!f.da){f.da=true;setzeHalt(f.nach);b.style.opacity=0}weg+=f.dir*230*dt}
   else{if(!f.da){f.da=true;setzeHalt(f.nach)}const k=Math.min(1,(f.t-AB-FAHRT)/AN),q=1-(1-k)**3;if(ruhe||PLAN[wo].voll){b.style.opacity=k;b.style.transform=''}else{b.style.opacity=1;b.style.transform=`translate3d(${f.dir*(1-q)*104}%,0,0)`}weg+=f.dir*(1-k)*230*dt;
     if(k>=1){b.style.transform=b.style.opacity='';faehrt=null;document.body.classList.remove('unterwegs');ankommen()}}}
+/* Ruht die Maus schon dort, wo die neue Scheibe ankommt, zählt das auch ohne Bewegung */
+let maus=null;addEventListener('pointermove',e=>maus=e.pointerType==='mouse'?e:null,{capture:true,passive:true});addEventListener('pointerdown',e=>maus=e.pointerType==='mouse'?e:null,{capture:true});document.documentElement.addEventListener('pointerleave',()=>maus=null);
+function ruhtMaus(){if(!maus||PLAN[wo].zu)return;const e=document.elementFromPoint(maus.clientX,maus.clientY),s=scheiben.find(s=>s.el.contains(e));if(s&&!s.hell){s.ort(maus);s.haelt=s.maus=true}}
 function ankommen(){if(scheiben.some(s=>s.hell!==schon(wo,s.f)))setzeHalt(wo); // unterwegs wieder dunkel gemacht
+  ruhtMaus();
   const p=PLAN[wo];$('schild').textContent=wo?Ü(p.n):Ü('Linie 9');if(p.stadt){const n=gesehen.size;zeigeText(n>=ALLE?'Alle sind wach. Bleib ruhig noch ein bisschen.':n>1?Ü('{0} Fenster sind hell. Das warst du.',n):n?'Ein Fenster ist hell. Das warst du.':'Noch ist alles dunkel. Der Bus fährt die Runde gern noch mal.')}
   else{const f=p.r.findIndex((_,i)=>schon(wo,i));if(f>=0)erzaehle(wo,f,true);else tipp()}}
 /* Was zu tun ist, steht nur da, solange es neu ist */
