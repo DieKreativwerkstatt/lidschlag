@@ -128,7 +128,7 @@ S.tor={bg(g){himmel(g,'#0e2a33','#14444c','#5a2a5a','#d9735a');werk(g,100,23,'#0
   E(g,lin(g,0,100,0,192,'#4a4450','#170d22'),x,178,78,62);E(g,'#2b2730',x-46,186,22,30);E(g,'#2b2730',x+46,186,22,30);
   for(let i=0;i<13;i++){const k=i/12*Math.PI;E(g,i%2?'#a79ca0':'#756c76',x-Math.cos(k)*50,y+138+Math.sin(k)*16,5,3.4,k)}
   // Hundemarke: BUSTER
-  if(!p.klein){const mx=Math.round(x)-14,my=Math.round(y)+157;L(g,'#a79ca0',1.4,[mx+14,my-3,mx+14,my]);R(g,'#0b0712',mx-1,my-1,31,11);R(g,'#fbd28a',mx,my,29,9);R(g,'#f0a062',mx,my+8,29,1);[27566,23407,31183,29842,31143,27565].forEach((b,i)=>{for(let k=0;k<15;k++)if(b>>14-k&1)R(g,'#241333',mx+3+i*4+k%3,my+2+(k/3|0),1,1)})}
+  if(!p.klein&&!p.ohneMarke){const mx=Math.round(x)-14,my=Math.round(y)+157;L(g,'#a79ca0',1.4,[mx+14,my-3,mx+14,my]);R(g,'#0b0712',mx-1,my-1,31,11);R(g,'#fbd28a',mx,my,29,9);R(g,'#f0a062',mx,my+8,29,1);[27566,23407,31183,29842,31143,27565].forEach((b,i)=>{for(let k=0;k<15;k++)if(b>>14-k&1)R(g,'#241333',mx+3+i*4+k%3,my+2+(k/3|0),1,1)})}
   // Körpersprache (zeichen): drohen, angst, schiefL, schiefR
   const Z=p.zeichen,A=Z==='angst'?.1:Z==='drohen'?1:a;g.save();if(Z==='schiefL'||Z==='schiefR'){g.translate(x,y+120);g.rotate((Z==='schiefL'?-1:1)*(.3+Math.sin(t*2.4)*.03));g.translate(-x,-y-120)}else if(Z==='angst'&&!p.ruhe)g.translate(Math.sin(t*34)*1.1,0);
   // Ohren

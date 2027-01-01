@@ -3,7 +3,7 @@
 const Film=(()=>{
   const N=22,W=256,H=448,Z=3,FELD=['boese','freundlich','staunen','mund','lidL','lidR','steer','nick'],B=Bilder,{R,P,E,L,glow}=B.T;
   /* Szene: [Titel, feste Werte für das Bild, was hier besonders zählt] */
-  const SZENEN={halde:['Halde 9',{an:1,mina:1}],tor:['Der Kettenhund',{hp:.35}],bruecke:['Die Brücke',{hp:.5}],laterne:['Argus Sieben',{hp:.5}],stadt:['Vier Fenster',{nr:1,hell:[1,1,1,1]}],sender:['Radio Grauwasser',{hp:.5}],zelt:['Nur mit dem Blick',{herz:1,zwei:0}],kueche:['Oma Edda',{hp:.4}],nacht:['Augen zu und los',{fahrt:1},'zu'],rohr:['Ein Auge für den Mond',{klar:1},'eins'],treppe:['Der Schlot',{}],auge:['Das Auge',{hp:.5}]};
+  const SZENEN={halde:['Halde 9',{an:1,mina:1}],tor:['Der Kettenhund',{ohneMarke:1}],bruecke:['Die Brücke',{hp:.5}],laterne:['Argus Sieben',{hp:.5}],stadt:['Vier Fenster',{nr:1,hell:[1,1,1,1]}],sender:['Radio Grauwasser',{hp:.5}],zelt:['Nur mit dem Blick',{herz:1,zwei:0}],kueche:['Oma Edda',{hp:.4}],nacht:['Augen zu und los',{fahrt:1},'zu'],rohr:['Ein Auge für den Mond',{klar:1},'eins'],treppe:['Der Schlot',{}],auge:['Das Auge',{hp:.5}]};
   const hoechst=9;let clips={},puffer=[],wo='',takt=0,neu=false,spar=0,zaehl=0;
   const pack=l=>l.map(f=>FELD.map(k=>{const v=k==='steer'||k==='nick'?((f[k]||0)+1)/2:f[k]||0;return Math.round(Math.max(0,Math.min(1,v))*35).toString(36)}).join('')).join('');
   /* Kleine Mienen reichen auch hier: Ist der stärkste Moment einer Szene zart, zeigt der Film ihn deutlicher */
@@ -25,14 +25,14 @@ const Film=(()=>{
     R(g,'#7a4a3a',18,y+140,220,18);R(g,'#b04e5e',18,y+140,220,3);for(const k of[52,204]){E(g,'#0b0712',k,y+162,11);E(g,'#756c76',k,y+162,4.5)}}
   const bild=document.createElement('canvas');bild.width=W;bild.height=192;const sz=bild.getContext('2d',{willReadFrequently:true}),klein=document.createElement('canvas');klein.width=W;klein.height=H;const g=klein.getContext('2d',{willReadFrequently:true});
   /* Der Ablauf als Liste: [Art, Dauer, Szene] */
-  const ablauf=()=>[['an',2.8],...liste().map(k=>['clip',2.2,k]),['foto',3.4],['ende',3]];
+  const ablauf=kurz=>[['an',2.8],...liste().map(k=>['clip',2.2,k]),...(kurz?[]:[['foto',3.4]]),['ende',kurz?2.4:3]];
   const dauer=l=>l.reduce((s,a)=>s+a[1],0);
   function male(ziel,l,t,foto,ruhe){
     let i=0,s=t;while(i<l.length-1&&s>=l[i][1])s-=l[i++][1];const[art,d,name]=l[i],h=ziel.getContext('2d'),T=(txt,x,y,gr,c,f='VT323',b=W*Z-60)=>{h.font=`${gr}px ${f==='S'?'Sixtyfour':f==='J'?'"Jersey 15"':'VT323'}, monospace`;const m=h.measureText(txt).width;if(m>b)h.font=h.font.replace(/^\d+(\.\d+)?px/,Math.floor(gr*b/m)+'px');h.fillStyle=c;h.fillText(txt,x,y)};
     g.fillStyle='#170d22';g.fillRect(0,0,W,H);glow(g,128,350,170,'#5a2a5a',.5);let schild='',satz='',f={...leer0},weg=false,wechsel=s<.2&&i>0&&art!=='ende';
     if(art==='an'){weg=s<1;const erste=l[1]?.[2];if(!weg&&erste&&clips[erste])f=aus(clips[erste][1],s-1);B.male(sz,'halde',t,{hp:1,hit:0,talk:0,an:weg?0:1,mina:1,F:f,steer:f.steer,ruhe});satz=s>1.1?Ü('Mina: „Guck mal. Das bist du.“'):''}
     else if(art==='clip'){f=aus(clips[name][1],s);const[titel,p]=SZENEN[name],lid=(f.lidL+f.lidR)/2,kr=Math.max(f.boese,f.freundlich),b=['tor','bruecke','laterne','sender','auge'].includes(name)&&kr>.45;
-      B.male(sz,name,t,{hp:1,hit:0,talk:0,...p,F:f,steer:f.steer,lid,ruhe,...(b?{strahl:kr,strahlfarbe:f.boese>f.freundlich?'#f0443c':'#fbd28a'}:{})});schild=Ü(titel)}
+      B.male(sz,name,t,{hp:1,hit:0,talk:0,...p,...(name==='tor'?{hp:f.boese>.45?.35:0}:{}),F:f,steer:f.steer,lid,ruhe,...(b?{strahl:kr,strahlfarbe:f.boese>f.freundlich?'#f0443c':'#fbd28a'}:{})});schild=Ü(titel)}
     else{f=foto||leer0;f={...f,lidL:0,lidR:0};B.male(sz,'foto',t,{hp:1,hit:0,talk:0,foto:f,F:f,ruhe,blitz:art==='foto'&&!ruhe?Math.max(0,1.2-s*3):0});satz=art==='foto'&&s>.7?Ü('Mina: „Die Sendung heb ich auf.“'):''}
     if(wechsel&&!ruhe)for(let k=0;k<260;k++)R(sz,['#67bfa6','#14444c','#b4e6c6','#0b0712'][k%4],Math.random()*W|0,Math.random()*192|0,3+Math.random()*12,1);
     g.drawImage(bild,0,34);R(g,'#5a2a5a',0,32,W,2);R(g,'#5a2a5a',0,226,W,2);apparat(g,f,t,weg||wechsel&&!ruhe,ruhe);

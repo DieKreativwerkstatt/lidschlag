@@ -278,10 +278,12 @@ const KAPITEL=[
   await k.spiegel();
   k.szene('foto',{foto:bild});k.musik('morgen');
   await k.sag('Mina','Mach es gut. War ja nur ein Lidschlag.');
-  k.szene('halde',{an:1,ruht:1,stern:k.held.stern});k.musik('stille');k.fx('an');await k.warte(1.4);
+  k.szene('halde',{an:1,ruht:1,stern:k.held.stern,mina:1});k.musik('stille');k.fx('an');await k.warte(1.4);
   if(k.held.stern){await k.sag('','Über der Halde steht ein kleiner Stern. Du weißt, welcher.');await k.sag('Oma Edda','Wer gegangen ist, passt von da oben weiter auf. Hat meine Mutter immer gesagt.');await k.warte(1.5)}
+  await k.sag('Mina','Ich bleib noch ein bisschen bei dir.');
   await k.sag('','Später, als alle schlafen, rauscht es in dir. Ganz leise, zwischen zwei Sendern.');
   await k.sag('','Mina? Bist du das? Ich kann euer Licht sehen. Ich bin auf der anderen Seite vom Fluss.');
+  if(k.zweite()){await k.sag('Mina','Das ist Mama. Ich hab sie die ganze Zeit gehört. Jeden Abend ein Stück.');await k.sag('','Drüben am Ufer geht ein Licht an. Und gleich darauf noch eins, auf unserer Seite.')}
   await k.rang();
   await k.abspann();
 }}];
