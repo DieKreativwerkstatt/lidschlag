@@ -55,9 +55,12 @@ function rahmen(jetzt){
 /* Eine Minute: Uhr im Bild, zum Schluss zählt alles doppelt */
 function uhr(){const e=$('uhr'),r=G.uhr==null?0:Math.max(0,G.uhr-G.zeit);e.hidden=G.uhr==null||!$('kapitel').hidden;if(e.hidden)return;const t=r>0?String(Math.ceil(r)):Ü('Letzte!');if(e.textContent!==t)e.textContent=t;e.classList.toggle('eng',r<=15);
   if(r<=15&&!G.spurt){G.spurt=true;pop('Endspurt! Alles x2','#fbd28a');fx.stufe(3);Musik.eile(G.eile=1.3)}}
+/* Am Tor rückt das Bild ein paar Zeilen hoch, damit die Ansage nicht auf dem Schild am Hals liegt. Unten spiegelt sich das dunkle Fell weiter, so bleibt kein leerer Streifen */
+function rueckeHoch(g,n){const c=g.canvas;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(c,0,-n);g.globalCompositeOperation='source-over';g.scale(1,-1);g.drawImage(c,0,192-2*n,256,n,0,-192,256,n);g.restore()}
 function male(){
   const p=G.p,sitzt=!!G.soll&&!$('auftrag').hidden&&Z.da&&ist(G.soll);p.ruhe=ruhe;p.F=F;p.sitzt=sitzt&&!G.regel?.includes('blind');$('tv').classList.toggle('sitzt',!!p.sitzt);if($('bild').dataset.s!==G.name)$('bild').dataset.s=G.name;p.blitz=Math.max(0,(p.blitz||0)-.09);p.steer=F.steer;p.lid=lid();
   B.male(szene,G.name,ruhig?G.t*.4:G.t,p);
+  if(G.name==='tor')rueckeHoch(szene,innerWidth>innerHeight?innerHeight>620?4:12:innerWidth>720?4:innerHeight<=600?24:13);
   B.gesicht(ich,72,60,G.nick||G.kopf?{...F,nick:G.nick,steer:G.kopf||F.steer}:F,G.t,G.signal,G.aus>0||!Z.da,ruhe);kratzer(ich);B.raster(ich,72,60);
 }
 /* Verlorene Kämpfe hinterlassen Kratzer auf der Scheibe. Sie bleiben, bis Oma Edda ein Pflaster klebt. Das bleibt auch */
@@ -173,12 +176,16 @@ async function parade(o,D){
     const zeig=o.gegen?GEGEN[w]:w,tausch=m.filter(x=>x!==w&&!x.includes('zu')),finte=!o.gegen&&tausch.length>0&&o.finte&&(j===fest||(fest<0||j>fest)&&wuerfel()<o.finte),falsch=finte?zufall(tausch):null; // nie „Augen zu“ antäuschen: Den Wechsel sähe dann keiner
     const roh=(o.tempo||1.5)*S.tempo*(1+D.patzer*.12)*(L.zeit?1.22:1)*(L.turbo?.82:1)*.92**(L.ueber||0),T=G.dauer?Math.max(roh,(mitGesicht()?.62:.5)-(G.enge||0)):roh,spaet=.34*S.fenster*(G.eng||1),schlag=Musik.schlag(T);if(schlag)await warte(schlag-T); // Der Ring ist immer gleich lang, nur sein Start wartet auf die Musik
     let weit=1,t=0,war=ist(w),seit=war?-9:0,tick=0,aus=null,gezeigt=null,pz=G.pausen,luecke=0,frech=false;const dir=w.includes('links')?1:w.includes('rechts')?-1:0;
+    // In der Geschichte wirft der Gegner den Blick selbst in den Ring. Die Ansage in Worten steht nur da, bis man dieses Zeichen bei ihm einmal getroffen hat, und kommt nach einem Fehler einmal zurück.
+    // Bei Rost in der ersten Sendung, auf „sanft“ und mit „Große Schrift, mehr Zeit“ bleibt sie immer stehen
+    const lies=G.kap>=0&&!G.dauer&&!o.stumm&&!G.name.startsWith('k_'),selbst=lies&&!sanft&&!Gross.an&&(zweite||D.d.name!=='Rost')&&(zweite||w.split('+').every(k=>D.kann.has(k)))&&!D.hilf.has(w); // gemerkt wird je Miene und Richtung, nicht je Kombination
     G.p.luege=!!o.gegen;G.p.gold=G.dauer?(D.ring=(D.ring||0)+1)%(L.gold?2:6)===0:wuerfel()<.16;if(D.d.name==='Motten')G.p.welle=dir;
     await bis(dt=>{
       if(!Z.da){luecke+=dt;return false}t+=dt;
       const jetzt=finte&&t<T*.4?falsch:zeig;
       if(jetzt!==gezeigt){const wechsel=gezeigt!==null;gezeigt=jetzt;if(wechsel){fx.klick();pop('Finte!','#f0a062')}}
-      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(gezeigt,G.p.dunkel?0:Math.min(1,t/T),true,false,L.blind?(o.gegen?'Gegenteil! Schau genau hin ...':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||o.stumm&&!sanft&&!D.patzer)markiere(null);
+      G.p.blickbild=lies?Object.assign(leer(),...gezeigt.split('+').map(k=>POSE[k])):null;
+      G.p.dunkel=G.regel==='strom'&&t>T*.5;banner(selbst?'ruhig':gezeigt,G.p.dunkel?0:Math.min(1,t/T),true,false,L.blind||selbst?(o.gegen?'Gegenteil! Schau genau hin ...':'Schau genau hin ...'):o.gegen?Ü('Gegenteil: {0}',name(gezeigt)):null);if(o.stumm&&!sanft&&!D.patzer)banner('ruhig',Math.min(1,t/T),true,false,'Schau, wohin!');G.soll=w;if(o.gegen&&!sanft||L.blind||selbst||o.stumm&&!sanft&&!D.patzer)markiere(null);
       G.p.ring=Math.min(1,t/T);G.p.wurf={k:Math.min(1.12,t/T),dir};G.p.stoss=ruhe?0:Math.max(0,t/T-.8)*2;
       if(t/T>tick/4&&tick<4)fx.tick(tick++/4);
       const da=ist(w);if(da&&!war)seit=t;war=da;
@@ -187,7 +194,8 @@ async function parade(o,D){
       if(t>=T){if(da)aus=seit>=T-(weit=Math.min((G.dauer||stufe?.6:.8)*S.fenster,T*.5))*(L.weit?1.5:1)&&t<T+(L.weit?.25:.12)?'perfekt':'gut';else if(t>T+spaet)aus='daneben'}
       return aus!==null;
     });
-    G.p.ring=null;G.p.wurf=null;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
+    G.p.ring=null;G.p.wurf=null;G.p.blickbild=null;G.p.stoss=0;G.p.dunkel=false;if(aus!=='daneben'&&seit>0)(D.vor??=[]).push(T-seit);
+    if(lies){D.selbstN+=selbst?1:0;if(aus==='daneben'){if(selbst)D.hilf.add(w)}else{for(const k of w.split('+'))D.kann.add(k);D.hilf.delete(w);D.selbstGut+=selbst?1:0}}
     D.genau=aus==='perfekt'?Math.max(0,Math.min(1,1-(T-seit-.05)/weit)):null;
     const statt=aus==='daneben'?['boese','freundlich','staunen','mund','links','rechts'].find(q=>!w.includes(q)&&ist(q)):null;if(aus==='daneben')G.p.platsch=1;else{G.p.konter=1;G.p.konterDir=dir;fx.konter()}
     urteil(aus,w,D,aus==='gut'?(t>T+.05?'Knapp!':'Zu früh, zählt!'):aus==='daneben'?(statt?(finte&&statt===falsch?'Reingefallen!':Ü('Das war {0}!',Ü(GESEHEN[statt]))):seit>0?'Zu kurz gehalten!':'Nichts gesehen!'):D.genau>.8?'Auf den Punkt!':null,frech);D.genau=null;D.fort((j+1)/o.n);
@@ -396,7 +404,7 @@ async function lesen(o,D){
       da=echtDa(w)&&!gemischt(w)?da+dt:0;falsch=!ist(w)&&t>.45&&l.some(q=>q.w!==w&&echtDa(q.w))?falsch+dt:Math.max(0,falsch-dt);
       banner(hilf?w:'ruhig',Math.max(0,1-t/T),true,da>0,hilf?null:z.n?'Weißt du noch?':'Was siehst du?');G.soll=w;if(!hilf)markiere(null);
       if(t>.25&&da>lang(w,.16))aus=t<T*.5?'perfekt':'gut';else if(falsch>.55||t>T)aus='daneben';return aus!==null});
-    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);
+    banner();urteil(aus,w,D,aus==='daneben'?(t>T?'Zu lange geguckt!':'Falsch gelesen!'):aus==='perfekt'?'Gesehen!':'Erkannt!');D.fort((j+1)/o.n);D.selbstN++;if(aus!=='daneben')D.selbstGut++;
     if(G.signal<=0){zu();return'tot'}
     if(aus==='daneben'){setze('Mina',z.war);await warte(1.5)}else if(z.dank){setze(z.wer||'',z.dank);await warte(1.3)}
     if(w.includes('zu'))await augenAuf();await warte(.4*S.tempo);zu();await warte(.25);
@@ -539,7 +547,7 @@ async function leuchten(sek=9){const p=G.p,mix=(a,b,k)=>a+(b-a)*k;let t=0,weg=0,
   banner();p.schein=null;p.licht=1;fx.gong()}
 async function duell(d){
   G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
-  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
+  G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0,kann:new Set,hilf:new Set,selbstN:0,selbstGut:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
   // Umgeschaltet wird, wenn man nicht damit rechnet: einmal zwischen zwei Aufgaben, einmal mitten in einer. Bei Oma Edda bleibt es ruhig
   const ernst=d.name==='Das Auge',erstes=!enden.length&&!G.dauer,wo=d.sanft||erstes&&G.kap<3?-1:1+zufall([...Array(N-2).keys()]);D.ueber=d.sanft||ernst||erstes?0:1; /* Beim ersten Mal lernt man die Gegner erst kennen: falsche Kanäle ab Kapitel 4, höchstens einer je Kampf */ // im Finale gibt es keine Scherzkanäle, nur Kanal 0
   $('stufen').innerHTML=d.schritte.map(()=>'<i></i>').join('');$('stufen').hidden=false;
@@ -580,7 +588,9 @@ async function duell(d){
   const genau=D.R.genN?D.R.gen/D.R.genN:1,R=D.R,q=(R.perfekt+R.gut*.6)/Math.max(1,R.perfekt+R.gut+R.daneben);let r=Math.max(0,nieder?Math.min(2,(q>.75?2:q>.5?1:0)):R.daneben===0&&R.gut===0&&genau>=.55?4:q>=.85?3:q>=.65?2:1);const k=G.kap,zuschauer=R.tat<2;
   if(R.hilfe)r=Math.min(r,R.hilfe>1?2:3);if(zuschauer)r=0; // Gewinnen darf jeder, einen guten Rang gibt es nur fürs Mitspielen
   G.p.deko=[]; // die Scherz-Aufkleber fallen ab, bevor es ernst wird
-  const karte=()=>{fx.rang(r);return rangkarte(RANG[r],`${zuschauer?Ü('Nur zugeschaut? Mach mit für mehr!')+'\n':''}${Ü('{0} Punkte',zahl(R.punkte))}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',R.perfekt,R.gut,R.daneben)}\n${Ü('Bester Verstärker x{0}',Math.max(1,R.max))}${r===3&&!R.daneben&&enden.length?'\n'+Ü('Für S: noch genauer auf den Ring!'):''}${lachtext(lachAb)}`,2.8,D.fr)};if(!d.sanft&&d.name!=='Das Auge'&&k>0)await karte(); // gleich nach dem Kampf. Danach gehört das Kapitel der Geschichte, und beim Auge wartet eine Entscheidung
+  const karte=()=>{fx.rang(r);return rangkarte(RANG[r],`${zuschauer?Ü('Nur zugeschaut? Mach mit für mehr!')+'\n':''}${Ü('{0} Punkte',zahl(R.punkte))}\n${Ü('Perfekt {0}, Gut {1}, Daneben {2}',R.perfekt,R.gut,R.daneben)}\n${Ü('Bester Verstärker x{0}',Math.max(1,R.max))}${r===3&&!R.daneben&&enden.length?'\n'+Ü('Für S: noch genauer auf den Ring!'):''}${lachtext(lachAb)}`,2.8,D.fr)};if(!d.sanft&&d.name!=='Das Auge'&&k>0)await karte();
+  if(!d.sanft&&d.name!=='Das Auge'&&k>0&&!kurz&&D.selbstN>1){const n=D.selbstN,g=D.selbstGut; // was man selbst gelesen hat, ohne dass es dastand
+    await tippe('Mina',g>=n?'Kein Zeichen verpasst. So genau guckt sonst keiner hin.':g>=n*.6?Ü('{0} von {1} Zeichen hast du selbst gelesen. Ich hab fast nichts vorgesagt.',g,n):g>0?Ü('{0} von {1} Zeichen hast du selbst gelesen. Der Rest kommt vom Hingucken.',g,n):'Heute hab ich viel vorgesagt. Macht nichts. Guck beim nächsten Mal ins Gesicht, nicht auf die Schrift.');await warte(1.6)} // gleich nach dem Kampf. Danach gehört das Kapitel der Geschichte, und beim Auge wartet eine Entscheidung
   if(k>0&&RANG.indexOf(raenge[rk(k,D.st)])<r){raenge[rk(k,D.st)]=RANG[r];merke('raenge',JSON.stringify(raenge))}
   if(r===4)erfolg('rangs');if([1,2,3,4,5,6,7].every(i=>raenge[rk(i)]==='S'))erfolg('alles');
   if(!R.daneben&&!nieder){if(d.name==='Argus 7')erfolg('wimper');if(d.name==='Onkel Funk')erfolg('poker')}
@@ -646,12 +656,32 @@ let forderung=null;
 /* Tagesglotzen an mehreren Tagen nacheinander */
 const tagZahl=nr=>Math.round(Date.UTC(nr/1e4|0,(nr/100|0)%100-1,nr%100)/864e5),serieRoh=()=>{try{const q=JSON.parse(lese('serie','null'));return q&&q.nr>0&&q.tage>0?q:null}catch{return null}},serie=()=>{const q=serieRoh();return q&&tagZahl(heute().nr)-tagZahl(q.nr)<=1?q.tage:0};
 function serieWeiter(nr){const q=serieRoh();if(q?.nr===nr)return;merke('serie',JSON.stringify({nr,tage:q&&tagZahl(nr)-tagZahl(q.nr)===1?(+q.tage|0)+1:1}))}
+/* Freiwilliger Probelauf nach dem Einrichten: jede Miene zweimal, in bunter Folge. Am Ende stehen nur Zahlen da, zum Kopieren für alle, die uns beim Testen helfen. Nie ein Bild, und gesendet wird nichts */
+async function probelauf(){
+  const id=G.lauf,dran=['boese','freundlich','staunen','mund','zu','links','rechts'].filter(geht),misch=()=>dran.map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),erste=misch();let zweite2=misch();if(dran.length>1)while(zweite2[0]===erste.at(-1))zweite2=misch();
+  const reihe=[...erste,...zweite2],erg=Object.fromEntries(dran.map(k=>[k,[]]));let vertauscht=0,grundlos=0,sehzeit=0,dunkel=0;const bilder0=Z.bilder,sieht=dt=>{sehzeit+=dt;if(Eingabe.licht()>1)dunkel+=dt};
+  setze('Mina','Ich sag eine Miene an, du machst sie. Dazwischen guckst du ganz normal.');await warte(3.4);
+  for(const[i,w]of reihe.entries()){
+    let t=0,ruhig=0,war=false;const pause=.7+Math.random()*.8;banner('ruhig',i/reihe.length);
+    await bis(dt=>{if(!Z.da)return false;sieht(dt);t+=dt;const x=dran.some(ist);if(x&&ruhig>.4&&!war){war=true;grundlos++}ruhig=x?0:ruhig+dt;banner('ruhig',i/reihe.length,true,!x);return ruhig>pause||t>6});
+    let u=0,da=0,wann=0,fremd=0,falsch=false;fx.ansage();
+    await bis(dt=>{if(!Z.da)return false;sieht(dt);u+=dt;const g=ist(w);if(g&&!da)wann=u;da=g?da+dt:0;fremd=!g&&dran.some(q=>q!==w&&ist(q))?fremd+dt:0;if(fremd>.3)falsch=true;banner(w,i/reihe.length,true,g);return da>.12||u>4});
+    const gut=da>.12;erg[w].push(gut?wann:null);if(falsch)vertauscht++;if(gut){fx.gut();pop('Sitzt!','#fbd28a')}else fx.klick();
+    if(w==='zu'){fx.gong();await augenAuf()}await warte(.45)}
+  banner();if(id!==G.lauf)return;
+  const alle=Object.values(erg).flat(),da=alle.filter(x=>x!==null),schnitt=l=>dez(l.reduce((a,b)=>a+b,0)/l.length,1),satz=da.length?Ü('{0} von {1} erkannt, im Schnitt {2} s nach der Ansage.',da.length,alle.length,schnitt(da)):Ü('Diesmal hab ich nichts erkannt. Das liegt an mir, nicht an deinem Gesicht. Licht von vorn hilft oft.');
+  const zeilen=dran.map(k=>{const l=erg[k].filter(x=>x!==null);return`${name(k)}: ${l.length}/${erg[k].length}${l.length?`, ${schnitt(l)} s`:''}`}),rest=Ü('Verwechselt: {0}x. Ohne Ansage ausgelöst: {1}x.',vertauscht,grundlos);
+  const text=['Lidschlag 7.1, '+Ü('Probelauf'),satz,...zeilen,rest,Ü('{0} Bilder in der Sekunde. Licht: {1}.',Math.round((Z.bilder-bilder0)/Math.max(1,sehzeit)),Ü(dunkel>sehzeit/2?'sehr dunkel':'hell genug')),Ü('Brille? Bart? Schreib dazu, was du magst:')+' '].join('\n');
+  const k=$('kapitel'),b=document.createElement('b'),s=document.createElement('small');b.textContent=`${da.length}/${alle.length}`;b.style.fontSize='clamp(56px,17cqw,96px)';s.textContent=zeilen.join('\n')+'\n'+rest;s.style.cssText='font-size:clamp(15px,min(5.4cqw,6.6cqh),27px);line-height:1.08;color:#fff3cf';k.replaceChildren(b,s);k.hidden=false;fx.sieg();
+  const f=$('fotoKnopf');f.textContent=Ü('Ergebnis kopieren');f.hidden=false;f.onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch{try{await navigator.share({text})}catch(e){if(e.name==='AbortError')return;const x=document.createElement('textarea');x.readOnly=true;x.value=text;x.rows=5;x.style.cssText='width:100%;font:18px VT323,monospace;user-select:text;-webkit-user-select:text';x.setAttribute('aria-label',Ü('Ergebnis kopieren'));f.after(x);x.select();setTimeout(()=>x.remove(),30000);return}}f.textContent=Ü('Kopiert')};
+  window.lidschlag.probe={text,erg,vertauscht,grundlos};await wahl(satz+'\n'+Ü('Nur Zahlen, kein Bild. Verschickt wird nichts, außer du machst es selbst.'),'Weiter','Noch mal').then(async r=>{k.hidden=true;f.hidden=true;if(r===1&&id===G.lauf)await probelauf()})}
 async function dauer(art='dauer'){$('anmachen').hidden=true;
   wiederMerken();raeume();const id=G.lauf;zuletzt=Z.modus;merke('art',zuletzt);G.kap=0;G.dauer=art;G.starr=0;
   $('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(art==='kali'){ // Gesicht einrichten: jeder Befehl wird gezeigt, gemessen und nachgeprüft
     K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;ohneMiene=[];merke('ohne','[]');await messend(einmessen)();if(id!==G.lauf)return; // immer mit allen Mienen, vielleicht sitzt hier jemand Neues
     const weg=['boese','freundlich','staunen','mund','spuck','zu'].filter(k=>!geht(k));fx.sieg();setze('Mina',weg.length?Ü('Fertig! Ohne: {0}. Im Menü kannst du das ändern.',weg.map(name).join(', ')):'Alles sitzt! Dein Gesicht ist eingerichtet.');await warte(weg.length?4:2.6);
+    if(mitGesicht()&&await wahl('Noch eine Probe? Eine Minute, jede Miene zweimal. Danach steht da, wie gut ich dich erkenne.','Probe machen','Heute nicht')===0){if(id!==G.lauf)return;await probelauf()}if(id!==G.lauf)return;
     if(await wahl('Gleich losspielen?','Losspielen','Zum Titel')===0){G.blitz=true;starte(1)}else titel();return}
   if(mitGesicht()&&(!Eingabe.messen.hat()||G.messen)){K.szene('halde',{an:1,mina:1});await messend(einmessen)()}else await messend(begruesse)();if(id!==G.lauf)return;
   const D={d:{name:''},R:neuWertung(),patzer:0,fort(){}},tag=art==='tag'?heute():null;let orte=ORTE;
@@ -957,7 +987,7 @@ async function verbinde(n,neu,blitz){
   melde('');Z.modus='gesicht';wach();Musik.wecke();if(typeof n==='function')return n();if(n!=='kali')Name.spiele(0,{wann:.6});G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
 }
 /* ---------- Code eingeben: tippen, mit dem Blick zeigen oder morsen ---------- */
-let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus||Post.offen()||Abspann.offen();
+let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus||Post.offen()||Abspann.offen()||Kaefer.offen();
 function codeZu(){if(!codeFach)return;codeLauf++;if(codeFach.dataset.kamera)NAMENSAUGE.stopp();codeFach.remove();codeFach=null}
 function codeAuf(von=''){
   if(codeFach)return;const el=(art,text,k)=>{const e=document.createElement(art);if(text)e.textContent=text;if(k)e.className=k;return e},f=codeFach=el('div','','');f.id='codeFach';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',Ü('Code eingeben'));
@@ -1066,7 +1096,7 @@ const flagge=k=>{const c=document.createElement('canvas');c.width=24;c.height=16
    es:()=>{quer('#aa151b','#f1bf00','#f1bf00','#aa151b');R('#aa151b',5,6,4,4);R('#fff',6,7,2,2)},pt:()=>{R('#060',0,0,10,16);R('#f00',10,0,14,16);R('#ff0',7,5,6,6);R('#f00',8,6,4,4);R('#fff',9,7,2,2)},
    en:()=>{R('#012169',0,0,24,16);for(let i=0;i<24;i++){const y=i*15/23|0;for(const q of[y,15-y]){R('#fff',i,q-1,1,3)}}for(let i=0;i<24;i++){const y=i*15/23|0;R('#c8102e',i,y,1,1);R('#c8102e',i,15-y,1,1)}R('#fff',9,0,6,16);R('#fff',0,5,24,6);R('#c8102e',10,0,4,16);R('#c8102e',0,6,24,4)}})[k]();return c};
 $('sprachen').replaceChildren(...Object.entries(SPRACHEN).map(([k,n])=>{const b=document.createElement('button');b.append(flagge(k));b.lang=k;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.onclick=()=>{if(laeuft)return;Sprache(k);fx.weiter();alles()};return b}));
-function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();Gross.zeige();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);zeigeTon();if(G.pause){$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}else titel();zeigeMenue()}
+function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();Gross.zeige();Kaefer.neu();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);zeigeTon();if(G.pause){$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}else titel();zeigeMenue()}
 const vollAn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const vollbild=async()=>{const d=document,e=d.documentElement;try{vollAn()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'})}catch{}};
 $('voll').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);$('voll2').hidden=$('voll').hidden;$('voll2').onclick=vollbild;$('voll').onclick=()=>{vollbild();$('voll').blur()};

@@ -466,6 +466,7 @@ S.nacht={bg(g){himmel(g,'#0b0712','#1a1f45','#2c3a74','#4b66a8');sterne(g,110,10
    P(g,'#0b0712',[0,160,60,152,150,156,256,146,256,192,0,192])}
   else{for(let i=0;i<7;i++){const x=(i*52-f*.35)%364,q=x<-54?x+364:x;P(g,'#170d22',[q-50,160,q,112+hash(i)*22,q+54,160])}
    P(g,'#0b0712',[0,160,256,160,256,192,0,192]);for(let i=0;i<26;i++){const x=(hash(i)*280-f*1.6)%280;R(g,'#241333',(x<-10?x+280:x)|0,166+hash(i+3)*20|0,3+hash(i+6)*6,1)}}
+  if(p.oben){pilz(g,206,166,.9,t);pilz(g,214,169,.55,t+4,.15)}
   if(p.stern){glow(g,92,30,22,'#fff3cf',.7);L(g,'#fff3cf',1,[86,30,98,30]);L(g,'#fff3cf',1,[92,24,92,36]);E(g,'#fff3cf',92,30,1.8)}
   const h=p.fahrt?Math.abs(Math.sin(t*7))*1.1:0;L(g,'#4a4450',1.2,[150,164,172,158]);mina(g,176,172,t,{geht:p.fahrt});wagen(g,128,172-h,t,{lid:p.lid});g.save();g.translate(82,173-(p.fahrt?Math.abs(Math.sin(t*9))*1.4:0));g.scale(.95,.95);hund(g,0,0,p.fahrt?t:t*.35);g.restore();glow(g,128,150,54,'#67bfa6',.35)}};
 /* Blick durchs Ofenrohr. p.klar 0 bis 1: erst sieht man alles doppelt. p.ziel 0 Mond, 1 Stern. p.meiner 0 bis 1: der Stern wird heller */
@@ -481,6 +482,11 @@ S.rohr={bg(g){R(g,'#0b0712',0,0,W,H)},
 /* Das Zelt der Zauberin. p.draussen: 1 Zelt an der Mauer, 2 nur noch Mauer mit Plakat. p.lichter [{x,y,fest,heb}], p.zeiger {x,y,k}, p.herz 0 bis 1 */
 const HERZ=[[128,100],[106,82],[98,61],[112,46],[144,46],[158,61],[150,82]];
 function herzLinie(g,k,t){if(k<=0)return;const s=1+Math.sin(t*3.2)*.035*k,f=(x,y)=>[128+(x-128)*s,72+(y-72)*s];g.save();g.globalAlpha=k;glow(g,128,72,70,'#f0443c',.55+.15*Math.sin(t*3.2));g.beginPath();g.moveTo(...f(128,102));g.bezierCurveTo(...f(104,84),...f(92,70),...f(98,56));g.bezierCurveTo(...f(104,40),...f(122,42),...f(128,58));g.bezierCurveTo(...f(134,42),...f(152,40),...f(158,56));g.bezierCurveTo(...f(164,70),...f(152,84),...f(128,102));g.fillStyle='#b3202f';g.fill();g.strokeStyle='#fbd28a';g.lineWidth=2;g.stroke();g.restore()}
+/* Ein kleiner Fliegenpilz. Meistens schläft er. Manchmal macht er ein Auge auf, guckt dich an und tut dann so, als wäre nichts gewesen */
+function pilz(g,x,y,s,t,leucht=.3){const q=(t+x)%11,auf=q>7&&q<9.2,w=Math.sin(t*1.1+x)*.05;g.save();g.translate(x,y);g.rotate(w);g.scale(s,s);glow(g,0,-9,20,'#f0443c',leucht);
+  P(g,'#d8cdc6',[-3,0,-2.4,-9,2.4,-9,3,0]);E(g,'#fff3cf',0,-8,4.6,1.4);R(g,'#241333',-1.9,-4.6,1.4,auf?1.5:.6);R(g,'#241333',.6,-4.6,1.4,.6);if(auf)R(g,'#67bfa6',-1.5,-4.3,.7,.9);
+  g.fillStyle='#b3202f';g.beginPath();g.moveTo(-9,-8);g.quadraticCurveTo(-8,-18,0,-18);g.quadraticCurveTo(8,-18,9,-8);g.quadraticCurveTo(0,-5.5,-9,-8);g.fill();g.fillStyle='#f0443c';g.beginPath();g.moveTo(-7.5,-10);g.quadraticCurveTo(-6,-17,0,-17);g.quadraticCurveTo(5,-17,6,-12);g.quadraticCurveTo(-1,-11,-7.5,-10);g.fill();
+  for(const[a,b,c]of[[-4.5,-11.5,1.3],[0,-14.5,1.5],[4.8,-12,1.2],[1.5,-9.2,1],[-1.8,-9,.8]])E(g,'#fff3cf',a,b,c,c*.85);g.restore()}
 S.zelt={bg(g){for(let i=-9;i<9;i++)P(g,i%2?'#3a1c48':'#6e1424',[128,-34,128+i*34,192,128+(i+1)*34,192]);R(g,lin(g,0,0,0,192,'#0b071299','#0b071200','#0b0712aa'),0,0,W,H);for(let i=0;i<9;i++){const x=i*32,y=26+Math.sin(i/8*Math.PI)*9;if(i<8)L(g,'#170d22',1,[x,y,x+16,y+5,x+32,26+Math.sin((i+1)/8*Math.PI)*9])}
   R(g,'#170d22',81,29,94,86);R(g,lin(g,84,32,172,112,'#241333','#1a1f45','#170d22'),84,32,88,80);for(const[x,y]of[[86,34],[170,34],[86,110],[170,110]])E(g,'#a79ca0',x,y,1.5);R(g,'#2c3a74',88,36,80,1);P(g,'#0b0712',[172,112,164,112,172,103])},
  fg(g,t,p){if(p.draussen){R(g,'#170d22',0,0,W,H);for(let y=0;y<158;y+=9)for(let x=-12+(y/9%2)*9;x<W;x+=18)R(g,hash(x*7+y)>.5?'#2b2730':'#241333',x,y,17,8);R(g,lin(g,0,158,0,192,'#2b2730','#0b0712'),0,158,W,34);
@@ -497,7 +503,7 @@ S.zelt={bg(g){for(let i=-9;i<9;i++)P(g,i%2?'#3a1c48':'#6e1424',[128,-34,128+i*34
   {const x=p.zwei?128:198,y=(p.zwei?151:120)+Math.sin(t*1.2);P(g,lin(g,0,y,0,178,'#35908a','#14444c'),[x-27,178,x-20,y+17,x-7,y+9,x+7,y+9,x+20,y+17,x+27,178]);E(g,'#f0a062',x,y-2,11,12);P(g,'#a79ca0',[x-12,y-7,x-15,y+12,x-11,y+26,x-8,y+10,x-9,y-4]);P(g,'#a79ca0',[x+12,y-7,x+13,y+7,x+9,y+4]);
    P(g,p.zwei?'#83395f':'#3a1c48',[x-18,y-8,x+18,y-8,x+9,y-15,x+13+Math.sin(t*.9)*2,y-43,x-9,y-15]);E(g,'#fbd28a',x+13+Math.sin(t*.9)*2,y-43,2.2);for(const[a,b]of[[-3,-14],[4,-20],[8,-30]])R(g,'#fbd28a',x+a,y+b,2,2);
    for(const s of[-1,1]){L(g,'#7a4a3a',1.3,[x+s*5-3,y-2,x+s*5,y-.6,x+s*5+3,y-2]);E(g,'#d9735a',x+s*6,y+3,2.2,1.4)}g.strokeStyle='#b04e5e';g.lineWidth=1.3;g.beginPath();g.moveTo(x-4,y+5);g.quadraticCurveTo(x,y+7+p.talk*2,x+4,y+5);g.stroke();if(p.talk>.3)E(g,'#6e1424',x,y+6.500,2,p.talk*1.6)}
-  P(g,lin(g,0,160,0,192,'#83395f','#241333'),[18,166,238,166,256,192,0,192]);R(g,'#fbd28a',18,165,220,1.5);if(p.zwei)p.zwei.leute(g,t);else mina(g,48,166,t);
+  P(g,lin(g,0,160,0,192,'#83395f','#241333'),[18,166,238,166,256,192,0,192]);R(g,'#fbd28a',18,165,220,1.5);pilz(g,p.zwei?40:154,166,.95,t);if(p.zwei)p.zwei.leute(g,t);else mina(g,48,166,t);
   for(const l of p.lichter||[]){const y=l.y+(l.fest==null&&!l.heb?Math.sin(t*2+l.x)*1.5:0),c=l.c||'#fbd28a',q=l.gross?1.4:1;glow(g,l.x,y,(l.heb?22:13)*q,c,l.heb?.95:.6);E(g,c,l.x,y,(l.heb?3.6:2.8)*q);E(g,'#fff3cf',l.x,y,(l.heb?2.2:1.4)*q)}
   for(const{x,y,k,c='#b4e6c6',eckig}of p.zeiger?[].concat(p.zeiger):[]){g.lineWidth=1.3;g.strokeStyle=c;const r=7-k*2;if(eckig)for(const a of[-1,1])for(const b of[-1,1])L(g,c,1.5,[x+a*r,y+b*r*.4,x+a*r,y+b*r,x+a*r*.4,y+b*r]);else for(let i=0;i<4;i++){g.beginPath();g.arc(x,y,r,i*TAU/4+.35,i*TAU/4+1.2);g.stroke()}if(k>0){g.strokeStyle=p.zwei?c:'#fbd28a';g.lineWidth=2;g.beginPath();g.arc(x,y,eckig?11.5:9.500,-TAU/4,-TAU/4+TAU*k);g.stroke()}}}};
 /* Die schlafende Stadt: p.nr ist das Fenster, vor dem ihr steht, p.licht 0 bis 1, wie warm es darin wird, p.hell, welche schon leuchten */
@@ -670,10 +676,12 @@ function male(ctx,name,t,p){
   if(p.strahl>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(p.ruhe?.35:1,p.strahl);for(const k of[-1,1]){ctx.fillStyle=p.strahlfarbe;const w=p.strahl*7;ctx.beginPath();ctx.moveTo(128+k*30-w,192);ctx.lineTo(128+k*30+w,192);ctx.lineTo(128+k*9+1.5,88);ctx.lineTo(128+k*9-1.5,88);ctx.fill()}ctx.restore();glow(ctx,128,88,60*p.strahl+10,p.strahlfarbe,p.ruhe?.25:.9)}
   if(p.ring!=null&&!p.dunkel){const k=p.ring,r=26+(1-k)*74;ctx.lineWidth=3;ctx.strokeStyle='#0b0712';ctx.beginPath();ctx.arc(128,88,26,0,TAU);ctx.stroke();ctx.lineWidth=p.sitzt?4:1.6;ctx.strokeStyle=p.sitzt?'#9fd53a':'#fff3cf';ctx.stroke();
     ctx.lineWidth=5;ctx.strokeStyle='#0b0712';ctx.beginPath();ctx.arc(128,88,r,0,TAU);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=k>.82||p.gold?'#fbd28a':p.luege?'#f0443c':'#67bfa6';ctx.stroke()}
+  // Der Blick im Ring: In der Geschichte zeigt der Gegner selbst, welche Miene er gerade wirft. Groß und in der Bildmitte, damit man nicht unten lesen muss
+  if(p.blickbild&&p.ring!=null&&!p.dunkel){ctx.save();ctx.beginPath();ctx.arc(128,88,23,0,TAU);ctx.clip();ctx.translate(100,62);gesicht(ctx,56,52,p.blickbild,t,100,false,true);ctx.restore()}
   for(const f of p.funken||[]){ctx.fillStyle=f.c;ctx.fillRect(f.x|0,f.y|0,f.g,f.g)}
   if(p.dunkel>0){ctx.fillStyle=`rgba(8,5,14,${p.dunkel})`;ctx.fillRect(0,0,W,H)}
   if(p.rausch>0)for(let i=0;i<p.rausch*500;i++){ctx.fillStyle=['#67bfa6','#0e2a33','#b4e6c6','#0b0712'][i%4];ctx.fillRect(Math.random()*W|0,Math.random()*H|0,2+Math.random()*9,1)}
   raster(ctx,W,H);
 }
-return{W,H,male,gesicht,raster,HERZ,T:{R,P,E,L,lin,rad,glow,himmel,sterne,werk,rauch,schlot,augeGross,selbst,kuh,hund,schrift,hash,mix,clamp}};
+return{W,H,male,gesicht,raster,HERZ,T:{minaKopf,R,P,E,L,lin,rad,glow,himmel,sterne,werk,rauch,schlot,augeGross,selbst,kuh,hund,schrift,hash,mix,clamp}};
 })();

@@ -209,15 +209,15 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 #spiel:has(#titel[hidden]):not(#a) #auftrag{left:0;right:0;bottom:0;width:auto;transform:none;margin:0;padding:7px 22px 9px;background:#0b0712f0}
 #spiel:has(#titel[hidden]):not(#a) #tv{width:100%}#spiel:has(#titel[hidden]):not(#a) #tv canvas{width:min(100%,calc((100vh/var(--z,1) - 350px)*1.2));margin:0 auto}.frei #spiel:has(#titel[hidden]):not(#a) #tv canvas{width:min(100%,calc(74vh/var(--z,1)))}
 #spiel:has(#titel[hidden]):not(#a) #toast{left:var(--b);top:0;bottom:auto}}
-/* Schild am Hals und Ansage kommen sich nicht in die Quere: Die Szene rückt ein Stück hoch, unten ist dort ohnehin Nacht */
-#bild[data-s=tor] #szene{top:-2%}
-@media(orientation:portrait) and (max-width:720px){#bild[data-s=tor] #szene{top:-7%}#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}
+/* Auf der Gedankenkarte stehen unten Namen, dort rutschen die Antworten in die Textleiste */
+@media(min-aspect-ratio:5/4) and (min-height:621px){#spiel:has(#bild[data-s=karte]):not(#a#b) #wahl{bottom:0;padding-bottom:10px}#spiel:has(#bild[data-s=karte]):not(#a#b) #satz{padding-top:0}}
+/* Schild am Hals und Ansage kommen sich nicht in die Quere: Die Szene rückt ein Stück hoch, siehe rueckeHoch() in spiel.js */
+@media(orientation:portrait) and (max-width:720px){#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}
 /* Erfolgsmeldung neben dem Fernseher, nicht über „Mina hilft noch“ */
 body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #tv:has(#helfer:not([hidden])) canvas{width:82%}body:not(.frei) #helfer{font-size:17px;margin-top:4px}body:not(.frei) #punkte{margin-top:5px}
 /* Der Spiegel beginnt unter den Knöpfen */
 #bild[data-s=spiegel]{background:#241333}#bild[data-s=spiegel] #szene{top:calc(58px + env(safe-area-inset-top,0px));height:calc(100% - 58px - env(safe-area-inset-top,0px))}}
-@media(orientation:portrait) and (max-height:600px){#bild[data-s=tor] #szene{top:-13%}}
-@media(orientation:landscape) and (max-height:620px){.frei #feld:has(#wahl:not([hidden])) #text{flex-shrink:0;min-height:0}.frei #feld:has(#wahl:not([hidden])) #tv canvas{width:22vh!important}.frei #feld:has(#wahl:not([hidden])) #punkte{display:none}.frei #feld:has(#wahl:not([hidden])) #oben{gap:8px}#bild[data-s=tor] #szene{top:-6%}#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}}
+@media(orientation:landscape) and (max-height:620px){.frei #feld:has(#wahl:not([hidden])) #text{flex-shrink:0;min-height:0}.frei #feld:has(#wahl:not([hidden])) #tv canvas{width:22vh!important}.frei #feld:has(#wahl:not([hidden])) #punkte{display:none}.frei #feld:has(#wahl:not([hidden])) #oben{gap:8px}#bild[data-s=tor] #auftrag{bottom:3px;padding-block:2px}}
 </style>
 </head>
 <body>
@@ -287,17 +287,17 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
 <script src="sprachen.js?v=a29e83dd" integrity="sha256-op6D3QAUpxJgKk3Bn3McQbm8Jc3oJq0lw7mS7FBkLU0="></script>
-<script src="geschichte-texte.js?v=a8074fee" integrity="sha256-qAdP7lCq0Ovd2JI8Fg6dSmNUeSOEY2oZG5cJqNbQPQo="></script>
+<script src="geschichte-texte.js?v=650d0632" integrity="sha256-ZQ0GMjdzUPq9MtZxq8PtTP3l4tlWDP+fM4cEMsBITgQ="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="bilder.js?v=09fc6d19" integrity="sha256-CfxtGeJblxVxVhzO3OHLeCzDj3H9vhf4E52DUjWMg80="></script>
+<script src="bilder.js?v=7c2f8029" integrity="sha256-fC+AKQwC+K3eAHhYJVvmHiqOTDu+FDcUT6gE0qKpx/k="></script>
 <script src="musik.js?v=8f7d2dbc" integrity="sha256-j30tvLe6z/CvXEmxhk4VNpEzYPSB/njMHRafVrD1eVk="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
 <script src="echt.js?v=a3b58c04" integrity="sha256-o7WMBGGL37oBRr+Y3191XTNr6n7Pn7YEHlM3Py3wTcM="></script>
 <script src="lader.js?v=122dfb96" integrity="sha256-Ei37lhKXEFHwWZ+Bv3O5WWnQVe/QpJtjGSs48ILOr5g="></script>
 <script src="helfer.js?v=ffcbed13" integrity="sha256-/8vtEwhFmHIW3R3KtnPJuvrjfp3DhmtIaFGYWbLynF4="></script>
-<script src="gesicht.js?v=cfa4a2ae" integrity="sha256-z6Sirh3h+Ei2oHpLAbPnZ5tmN9gXbzuvsD8HabuD1vg="></script>
-<script src="geschichte.js?v=6fd7d7dc" integrity="sha256-b9fX3KLiM1Mywk11CJMgw60PwG1Z2ZMzW3eZrJPySIo="></script>
-<script src="hinweise.js?v=34836611" integrity="sha256-NINmEYTeduP8FphXa+VtSFg278yK8tG6aafplEotjyU="></script>
+<script src="gesicht.js?v=94b47b39" integrity="sha256-lLR7OUufbnkp/KnJQXeMRby3YXDbap4dA7ejTGI7yBQ="></script>
+<script src="geschichte.js?v=fe04cb0f" integrity="sha256-/gTLDzRp8kRo1MSeEfjQE4Lzlbdvpz1XVak57b3OVOQ="></script>
+<script src="hinweise.js?v=6d185625" integrity="sha256-bRhWJZHH5icNSsgiGj9SqjaWwOStGO/pIAiQBJt4M1k="></script>
 <script src="name-texte.js?v=2bbd30b3" integrity="sha256-K70ws8OY2136mgf5r8jBXgaeVJaMCKIoTCzNc4eTaKI="></script>
 <script src="name.js?v=cd112d38" integrity="sha256-zREtOBlF14QRY/DF+Nzvw4apmzniiyE4N6DtQsdduBo="></script>
 <script src="nachtlicht-texte.js?v=ac02792d" integrity="sha256-rAJ5LW6huQrkA/6eNuLUA7GlbPBcKvAa1wJladJgRaY="></script>
@@ -308,7 +308,9 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 <script src="mitwirkende-texte.js?v=5c29c5a3" integrity="sha256-XCnFo3R6pKrik2QSNOAEsTOY+a1EgZ6sPJmxDp5yrSM="></script>
 <script src="mitwirkende.js?v=b05c37f6" integrity="sha256-sFw39qLHtq1KLHydJg6hlpIRFdAcbAMvbSYg7mEJl1Y="></script>
 <script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
-<script src="spiel.js?v=a7bb99d4" integrity="sha256-p7uZ1ByMrxx9fe/ViSSDOqesnFNM61TG5N9kCY07+YY="></script>
+<script src="kaefer-texte.js?v=d6294c26" integrity="sha256-1ilMJk0YFG8/waBwp1c0H1CEfc/SMDWWQoa07oo3SIc="></script>
+<script src="kaefer.js?v=8786a6a3" integrity="sha256-h4amo9bgd8HyylpHVHABQNzlRdqdQi1kctdy4b+5sC8="></script>
+<script src="spiel.js?v=97f05359" integrity="sha256-l/BTWdled4WfeKgZqFj940kxZmUevkiWyBJtGynlxr8="></script>
 <script src="start.js?v=452f5444" integrity="sha256-RS9URFiGlp839HLQ5b2WgnmSxaj5MrDsBKvXQKc7aKc="></script>
 </body>
 </html>

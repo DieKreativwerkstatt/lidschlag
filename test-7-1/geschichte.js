@@ -79,29 +79,29 @@ const KAPITEL=[
   await k.sag('Mina','Linie 9. Die fährt immer dieselbe Runde. Aussteigen tut keiner, da müsste man ja aufgucken.');
   await k.sag('Mina','Komm, ein Stück fahren wir mit. Meine Arme sind schon ganz lang vom Ziehen.');
   const koepfe=[0,0,0,0],kind={w:'freundlich',da:0};k.szene('bus',{fahrt:1,koepfe});k.fx('an');
-  await k.sag('','Vier Leute, vier Paar Knie. Vorn sitzt der Fahrer. Er schaut nie nach hinten, nur in den Spiegel.');
+  await k.sag('','Vier Leute, vier Paar Knie. Der Fahrer schaut nie nach hinten.');
   await k.sag('Mina','Er sucht dich! Aber im Spiegel ist alles verdreht. Schaut er nach links, guckst du nach rechts.');
   const s0=Math.random()<.5?-1:1;let hilfe=9; // wer einmal gar nichts tut, bekommt die Hilfe danach sofort
   for(const[i,s]of[s0,-s0,s0].entries()){k.p.spiegel=s;if(!(await k.gib(s<0?'rechts':'links',{hilfe,text:'Der Fahrer schaut in den Spiegel',falsch:[s<0?'links':'rechts'],mina:'Andersrum! Im Spiegel ist links rechts.'})).gut)hilfe=2;await k.gleite('froh',(i+1)/3,.4);k.p.spiegel=0;await k.warte(.5)}
   await k.sag('','Im Spiegel gehen zwei Augenbrauen hoch. Mehr nicht. Aber der Bus fährt jetzt ein bisschen weicher.');
   k.musik('oma');k.p.kind=kind;await k.zieh(kind,'da',1,.5);
-  await k.sag('','Über einer Lehne taucht ein Gesicht auf. Ein Kind. Es zieht eine Grimasse und wartet.');
+  await k.sag('','Ein Kind. Es zieht eine Grimasse und wartet.');
   await k.sag('Mina','Die will wissen, ob du das auch kannst. Mach es ihr nach!');
   const mienen=['mund','staunen','boese','freundlich'].filter(k.kann);
-  for(const[i,[wer,satz]]of[[3,'Die Frau mit der Tasche schaut hoch. In der Tasche liegt ein Kohlkopf. Der guckt schon die ganze Fahrt.'],[1,'Der Mann mit dem Hut hebt den Kopf. Er hatte vergessen, dass der Bus Fenster hat.'],[2,'Der Junge mit den Kopfhörern guckt streng zurück. Dann muss er grinsen und ärgert sich darüber.'],[0,'Die alte Dame ganz hinten lächelt schon, bevor sie aufsieht. Sie hat nur auf einen Grund gewartet.']].entries()){
+  for(const[i,[wer,satz]]of[[3,'In ihrer Tasche liegt ein Kohlkopf. Der guckt schon die ganze Fahrt.'],[1,'Er hatte vergessen, dass der Bus Fenster hat.'],[2,'Er guckt streng zurück. Dann muss er grinsen und ärgert sich darüber.'],[0,'Sie lächelt schon, bevor sie aufsieht. Sie hat nur auf einen Grund gewartet.']].entries()){
     if(mienen.length){kind.w=mienen[i%mienen.length];await k.zieh(kind,'da',1,.35);if(!(await k.gib(kind.w,{text:'Mach es nach!',hilfe:Math.min(7,hilfe)})).gut)hilfe=2;k.zieh(kind,'da',.45,.5)}
     await k.zieh(koepfe,wer,1,.6);await k.sag('',satz)}
   kind.w='freundlich';await k.zieh(kind,'da',1,.4);k.held.bus=1;
-  await k.sag('','Vier Leute gucken aus vier Fenstern. Draußen liegt Grauwasser. Es war die ganze Zeit da.');
+  await k.sag('','Draußen liegt Grauwasser. Es war die ganze Zeit da.');
   k.p.fahrt=0;await k.sag('Der Fahrer','Nächster Halt: Lampenallee.');
   if(await k.frage('Der Bus wird langsamer. Aussteigen?'))await k.sag('Mina','Ja. Da müssen wir durch. Auch wenn ich die Lampen nicht mag.');
   else{k.p.fahrt=1;await k.sag('Mina','Noch eine Runde? Na gut. Eine.');await k.sag('','Der Bus fährt noch einmal um den Block. Das Kind winkt jedem Haus einzeln.');k.p.fahrt=0;await k.sag('','Beim zweiten Mal hält er von allein. Manche Türen gehen erst auf, wenn man so weit ist.')}
   k.p.dreht=1;k.fx('gong');await k.warte(.8);
-  await k.sag('','Der Fahrer dreht sich um. Zum ersten Mal, seit er diese Linie fährt.');
+  await k.sag('','Zum ersten Mal, seit er diese Linie fährt.');
   await k.sag('Der Fahrer','Ich hab euch die ganze Zeit gesehen. Im Spiegel zählt das nur halb, ich weiß.');
   await k.sag('Mina','Halb ist schon viel. Tschüss!');
   k.szene('bus',{aussen:2,ab:0});k.gleite('ab',1,5);
-  await k.sag('','Der Bus fährt weiter. An jedem Fenster klebt jetzt eine Nase.');
+  await k.sag('','An jedem Fenster klebt jetzt eine Nase.');
 }},
 {t:'Argus Sieben',async lauf(k){
   k.szene('laterne');k.musik('weg');
