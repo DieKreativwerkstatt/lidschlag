@@ -47,3 +47,4 @@ dialog{width:min(92vw,440px);max-height:88vh;overflow:auto;padding:18px;border:3
 /* ganz kleine Handys: Das Schild bleibt ganz lesbar, quer entfällt die kleinste Zeile */
 @media(max-width:359px){#schildkasten{padding:0 6px}#schildkasten b{margin-right:6px}#schild{font-size:17px;letter-spacing:0}}
 @media(min-aspect-ratio:1/1) and (max-height:340px){#schildkasten{flex-basis:54%;padding:0 6px}#schildkasten b{margin-right:6px}#schild{font-size:17px;letter-spacing:0}#mache{display:none}.voll #unten{padding-top:22px}}
+#hinweise{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;overflow:hidden;background:#1a0f26;padding:env(safe-area-inset-top,0px) 0 0}#hinweise iframe{display:block;width:100%;height:100%;border:0}

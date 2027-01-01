@@ -152,6 +152,12 @@ $('ton').onclick=()=>{ton=!ton;merke('ton',ton?1:0);zeigeTon();Spur?.ton?.(ton)}
 /* Einstellungen */
 const zeigeEinst=()=>{$('ruhe').setAttribute('aria-pressed',ruhe);for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.lang===Sprache())};
 $('rad').onclick=()=>{zeigeEinst();$('einst').showModal()};$('einstZu').onclick=()=>$('einst').close();$('einst').addEventListener('click',e=>{if(e.target===$('einst'))$('einst').close()});
+/* Die Hinweise legen sich über das Artbook, statt es zu verlassen: So fährt die Musik weiter. Hin zischt die Bustür, zurück klingelt es. In der Offline-Datei gibt es nur eine Seite, dort wird wie bisher gewechselt */
+{const a=document.querySelector('.wege a');let d=null;const zu=()=>{if(!d)return;const x=d;d=null;x.close();x.remove();klang('halt');a.focus({preventScroll:true})};
+  if(a&&!a.hash&&window.HTMLDialogElement)a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||d)return;e.preventDefault();wecke();klang('tuer');d=bau('dialog');d.id='hinweise';d.setAttribute('aria-label',a.textContent);const f=bau('iframe');f.title=a.textContent;f.src=a.href;
+    f.onload=()=>{const w=f.contentDocument;if(!w||!d)return;for(const l of w.querySelectorAll('a')){if(l.getAttribute('href')==='./')l.onclick=e=>{e.preventDefault();history.back()};else l.target='_blank'}w.addEventListener('keydown',e=>{if(e.key==='Escape')history.back()});w.querySelector('a')?.focus({preventScroll:true})};
+    d.append(f);d.addEventListener('cancel',e=>{e.preventDefault();history.back()});document.body.append(d);d.showModal();history.pushState({hinweise:1},'')});
+  addEventListener('popstate',zu)}
 $('ruhe').onclick=()=>{ruhe=!ruhe;merke('ruhe',ruhe?1:0);zeigeEinst()};$('nurmusik').onclick=()=>{$('einst').close();musikNur(true)};
 $('dunkel').onclick=()=>{gesehen.clear();merke('gesehen','[]');$('einst').close();if(!faehrt){setzeHalt(wo);$('satz').textContent=$('rand').textContent=$('mache').textContent='';ankommen()}};
 $('sprachen').append(...Object.entries(SPRACHEN).map(([k,n])=>{const b=bau('button','',n);b.type='button';b.lang=k;b.onclick=()=>{Sprache(k);alles();zeigeEinst()};return b}));

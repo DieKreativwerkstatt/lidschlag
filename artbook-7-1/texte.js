@@ -67,8 +67,7 @@ lerne([
 ["Alle Scheiben wieder dunkel", "Make all windows dark again", "Éteindre toutes les vitres", "Alle ramen weer donker", "Zaciemnij znów wszystkie szyby", "Întunecă iar toate geamurile", "Riporta al buio tutti i vetri", "Oscurecer otra vez los cristales", "Escurecer de novo os vidros"],
 ["Sprache", "Language", "Langue", "Taal", "Język", "Limbă", "Lingua", "Idioma", "Idioma"],
 ["Fertig", "Done", "Terminé", "Klaar", "Gotowe", "Gata", "Fatto", "Listo", "Pronto"],
-["Hinweise und Datenschutz", "Notes and privacy", "Infos et confidentialité", "Info en privacy", "Informacje i prywatność", "Informații și confidențialitate", "Note e privacy", "Avisos y privacidad", "Avisos e privacidade"],
-["Zum Spiel", "To the game", "Vers le jeu", "Naar het spel", "Do gry", "La joc", "Al gioco", "Al juego", "Para o jogo"]
+["Hinweise und Datenschutz", "Notes and privacy", "Infos et confidentialité", "Info en privacy", "Informacje i prywatność", "Informații și confidențialitate", "Note e privacy", "Avisos y privacidad", "Avisos e privacidade"]
 ]);
 /* Eigene Wahl zuerst, dann die aus dem Spiel, dann die des Geräts */
 let sprache='de';{const hole=k=>{try{return localStorage.getItem(k)}catch{return null}},w=hole('lidschlag-linie9-sprache')||hole('lidschlag6-sprache');sprache=SPRACHEN[w]?w:(navigator.languages||[navigator.language||'en']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>SPRACHEN[x])||'en'}
