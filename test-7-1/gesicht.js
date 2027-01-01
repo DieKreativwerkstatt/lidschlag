@@ -64,9 +64,14 @@ function takt(dt){
   let r=null;try{r=lies(lm.detectForVideo(video,performance.now()))}catch(e){Z.fehler=String(e)}
   Z.bilder++;const ende=performance.now();naechste=ende+(ende-start)*.4;nimm(r);
 }
+/* Ein kurzer Lidschlag ist bei 20 Bildern je Sekunde nur zwei, drei Bilder lang und kommt hinter einer Brille gedämpft an. Halb zu und gleich wieder sichtbar weiter offen als eben reicht darum, wenn ausdrücklich ein Blinzeln verlangt ist. Gemessen wird gegen die Lider der letzten Augenblicke, nicht gegen einen festen Wert */
+let lidSpur=[],schlagZeit=-1e9;
+function lidschlag(r){const i=mass.auge,v=i!=null?[r.lidL,r.lidR][i]:(r.lidL+r.lidR)/2,auf=i!=null?mass.lidAuf[i]:(mass.lidAuf[0]+mass.lidAuf[1])/2,zu=i!=null?mass.lidZu[i]:(mass.lidZu[0]+mass.lidZu[1])/2,j=performance.now();
+  lidSpur=lidSpur.filter(x=>j-x[0]<900);if(lidSpur.length>3){const l=lidSpur.map(x=>x[1]).sort((a,b)=>a-b),offen=l[l.length>>1];if(v-offen>Math.max(.1,Math.min(.2,(zu-auf)*.35)))schlagZeit=j}lidSpur.push([j,v])}
+const blinzelt=(ms=150)=>Z.modus==='gesicht'&&Z.da&&performance.now()-schlagZeit<ms;
 function nimm(r){
   if(!r){if(++weg>6){Z.da=false;Z.roh=null}return}
-  weg=0;Z.da=true;Z.roh=r;if(proben)proben.push(r);
+  weg=0;Z.da=true;Z.roh=r;lidschlag(r);if(proben)proben.push(r);
   for(const[f,z]of[[F,werte(r)],[FG,werte(r,mass.fest,mass.ruhe0)]])for(const k in f)f[k]+=(z[k]-f[k])*(k.startsWith('lid')?.85:.5);
 }
 /* Laden mit Fortschritt. Die Modelldatei besteht aus vier Teilen und wird im Speicher zusammengesetzt. */
@@ -110,11 +115,11 @@ function ruh(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null} // Ka
 function stopp(){Z.roh=null;runde++;strom?.getTracks().forEach(t=>t.stop());strom=null;vertraut.vergiss();Z.modus='tasten';Z.taste=null;Z.da=true}
 /* Einmessen: Proben sammeln, daraus Ruhewert oder persönliches Muster ableiten */
 const messen={
- start(){proben=[]},anzahl:()=>proben?.length||0,
+ start(){proben=[];ruheVor=mitte=null},anzahl:()=>proben?.length||0,
  ende(was,streng){
   const p=proben||[];proben=null;if(p.length<4||was!=='ruhig'&&!mass.ruhe)return false;
   const lider=[p.map(r=>r.lidL),p.map(r=>r.lidR)].map(l=>l.sort((a,b)=>a-b)),q=(l,k)=>l[Math.min(l.length-1,l.length*k|0)];
-  if(was==='ruhig'){mass.ruhe=mass.ruhe0=mittel(p.map(r=>r.m));mass.lidAuf=lider.map(l=>q(l,.5));mass.lidZu=mass.lidAuf.map(v=>Math.max(.6,Math.min(.9,v+.3)));const[l,r]=mass.lidAuf;mass.auge=l>.5&&r<.35?1:r>.5&&l<.35?0:null;mass.kopf=p.map(r=>r.kopf).sort((a,b)=>a-b)[p.length>>1];return true}
+  mass.ur=undefined;if(was==='ruhig'){mass.ruhe=mass.ruhe0=mittel(p.map(r=>r.m));mass.lidAuf=lider.map(l=>q(l,.5));mass.lidZu=mass.lidAuf.map(v=>Math.max(.6,Math.min(.9,v+.3)));const[l,r]=mass.lidAuf;mass.auge=l>.5&&r<.35?1:r>.5&&l<.35?0:null;mass.kopf=p.map(r=>r.kopf).sort((a,b)=>a-b)[p.length>>1];return true}
   if(was==='zu'){ // Schließt nur ein Auge, zählt ab jetzt nur dieses
    const z=lider.map(l=>q(l,.8)),d=z.map((v,i)=>v-mass.lidAuf[i]);if(Math.max(...d)<.12)return false;
    mass.auge=d[0]<.12||d[0]<d[1]*.35?1:d[1]<.12||d[1]<d[0]*.35?0:null;mass.lidZu=z.map((v,i)=>d[i]<.12?mass.lidZu[i]:v);return true}
@@ -145,6 +150,23 @@ const regung=()=>Z.roh&&mass.ruhe?laenge(regt(Z.roh)):0;
 /* Der Ruhewert darf wandern, aber nie so weit, dass eine eingemessene Miene verschwindet. Sonst wird aus einem ernsten Blick „normal“ und Böse geht nicht mehr */
 function ruheNach(d,g){const neu=mass.ruhe.map((v,i)=>v+d[i]*g),weg=neu.map((v,i)=>v-mass.ruhe0[i]),alt=mass.ruhe.map((v,i)=>v-mass.ruhe0[i]);
   if(M.every(k=>{const t=mass.fest[k],n=dot(t,t);return dot(weg,t)/n<=Math.max(.15,dot(alt,t)/n)}))mass.ruhe=neu}
+/* Manche Gesichter sehen in Ruhe ernst aus: tiefe Brauen, ein Brillenrand, der Blick nach unten aufs Handy. Passt das gemessene Ruhegesicht nicht, zeigt der Fernseher dauernd eine Miene, die keiner macht.
+   Verlangt gerade niemand etwas und das Gesicht bleibt drei Sekunden lang gleich, ist das die neue Ruhe. Wer nur aus Spaß böse geguckt hat und loslässt, bekommt nach einer halben Sekunde die alte zurück */
+let dauerZeit=0,mitte=null,gleich=0,ruheVor=null,naeher=0;
+const abstand=(a,b)=>laenge(a.map((v,i)=>v-b[i]));
+function neueRuhe(r){const u=mass.ur??={r:mass.ruhe0,f:{...mass.fest}},s=r.map((v,i)=>v-u.r[i]);mass.ruhe=mass.ruhe0=r;
+  // Selbst eingemessene Mienen galten ab der alten Ruhe. Der Weg von der neuen aus ist kürzer
+  for(const k of M){const t=u.f[k];if(t.some((v,i)=>v!==STD[k][i]))mass.fest[k]=mass.muster[k]=t.map(v=>v*(1-kl(dot(s,t)/dot(t,t),0,.5)))}
+  mitte=null;gleich=naeher=0;merken()}
+function dauernd(dt,w,d){
+  if(proben||lid()>.6||Math.abs(F.steer)>.6){gleich=0;return}
+  const r=d.map((v,i)=>v+mass.ruhe[i]);
+  if(ruheVor){const a=abstand(r,ruheVor);naeher=a<.15&&a<laenge(d)*.5?naeher+dt:0;if(naeher>.5){const alt=ruheVor;ruheVor=null;neueRuhe(alt);return}}
+  if(w&&w!=='ruhig'){gleich=0;mitte=null;return}
+  mitte=mitte?mitte.map((v,i)=>v+(r[i]-v)*.1):r;const m=mitte.map((v,i)=>v-mass.ruhe[i]);
+  if(!M.some(k=>Math.abs(dot(m,mass.fest[k])/dot(mass.fest[k],mass.fest[k]))>.22)){gleich=0;return}
+  gleich=abstand(r,mitte)<.12?gleich+dt:Math.max(0,gleich-dt*3);if(gleich>3){if(!ruheVor||abstand(mitte,ruheVor)<.15||abstand(mass.ruhe0,ruheVor)>.3)ruheVor=mass.ruhe0;neueRuhe(mitte)}
+}
 function lerne(dt,w){ // Die Messlatte sinkt nur, sie steigt nie
   if(Z.modus!=='gesicht'||!Z.da||!Z.roh||!mass.ruhe){einseitig=0;return}
   if(w==='zu'&&mass.auge==null){einseitig=Math.max(0,einseitig+(Math.abs(F.lidL-F.lidR)>.55&&Math.max(F.lidL,F.lidR)>.75?dt:-dt*.1));if(einseitig>.5){mass.auge=F.lidL>F.lidR?0:1;einseitig=0;merken()}}
@@ -157,6 +179,7 @@ function lerne(dt,w){ // Die Messlatte sinkt nur, sie steigt nie
   // War beim Drehen doch eine Miene im Gesicht, wurde zu viel gemerkt: Kommt eine klar gezeigte Miene zur Seite nicht an, wird weniger abgezogen
   const teile=String(w).split('+'),zur=teile.find(k=>k==='links'||k==='rechts'),q=zur&&mass.seite?.[zur==='links'?0:1];
   if(q)for(const k of teile)if(M.includes(k)&&!ist(k)){const t=mass.fest[k],voll=Z.roh.m.map((v,i)=>v-mass.ruhe0[i]);if(dot(voll,t)/dot(t,t)>.65&&passt(voll,k)){q.d=q.d.map(v=>v*.88);merken()}}
+  {const j=performance.now();if(dt>0)dauernd(Math.min(.15,(j-dauerZeit)/1000),w,regt(Z.roh));dauerZeit=j}
   const d=regt(Z.roh);
   // Ruhewert langsam nachführen, solange nichts verlangt ist und das Gesicht ruhig bleibt
   // Hält jemand still, obwohl eine Miene anschlägt (Licht, Brille, Haltung), ist das nach 2,5 Sekunden Pause der neue Ruhewert
@@ -191,7 +214,7 @@ function pruef(w,F){
    case'zu':return lid()>.6;case'starr':return lid()<.55;case'links':return F.steer<-.55;case'rechts':return F.steer>.55;
    case'ruhig':return!re&&F.freundlich<.45&&F.staunen<.6&&F.mund<.45&&F.spuck<.6&&Math.abs(F.steer)<.6}
 }
-return{F,Z,licht:()=>hilf?.licht||1,emp:v=>emp=v,an:()=>!!strom?.active&&!!(lm||hilf),helfer:()=>!!hilf,stumm:bildwache.stumm,lebt:()=>!!strom?.active&&bildwache.lebt(), /* es kommen wirklich neue Bilder */ takt,lade,kamera,ruh,stopp,messen,lerne,regung,staerke,ist,lid,mass:()=>mass};
+return{F,Z,licht:()=>hilf?.licht||1,emp:v=>emp=v,an:()=>!!strom?.active&&!!(lm||hilf),helfer:()=>!!hilf,stumm:bildwache.stumm,lebt:()=>!!strom?.active&&bildwache.lebt(), /* es kommen wirklich neue Bilder */ takt,lade,kamera,ruh,stopp,messen,lerne,blinzelt,regung,staerke,ist,lid,mass:()=>mass};
 })();
 /* Texte rund um Kamera und Stille. Reihenfolge: Deutsch, en, fr, nl, pl, ro, it, es, pt */
 for(const[d,...u]of[
@@ -208,6 +231,9 @@ for(const[d,...u]of[
 ["Diesmal hab ich nichts erkannt. Das liegt an mir, nicht an deinem Gesicht. Licht von vorn hilft oft.","I didn't recognise anything this time. That's me, not your face. Light from the front often helps.","Cette fois, je n'ai rien reconnu. C'est ma faute, pas celle de ton visage. Une lumière de face aide souvent.","Dit keer heb ik niets herkend. Dat ligt aan mij, niet aan je gezicht. Licht van voren helpt vaak.","Tym razem nic nie udało mi się rozpoznać. To moja wina, nie twojej twarzy. Światło z przodu często pomaga.","De data asta n-am recunoscut nimic. E din cauza mea, nu a feței tale. Lumina din față ajută des.","Stavolta non ho riconosciuto niente. Dipende da me, non dal tuo viso. La luce di fronte spesso aiuta.","Esta vez no he reconocido nada. Es culpa mía, no de tu cara. La luz de frente suele ayudar.","Desta vez não reconheci nada. A culpa é minha, não da tua cara. Luz de frente costuma ajudar."],
 ["Nur Zahlen, kein Bild. Verschickt wird nichts, außer du machst es selbst.","Just numbers, no picture. Nothing is sent unless you send it yourself.","Que des chiffres, pas d'image. Rien n'est envoyé, sauf si tu le fais toi-même.","Alleen getallen, geen beeld. Er wordt niets verstuurd, tenzij je het zelf doet.","Same liczby, żadnego obrazu. Nic nie jest wysyłane, chyba że zrobisz to osobiście.","Doar numere, nicio imagine. Nu se trimite nimic, decât dacă o faci tu.","Solo numeri, nessuna immagine. Non viene inviato niente, a meno che non lo faccia tu.","Solo números, ninguna imagen. No se envía nada, salvo que lo hagas tú.","Só números, nenhuma imagem. Nada é enviado, a não ser que o faças tu."],
 ["Probelauf","Test run","Essai","Proefronde","Próba","Probă","Prova","Prueba","Teste"],
+["Lass sie ruhig länger zu. Ich warte auf dich.","Keep them shut a bit longer if you like. I'll wait for you.","Garde-les fermés plus longtemps si tu veux. Je t'attends.","Houd ze gerust wat langer dicht. Ik wacht op je.","Możesz je zamknąć na dłużej. Poczekam na ciebie.","Poți să-i ții închiși mai mult. Te aștept.","Tienili pure chiusi più a lungo. Ti aspetto.","Puedes dejarlos cerrados más tiempo. Te espero.","Podes deixá-los fechados mais tempo. Eu espero por ti."],
+["Noch mal, ganz locker. Guck, wie du immer guckst.","Once more, nice and loose. Just look the way you always look.","Encore une fois, bien détendu. Regarde comme d'habitude.","Nog een keer, heel ontspannen. Kijk zoals je altijd kijkt.","Jeszcze raz, na luzie. Patrz tak jak zawsze.","Încă o dată, relaxat. Uită-te cum te uiți mereu.","Ancora una volta, senza sforzo. Guarda come guardi sempre.","Otra vez, sin forzar. Mira como miras siempre.","Mais uma vez, com calma. Olha como olhas sempre."],
+["Ruhegesicht neu gemessen: {0}x.","Resting face measured again: {0}x.","Visage au repos remesuré : {0}x.","Rustig gezicht opnieuw gemeten: {0}x.","Twarz w spoczynku zmierzona ponownie: {0}x.","Fața relaxată măsurată din nou: {0}x.","Viso a riposo misurato di nuovo: {0}x.","Cara en reposo medida de nuevo: {0}x.","Cara em repouso medida de novo: {0}x."],
 ["Verwechselt: {0}x. Ohne Ansage ausgelöst: {1}x.","Mixed up: {0}x. Set off without a cue: {1}x.","Confondues : {0}x. Déclenchées sans annonce : {1}x.","Verwisseld: {0}x. Zonder aankondiging afgegaan: {1}x.","Pomylone: {0}x. Wywołane bez zapowiedzi: {1}x.","Confundate: {0}x. Declanșate fără anunț: {1}x.","Confuse: {0}x. Scattate senza annuncio: {1}x.","Confundidos: {0}x. Activados sin aviso: {1}x.","Trocadas: {0}x. Ativadas sem aviso: {1}x."],
 ["{0} Bilder in der Sekunde. Licht: {1}.","{0} pictures per second. Light: {1}.","{0} images par seconde. Lumière : {1}.","{0} beelden per seconde. Licht: {1}.","{0} obrazów na sekundę. Światło: {1}.","{0} imagini pe secundă. Lumină: {1}.","{0} immagini al secondo. Luce: {1}.","{0} imágenes por segundo. Luz: {1}.","{0} imagens por segundo. Luz: {1}."],
 ["hell genug","bright enough","suffisante","licht genoeg","wystarczające","destulă","sufficiente","suficiente","suficiente"],["sehr dunkel","very dark","très faible","heel donker","bardzo słabe","foarte slabă","molto scarsa","muy poca","muito fraca"],

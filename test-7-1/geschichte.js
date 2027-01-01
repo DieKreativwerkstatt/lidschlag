@@ -13,7 +13,13 @@ const GEDANKEN={
 const HORCH={halde:{freundlich:['Mina','Du lächelst ja! Das hab ich gesehen.'],boese:['Mina','Guck nicht so. Ich tu dir nichts.'],staunen:['Mina','Ja, staun ruhig. Ich bin auch neu hier.']},
  zelt:{freundlich:['Mina','Du magst sie, oder? Ich auch.'],staunen:['Mina','Ich weiß. Ich staune auch.'],boese:['Zauberin','Böse gucken hilft hier nicht. Hier hilft nur gucken.']},
  kueche:k=>({freundlich:['Mina','Lächel ruhig weiter. Vielleicht merkt sie es.',()=>{k.p.nah=1;setTimeout(()=>{k.p.nah=0},1800)}],staunen:['Mina','Ja. So still ist es hier immer.'],boese:['Mina','Nicht böse sein. Sie kann nichts dafür.']}),
- danach:{freundlich:['Mina','Jetzt lächeln wir alle drei.'],staunen:['Oma Edda','Guck nicht so groß. Ich bin ja wieder da.']}};
+ danach:{freundlich:['Mina','Jetzt lächeln wir alle drei.'],staunen:['Oma Edda','Guck nicht so groß. Ich bin ja wieder da.']},
+ tor:{freundlich:['Mina','Lächeln? Bei dem? Du bist mutig.'],boese:['Mina','Ja, genau so. Heb dir das auf.'],staunen:['Mina','Groß, oder? Der war mal ein Auto.']},
+ zahm:{freundlich:['Mina','Er mag dich. Das hört man am Schnaufen.'],staunen:['Mina','Ja. So still war der noch nie.']},
+ bruecke:{freundlich:['Frau Krall','Das zählt noch nicht. Erst bei mir am Schalter.'],boese:['Mina','Nicht böse gucken! Das kostet extra.'],staunen:['Mina','Ja. Die meint das ernst.']},
+ sender:{freundlich:['Mina','Pst! Noch nicht lachen. Der guckt schon.'],boese:['Mina','Ja, so. Genau so bleibst du.'],staunen:['Onkel Funk','Ah, er staunt! Das Publikum ist wach!']},
+ fahrt:{freundlich:['Mina','Hörst du die Räder? Die mögen dich.'],staunen:['Mina','Ja, gleich wird es dunkel. Ich bin ja da.']},
+ sterne:{freundlich:['Mina','Ja. Darum hab ich dich hergezogen.'],staunen:['Mina','Ich zähl sie nie. Sonst werden es weniger.']}};
 const KAPITEL=[
 {t:'Halde 9',async lauf(k){
   k.szene('halde',{an:0});k.musik('titel');
@@ -33,10 +39,11 @@ const KAPITEL=[
   await k.sag('Mina','Du bist der Einzige, der noch schauen kann. Also kommst du mit.');k.lausche(null);
 }},
 {t:'Der Kettenhund',async lauf(k){
-  k.szene('tor');k.musik('weg');
+  k.szene('tor');k.musik('weg');k.lausche(HORCH.tor);
   await k.sag('','Das Tor der Raffinerie. Dahinter rasselt etwas, das mal ein Hund war und mal ein Auto.');
   await k.sag('Mina','Das ist Rost. Der frisst Fahrräder.');
   await k.sag('Mina','Weglaufen geht nicht, du hast ja keine Beine. Also guck böser als er!');
+  k.lausche(null);
   const n=await k.duell({name:'Rost',musik:'kampf',laut:'knurr',schritte:[
    ['boese',1.5,'GRRRRRRR.'],
    ['parade','Mina: Er schnappt! Guck böse, wenn der Ring zugeht, dann fliegt sein Gebiss zurück!',{n:3,m:['boese'],tempo:1.8}],
@@ -49,18 +56,21 @@ const KAPITEL=[
    ['spucken','Mina: Ha, er hat sein Gebiss verloren! Ziel mit dem Kopf und spuck drauf!',{n:3}],
    ['freundlich',2,'Wuff? Er legt die Ohren an. Jetzt lieb gucken.']
   ]});
+  k.lausche(HORCH.zahm);
   await k.sag('','Rost legt den Kopf auf den Bollerwagen und schnauft. Es riecht nach altem Öl und ein bisschen nach Glück.');
   await k.sag('Mina','Den hat bestimmt seit Jahren keiner angeguckt.');
   if(n)await k.sag('','Er hat dich ausgeknipst. Jetzt leckt er dir die Scheibe sauber, sehr gründlich und sehr nass.');
+  k.lausche(null);
   await k.gedanke(['rost'],'rost',
    ['Hatte er Angst?','Ja. Wer am lautesten bellt, wartet am längsten darauf, dass einer hinschaut.'],
    ['Wem gehört er?','Auf dem Halsband steht hinten ein Name, halb weggerostet: E D D A. Und vorne einer, blank wie am ersten Tag: BUSTER.']);
 }},
 {t:'Die Brücke',async lauf(k){
-  k.szene('bruecke');k.musik('weg');
+  k.szene('bruecke');k.musik('weg');k.lausche(HORCH.bruecke);
   await k.sag('','Über den Fluss führt eine Brücke. Über die Brücke führt nur Frau Krall.');
   await k.sag('Frau Krall','Guten Abend. Die Überfahrt kostet ein Lächeln. Ein echtes, bitte. Kein so billiges.');
   await k.sag('Mina','Mir hat sie meins letzten Winter abgenommen. Das kam nie zurück.');
+  k.lausche(null);
   const n=await k.duell({name:'Frau Krall',musik:'kampf',schritte:[
    ['freundlich',1.5,'Na los. Schön freundlich.'],
    ['ampel','Lächeln, wenn ich hinsehe. Sehe ich weg, sparen wir Strom.',{n:6,tempo:.8}],
@@ -146,10 +156,11 @@ const KAPITEL=[
   await k.sag('Mina','Guck mal hinter uns. Vier Lichter.');
 }},
 {t:'Radio Grauwasser',async lauf(k){
-  k.szene('sender');k.musik('knister');
+  k.szene('sender');k.musik('knister');k.lausche(HORCH.sender);
   await k.sag('Onkel Funk','Willkommen, willkommen bei Radio Grauwasser! Heute zu Gast: ein Fernseher! Die Konkurrenz!');
   await k.sag('Mina','Der lacht die ganze Zeit. Wer mitlacht, kommt hier nicht mehr raus.');
   await k.sag('Mina','Verzieh keine Miene. Egal, wie schlecht der Witz ist.');
+  k.lausche(null);
   await k.duell({name:'Onkel Funk',musik:'knister',schritte:[
    ['ruhig',6,['Was macht ein Pirat am Computer?','Er drückt die Enter-Taste! Haha!']],
    ['parade','Musik! Und alle machen mit!',{n:4,m:['mund','staunen','boese'],tempo:1.5,finte:.3}],
@@ -222,20 +233,21 @@ const KAPITEL=[
 }},
 {t:'Augen zu und los',async lauf(k){
   // Vertrauen: das Stück ohne Laternen. Man sieht nichts und hört, dass man nicht allein ist
-  k.szene('nacht',{fahrt:1});k.musik('oma');
+  k.szene('nacht',{fahrt:1});k.musik('oma');k.lausche(HORCH.fahrt);
   await k.sag('','Es ist noch ein Stück bis zum Schlot. Mina zieht. Die Räder singen ein bisschen.');
   await k.sag('Mina','Jetzt kommt die Stelle, die ich nicht mag. Da ist gar kein Licht.');
   await k.sag('Mina',await k.frage('Mina bleibt stehen. Vertraust du mir?')?'Gut. Ich dir auch.':'Musst du auch nicht gleich. Ich halt trotzdem fest.');
   await k.sag('Mina','Mach die Augen zu. Ich zieh dich, und Rost läuft neben dir. Wenn es klingelt, sind wir durch.');
-  k.musik('stille');const geguckt=await k.vertrauen();
+  k.lausche(null);k.musik('stille');const geguckt=await k.vertrauen();
   k.szene('nacht',{oben:1});k.fx('gong');k.musik('morgen');await k.auf();await k.warte(2.2);
+  k.lausche(HORCH.sterne);
   await k.sag('','Ihr steht oben am Hang. Unten liegt der Fluss, und der ganze Fluss ist voller Sterne.');
   await k.sag('Mina',geguckt?'Beim ersten Mal hab ich auch geblinzelt. Das hier wollte ich dir zeigen.':'Und du hast kein einziges Mal geguckt. Das hier wollte ich dir zeigen.');
   await k.sag('Mina','Das geht nur, wenn einer zieht und einer glaubt, dass er ankommt.');
   await k.sag('','Rost lehnt sich an das Rad. Eine Weile fährt keiner weiter.');
   // Das Fernrohr: ein Auge zu. Wen man da oben sucht, weiß nur, wer davor sitzt. Das Spiel fragt nicht nach
   await k.sag('Mina','Guck mal, was ich hab. Ein Fernrohr. Na gut, ein Ofenrohr mit zwei Gläsern drin.');
-  k.szene('rohr',{klar:0});k.musik('stille');
+  k.lausche(null);k.szene('rohr',{klar:0});k.musik('stille');
   await k.sag('Mina','Ein Auge zu. Mit beiden siehst du alles doppelt.');
   await k.fernrohr(2.6);
   await k.sag('Mina','Das ist der Mond. Und jetzt ein Stück daneben. Der kleine da.');

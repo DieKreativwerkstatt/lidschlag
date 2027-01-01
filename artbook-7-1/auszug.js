@@ -82,6 +82,9 @@ function zimmer(h,S){const{W,H,A}=S,f=fenster(W,H),t=uhr,auge=G.host==='auge'&&z
 return{zimmer,sofa,leib,kopf,LEUTE}})();
 const Zwei=(()=>{
 const VOR=3.4,ENDE0=123.5;let G={t:0,zu:false,funken:[]},du=null,gesichter=[];const zart=i=>gesichter[i],gesichtchen=()=>{},Bilder={raster(){}};
+// Wie duBlicke im Spiel, nur ohne Kamera: Bei „Ohne Wackeln“ steht das Licht sofort
+const f=zart,blick=[0,1].map(()=>({an:0,b:0,l:0}));let vorhin=0;function duBlicke(){const dt=ruhe?9:clamp(Math.abs(uhr-vorhin),0,.1),q=(a,z)=>a+(z-a)*(1-Math.exp(-dt*3));vorhin=uhr;
+  blick.forEach((k,i)=>{const F=f(i),an=Math.min(F.lidL,F.lidR)<.6&&Math.abs(F.steer)<.42;k.an=q(k.an,+an);k.b=q(k.b,+(an&&F.boese>.5));k.l=q(k.l,+(an&&F.freundlich>.5))});const[a,b]=blick,an=Math.min(a.an,b.an);return{k:blick,streit:an*Math.min(a.b,b.b),klang:an*Math.min(a.l,b.l)}}
 const tiefe=o=>clamp((o.t-G.t)/VOR,-.08,1),lage=(z,s=0)=>{const k=(1-z)**2.2;return[128+s*(5+k*62),84+k*82,.12+k*.95]};
 function minaKopf(g,x,y,r,F,t){
   const b=clamp(F.boese),l=clamp(F.freundlich),h=clamp(F.staunen),dx=F.steer*r*.16;
@@ -111,15 +114,28 @@ function grund(g,t,vor,gegend){
       else if(gegend===0){const h=(16+hash(i+k+3)*26)*s;P(g,'#241333',[u-30*s,y+2,u-16*s,y-h*.7,u-2*s,y-h,u+15*s,y-h*.6,u+30*s,y+2]);for(let q=0;q<4;q++){const a=hash(i*7+q+k),b=hash(i*3+q);R(g,['#756c76','#7a4a3a','#83395f','#1f666a'][q],u+(a-.5)*34*s,y-b*h*.6-5*s,7*s,5*s)}}
       else{R(g,'#170d22',u-9*s,y-26*s,18*s,26*s);E(g,'#170d22',u,y-26*s,9*s,4*s);R(g,'#6e1424',u-9*s,y-15*s,18*s,2*s)}}}
 }
-function duMale(g){const t=uhr,r=du.r,a=du.art,ph=du.phase,lauf=ph==='lauf',F=[zart(0),zart(1)];
-  himmel(g,'#0b0712','#241333','#5a2a5a','#b04e5e','#f0a062');for(let i=0;i<34;i++)R(g,'#fff3cf',hash(i+9)*256|0,hash(i+50)*70|0,1,1);werk(g,112,40,'#3a1c48',.8,0);R(g,lin(g,0,140,0,192,'#3a1c48','#170d22'),0,140,256,52);
+const BLICK=[{von:[75.7,86.3],y:130.6,rand:114,ziel:166,dreh:8,c:[103,191,166]},{von:[191.4,178.6],y:133.7,rand:162,ziel:110,dreh:5,c:[240,160,98]}],TREFF=138;
+const duFarbe=(i,k)=>'#'+BLICK[i].c.map((c,n)=>Math.round(mix(mix(c,[240,40,50][n],k.b),[251,200,120][n],k.l)).toString(16).padStart(2,'0')).join('');
+function duKegel(g,B,t){const s=ruhe?0:Math.sin(t*1.7);g.save();g.globalCompositeOperation='lighter';
+  B.k.forEach((k,i)=>{if(k.an<.02)return;const o=BLICK[i],r=i?-1:1,c=duFarbe(i,k),d=o.dreh*f(i).steer,x1=mix(o.ziel,TREFF-r*7,B.streit),w=mix(12,15,Math.max(k.l,B.klang))+B.klang*(2+s*2),y1=132+B.klang*s*r*3;
+    g.globalAlpha=k.an*(.34+k.b*.12);for(const e of o.von)P(g,lin(g,e+d,0,x1,0,c+'ee',c+'aa',c+Math.round(mix(40,150,B.streit)).toString(16)),[e+d,o.y-1,x1,y1-w,x1+r*2,y1,x1,y1+w,e+d,o.y+1])});
+  g.restore();
+  if(B.streit>.03){g.globalAlpha=B.streit*.75;E(g,'#0b0712',TREFF,132,6,17);for(let i=0;i<16;i++){const p=ruhe?hash(i+4):(hash(i+4)+t*(.25+hash(i)*.15))%1,x=TREFF+(i%2?1:-1)*(1+p*9)|0,y=134+(i/15-.5)*30-p*6|0;g.globalAlpha=B.streit*Math.sin(p*Math.PI);if(i%3<2){R(g,'#fbd28a',x-1,y,3,1);R(g,'#fbd28a',x,y-1,1,3)}R(g,'#fff3cf',x,y,1,1)}}
+  if(B.klang>.03){g.globalAlpha=B.klang;for(let x=BLICK[0].rand;x<BLICK[1].rand;x++){const u=Math.sin((x-114)/48*Math.PI),v=Math.sin(x*.26-(ruhe?0:t*1.7))*8*u;R(g,'#d9735a',x,132-v|0,1,1);R(g,'#f0a062',x,132+v|0,1,1)}}
+  g.globalAlpha=1}
+function duSchein(g,B){B.k.forEach((k,i)=>{if(k.an<.02)return;const o=BLICK[i],c=duFarbe(i,k),d=o.dreh*f(i).steer,e=o.von[1]+d-(i?4.5:-4),q=(o.rand-e)/(o.ziel-e)*12;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k.an*.3;P(g,c,[e,o.y-1,o.rand,o.y-q,o.rand,o.y+q,e,o.y+1]);g.restore()})}
+let duHinten=null;const duTal=()=>{const c=Object.assign(document.createElement('canvas'),{width:256,height:192}),g=c.getContext('2d',{willReadFrequently:true});
+  himmel(g,'#0b0712','#241333','#5a2a5a','#b04e5e','#f0a062');for(let i=0;i<34;i++)R(g,'#fff3cf',hash(i+9)*256|0,hash(i+50)*70|0,1,1);werk(g,112,40,'#3a1c48',.8,0);R(g,lin(g,0,140,0,192,'#3a1c48','#170d22'),0,140,256,52);return c};
+function duMale(g){const t=uhr,r=du.r,a=du.art,ph=du.phase,lauf=ph==='lauf',F=[zart(0),zart(1)],B=duBlicke();
+  g.drawImage(duHinten??=duTal(),0,0);
+  g.globalAlpha=.55*(1-B.klang);R(g,'#1d0f2c',0,0,256,192);g.globalAlpha=1;if(B.klang>.02)glow(g,TREFF,124,170,'#d9735a',B.klang*.45);
   // Das Auge schaut zu, wer gerade dran ist. Beim Lachen schielt es und bekommt einen Hut
   const lach=a==='lachen'&&lauf,bx=a==='nach'&&lauf?(r.pose?(r.vor?-.8:.8):(r.vor?.8:-.8)):lach&&du.t>9?Math.sin(t*9)*.9:Math.sin(t*.8)*.25;glow(g,128,62,58,'#f0443c',.25);augeGross(g,128,62,36,{bx,by:lach&&du.t>9?Math.cos(t*7)*.5:.15,lid:du.lid,t,iris:['#fbd28a','#f0443c','#6e1424','#241333']});
   if(lach&&du.t>12){P(g,'#fbd28a',[110,30,128,-4,146,30]);E(g,'#f0443c',128,-3,4)}if(lach&&du.t>4&&du.t<9)kuh(g,-30+(du.t-4)*64,40+Math.sin(t*5)*6,1.2,t);
   if(du.wind&&!ruhe)for(let i=0;i<26;i++){const x=(hash(i)*300+t*(140+hash(i+3)*120))%300-20,y=40+hash(i+7)*120;R(g,i%3?'#d8cdc6':'#a79ca0',x,y,6+hash(i)*8,1)}
   // links der Fernseher, rechts Mina. Wer den Punkt holt, leuchtet
   for(const i of[0,1])if(ph==='aus'&&(r.aus===2||r.aus===1-i))glow(g,i?184:86,128,60,'#fbd28a',.45);
-  selbst(g,58,106,56,50,F[0],t);P(g,lin(g,164,0,206,0,'#f0a062','#d9735a','#83395f'),[170,152,200,152,212,192,158,192]);minaKopf(g,185,130,23,F[1],t);
+  duKegel(g,B,t);selbst(g,58,106,56,50,F[0],t);P(g,lin(g,164,0,206,0,'#f0a062','#d9735a','#83395f'),[170,152,200,152,212,192,158,192]);minaKopf(g,185,130,23,F[1],t);duSchein(g,B);
   for(const i of[0,1])for(let k=0;k<3;k++){const x=i?198-k*12:62+k*12;E(g,'#0b0712',x,92,5);E(g,du.pkt[i]>k?'#fbd28a':'#3a1c48',x,92,3.4);if(du.pkt[i]>k)glow(g,x,92,11,'#fbd28a',.6)}
   // Mach es nach: das Vorbild in der Mitte, darunter läuft die Zeit
   if(a==='nach'&&lauf&&r.pose){const w=r.pose;E(g,'#0b0712',128,128,19);if(w==='links'||w==='rechts'){const k=w==='links'?-1:1;E(g,'#67bfa6',128,128,16);P(g,'#0b0712',[128+k*10,128,128-k*4,118,128-k*4,138])}else gesichtchen(g,w,128,128,16);const q=clamp(1-r.zugT/(r.frist||3));R(g,'#0b0712',96,152,64,6);R(g,q<.3?'#f0443c':'#fbd28a',97,153,62*q,4)}

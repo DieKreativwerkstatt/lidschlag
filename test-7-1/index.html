@@ -113,6 +113,7 @@ h1 small{width:max-content;margin:8px 18px 0 auto;padding:3px 9px 4px;background
 #codeFach h2{font:400 32px/1 "Jersey 15",monospace;color:var(--glut);margin:0}#codeFach p{margin:0;max-width:34ch;min-height:2.3em;font-size:22px}#codeFach .code{font:400 clamp(64px,15vmin,96px)/.8 VT323,monospace;display:flex;gap:.3em}#codeFach .code span{min-width:.6em;color:#5a2a5a}#codeFach .code .da{color:#fbd28a}#codeFach .falsch .da{color:var(--rot)}
 #codeFach .gitter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,520px)}#codeFach .gitter button{font:400 32px/.8 VT323,monospace;min-height:52px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:2px}#codeFach:not(.morst) .gitter small{display:none}#codeFach .gitter small{font:400 15px/.7 VT323,monospace;color:#b4e6c6;letter-spacing:.08em}#codeFach .gitter .hin{background:var(--glut);color:#241333;outline:3px solid var(--creme)}#codeFach .gitter .hin small{color:#241333}#codeFach .gitter .fest{background:var(--creme)}#codeFach.blind .gitter{opacity:.4}#codeFach .reihe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#codeFach button:disabled{opacity:.45}#codeFach .gitter button:last-child{grid-column:span 4}
 @media(orientation:landscape) and (max-height:620px){#codeFach{gap:6px}#codeFach p{min-height:0;font-size:19px;max-width:none}#codeFach h2{font-size:24px}#codeFach .code{font-size:40px}#codeFach .gitter{grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,760px)}#codeFach .gitter button{min-height:46px;font-size:22px}#codeFach .gitter button:last-child{grid-column:auto}}
+#meldung strong{display:block;margin:6px 0 4px;font:400 30px/1 "Jersey 15",monospace;color:var(--glut);text-wrap:balance}#meldung .haupt{margin-top:8px}
 #meldung.laedt{padding:8px 10px;background:linear-gradient(90deg,#b04e5e var(--k,0%),#3a1c48 0)}
 #mienensatz:has(+[hidden]){display:none}#mienenwahl button{font-size:20px;padding:6px 10px}#mienenwahl button[aria-pressed=true]{opacity:.55;text-decoration:line-through}
 #kapitel canvas{display:block;width:min(calc(86vw/var(--z,1)),360px);max-width:100%;margin:10px auto 0;image-rendering:pixelated}
@@ -256,6 +257,8 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 #bild[data-s=halde] #szene{object-position:65% 50%}#bild[data-s=kueche] #szene{object-position:42% 50%}#bild[data-s=bus] #szene{object-position:40% 50%}}
 @media(orientation:portrait) and (max-width:720px) and (min-height:701px){body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #bild{aspect-ratio:1/1.02!important}}
 @media(orientation:portrait) and (max-width:720px),(orientation:landscape) and (max-height:620px){body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #wink{white-space:normal;font-size:18px;line-height:1.05;min-height:2.1em}}@media(max-width:360px){#spiel:has(#titel[hidden]):not(#a) #wahl button{font-size:18px;padding-inline:2px}}
+/* Minas kurze Antwort auf eine Miene (#echo) liegt am unteren Bildrand, nicht auf dem Gesicht */
+@media(orientation:portrait) and (max-width:720px){#spiel:has(#titel[hidden]):not(#a) #feld{overflow:visible}#spiel:has(#titel[hidden]):not(#a) #oben{overflow:visible;position:relative}.frei #spiel:has(#titel[hidden]):not(#a) #oben{position:absolute}#spiel:has(#titel[hidden]):not(#a) #echo{left:-16px!important;right:-16px!important;bottom:calc(100% + 12px)!important}}@media(orientation:landscape) and (max-height:620px){.frei #spiel:has(#titel[hidden]):not(#a) #echo{bottom:calc(var(--v) + 8px)!important}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #echo{left:108px!important}}@media(min-aspect-ratio:5/4) and (min-height:621px){#spiel:has(#titel[hidden]):not(#a) #echo{top:64px!important;bottom:auto!important;right:auto!important;width:var(--b)}}
 /* Computer: Der Fernseher steht oben fest im Zimmer, Knöpfe liegen am unteren Rand */
 @media(min-aspect-ratio:5/4) and (min-height:621px){#spiel:has(#titel[hidden]):not(#a) #text{--g:30;--k:22}.gross #spiel:has(#titel[hidden]):not(#a) #text{--g:36;--k:26}#spiel:has(#titel[hidden]):not(#a) #satz{flex:0 1 auto}#spiel:has(#titel[hidden]):not(#a) #wink{white-space:normal;min-height:0}.frei #spiel:has(#titel[hidden]):not(#a) #oben{justify-content:flex-start!important;padding-top:calc(13vh/var(--z,1))}}
 /* Lebenskästchen und Verstärker bleiben links neben den Knöpfen */
@@ -264,6 +267,15 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 <style>/* Handy quer mit Tasten: drei mal drei gleich große Tasten statt zwei schmaler Reihen, überall dieselbe Schrift, kein leerer Raum */
 @media(orientation:landscape) and (min-height:341px) and (max-height:620px){body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tasten{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tasten button{min-height:clamp(38px,12.4svh,68px);line-height:1;padding:2px;white-space:nowrap}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tasten button:not([data-nur]){font-size:17px!important}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tv{width:96px}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #satz.lang{font-size:20px!important;line-height:1}}
 @media(orientation:landscape) and (min-height:341px) and (max-height:620px) and (max-width:740px){body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tasten button{min-height:42px;white-space:normal}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #tv{width:72px}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #satz.lang{font-size:17px!important}body:not(.frei) #spiel:has(#titel[hidden]):not(#a) #oben{gap:8px}}</style>
+<style>/* Zurufe unten im Bild über der Ansage. Im Kampf bleiben am Handy nur Überspringen und Pause oben stehen, damit Rosts Ohren frei sind (Ton und Vollbild stehen in der Pause) */
+#spiel:has(#titel[hidden]):not(#a) #pop{top:auto;bottom:80px;white-space:nowrap;font-size:clamp(30px,calc(9vw/var(--z,1)),50px)}
+@media(orientation:landscape) and (max-height:620px){#spiel:has(#titel[hidden]):not(#a) #pop{bottom:72px;font-size:34px}}
+@media(min-aspect-ratio:5/4) and (min-height:621px){#spiel:has(#titel[hidden]):not(#a) #pop{bottom:88px}#spiel:has(#titel[hidden]):not(#a):has(#satz:not(:empty)) #pop{bottom:188px}}
+@media(orientation:portrait) and (max-width:720px),(orientation:landscape) and (max-height:620px){#spiel:has(#stufen:not([hidden])):has(#start[hidden]) #leiste :is(#ton,#voll){display:none}#spiel:has(#titel[hidden]):not(#a) #bild[data-s=tor] #pop{bottom:25%}}
+@media(orientation:portrait) and (max-width:720px){#kombo{font-size:38px}#stufen{max-width:calc(100% - 136px)}}
+/* Wer schon ein Stück gefahren ist, sieht zuerst „Weiter“, und nur dieser Knopf ist orange */
+#weiterKap::after{content:none!important}#spiel:not(:has(#titel[hidden])) #haupt:has(#weiterKap) #mitGesicht{background:#5a2a5a;color:var(--creme)}
+@media(orientation:landscape) and (max-height:340px){#spiel:has(#titel[hidden]):not(#a) #wink{white-space:normal;font-size:15px;line-height:1;min-height:2em}#spiel:has(#titel[hidden]):not(#a) #wahl button{font-size:17px;padding-inline:2px}}</style>
 </head>
 <body>
 <main id="spiel">
@@ -331,16 +343,16 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
 <script src="sprachen.js?v=c2914f97" integrity="sha256-wpFPlxZlaNO1AbEHWycLGOZv7z80K2wiCBdsfYvKlaw="></script>
-<script src="geschichte-texte.js?v=f2d189af" integrity="sha256-8tGJr0pzfE07gsI//axBwcrPtGXeCbCSACWNY+dZLqI="></script>
+<script src="geschichte-texte.js?v=fc6f7e65" integrity="sha256-/G9+Zf2Lw9rR2DqlfupSiLrLhKpwPXrMtGFM+sIZjmA="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="bilder.js?v=3fc46dad" integrity="sha256-P8RtrYUW/ZDFjLVU8wHAKYbmNo7zQR03d+Y8ydTzZcY="></script>
+<script src="bilder.js?v=d4154cc8" integrity="sha256-1BVMyGlsUpLCV38ifIKrc+euvoe17YoJ5s2xZ04Sloc="></script>
 <script src="musik.js?v=19d60891" integrity="sha256-GdYIkedHkR/vpJf43ZvCHukw9M97tAIsPVFUR+RZ8XY="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
 <script src="echt.js?v=a3b58c04" integrity="sha256-o7WMBGGL37oBRr+Y3191XTNr6n7Pn7YEHlM3Py3wTcM="></script>
 <script src="lader.js?v=122dfb96" integrity="sha256-Ei37lhKXEFHwWZ+Bv3O5WWnQVe/QpJtjGSs48ILOr5g="></script>
 <script src="helfer.js?v=ffcbed13" integrity="sha256-/8vtEwhFmHIW3R3KtnPJuvrjfp3DhmtIaFGYWbLynF4="></script>
-<script src="gesicht.js?v=f1dcf510" integrity="sha256-8dz1EAMWx8Gp1XWeV+tJbVNQfnjN+tWgta4uwIe8oSU="></script>
-<script src="geschichte.js?v=4814df4d" integrity="sha256-SBTfTUYb11uL1Bv4s9xZzXaYgW6N+QEU8sVH1jIaHr4="></script>
+<script src="gesicht.js?v=ac75e666" integrity="sha256-rHXmZkT+maF/oBBk3H0CH6a3z+algJ3DX1h0I3bVNws="></script>
+<script src="geschichte.js?v=15b9ba97" integrity="sha256-Fbm6l4SWJnAu/WP24ccZDwPHuJJpuzrUTD0ZcFfqSrY="></script>
 <script src="hinweise.js?v=f03cd118" integrity="sha256-8DzRGJdyePOISuzrfKTNHl4Fe5Jt0/YPtY0cnvttrEs="></script>
 <script src="name-texte.js?v=db6e3d76" integrity="sha256-2249dhlqF7HN6CFc/jLX4T8A6VjOsD5vZDTxEZjrKhk="></script>
 <script src="name.js?v=cdc0fb9a" integrity="sha256-zcD7mq7OBa/UuqXu1CvhOYW7h+KEN+uDKTND6j2ozCc="></script>
@@ -352,9 +364,9 @@ body:not(.frei) #toast{left:130px;font-size:20px;line-height:1}body:not(.frei) #
 <script src="mitwirkende-texte.js?v=5c29c5a3" integrity="sha256-XCnFo3R6pKrik2QSNOAEsTOY+a1EgZ6sPJmxDp5yrSM="></script>
 <script src="mitwirkende.js?v=b05c37f6" integrity="sha256-sFw39qLHtq1KLHydJg6hlpIRFdAcbAMvbSYg7mEJl1Y="></script>
 <script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
-<script src="kaefer-texte.js?v=4771a397" integrity="sha256-R3Gjl3AH8ViaGKKouSAWmdzTGXbN91uJfJ2w/Oq4aoU="></script>
+<script src="kaefer-texte.js?v=149b6b6f" integrity="sha256-FJtrbxiLiXZrs2uhZgUl8qJJnkU0cn22QP3hOXdDnIM="></script>
 <script src="kaefer.js?v=f453522c" integrity="sha256-9FNSLM0ft/G0ncW+eVWI+qHw+RIgS8iNBuqFPWkvgwA="></script>
-<script src="spiel.js?v=efe7fc9e" integrity="sha256-7+f8nuqPSCkx30Wj5WDK2U1qRul9Mcmt/EP666BVAeU="></script>
+<script src="spiel.js?v=ed3dbfe9" integrity="sha256-7T2/6YD+NmQDXL3Kg22sbuMKVSMBRVae5OyuB4tmdaA="></script>
 <script src="raumlicht.js?v=51c0dec6" integrity="sha256-UcDexq1Q3yZ/6QqZ+lNmn5kZBlz6sjLvtj9NUrlgJw4="></script>
 <script src="start.js?v=452f5444" integrity="sha256-RS9URFiGlp839HLQ5b2WgnmSxaj5MrDsBKvXQKc7aKc="></script>
 </body>
