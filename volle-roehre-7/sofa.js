@@ -28,8 +28,10 @@ function waehle(G,w){let l=da(G);const g=l.filter(p=>!p.schw[w]&&p.i!==G.zuletzt
 function ziehe(G){if(!G.nr)return'freundlich';if(G.t>=G.o.dauer)return'schluss';
  const s=G.o.frech?(G.nr<2?0:G.nr<5?1:2):G.nr<4?0:G.nr<9?1:2;if(s!==G.stufe||!G.beutel.length){G.stufe=s;G.beutel=STUFE[s].filter(a=>G.o.n>3||a!=='halb')}
  const l=G.beutel.filter(a=>a!==G.auf?.a),a=wuerfel(l.length?l:G.beutel);G.beutel.splice(G.beutel.indexOf(a),1);return a}
-function auftrag(G,a=ziehe(G)){const n=G.o.n,eng=Math.max(.78,1-Math.min(G.nr,15)*.015)*(G.o.frech?.74:1);G.nr++;
- const A={a,k:0,t:0,frist:a==='welle'?1.6+n*.75+.8:a==='tennis'?1.4+4*BALL:a==='wechsel'?9*(G.o.frech?.8:1):a==='halb'?8*(G.o.frech?.8:1):a==='schluss'?7:(G.nr<3?8:6.8)*eng,fest:new Set,spitze:Array.from({length:n},()=>({})),spruch:wuerfel(SPRUCH[a]),teil:0};
+/* Zu dritt oder zu viert zählt jeder Einzelne viel mehr. Darum haben kleine Gruppen etwas mehr Zeit und Luft */
+const klein=G=>G.o.n<5;
+function auftrag(G,a=ziehe(G)){const n=G.o.n,eng=Math.max(.78,1-Math.min(G.nr,15)*.015)*(G.o.frech?.74:1)*(klein(G)&&G.o.frech?1.14:1);G.nr++;
+ const A={a,k:0,t:0,frist:a==='welle'?1.6+n*.75+(klein(G)?1.2:.8):a==='tennis'?1.4+4*BALL:a==='wechsel'?9*(G.o.frech?.8:1):a==='halb'?8*(G.o.frech?.8:1):a==='schluss'?7:(G.nr<3?8:6.8)*eng,fest:new Set,spitze:Array.from({length:n},()=>({})),spruch:wuerfel(SPRUCH[a]),teil:0};
  if(a==='anders')A.wer=waehle(G,'staunen');if(a==='ernst')A.wer=waehle(G,'');
  if(a==='wechsel')A.w=wuerfel([['freundlich','boese'],['boese','freundlich'],['staunen','boese'],['links','rechts'],['mund','freundlich'],['boese','staunen']]);
  if(a==='halb')A.dreh=zuf()<.5;if(a==='tennis'){A.start=zuf()<.5?0:1;A.seite=A.start?'rechts':'links';A.punkte=0;A.ball=-1}
@@ -62,11 +64,11 @@ function schritt(G,dt){if(G.ende)return;G.uhr+=dt;G.blitz=Math.max(0,G.blitz-dt*
  if(A.fertig)return;A.t+=dt;
  if(A.wer!=null&&G.P[A.wer].weg>=WEG&&A.k<.3){A.wer=waehle(G,A.a==='anders'?'staunen':'');A.t=Math.min(A.t,1)} // die Person ist weg: jemand anderes ist dran
  const n=quote(l.length);
- if(A.a==='welle'){const m=licht(A);for(const p of G.P)if(!A.fest.has(p.i)&&m>=p.i&&m<=p.i+1+(1/G.o.rate>.3?1:0)&&G.uhr-(p.zeit.staunen??-9)<.45)A.fest.add(p.i);A.k=Math.min(1,A.fest.size/n);if(A.t>=A.frist)fertig(G,A.fest.size>=n);return}
+ if(A.a==='welle'){const m=licht(A);for(const p of G.P)if(!A.fest.has(p.i)&&m>=p.i&&m<=p.i+1+(1/G.o.rate>.3||klein(G)?1:0)&&G.uhr-(p.zeit.staunen??-9)<.45)A.fest.add(p.i);A.k=Math.min(1,A.fest.size/n);if(A.t>=A.frist)fertig(G,A.fest.size>=n);return}
  if(A.a==='tennis'){const b=Math.floor((A.t-1.4)/BALL);if(b!==A.ball&&b>=0&&b<4){A.ball=b;A.seite=(b+A.start)%2?'rechts':'links';A.traf=false}
   if(A.ball>=0&&!A.traf&&A.t-1.4-A.ball*BALL>.2&&l.filter(p=>zeigt(G,p,A.seite)).length>=noetig(G,l,A.seite)){A.traf=true;A.punkte++}A.k=Math.min(1,A.punkte/3);if(A.k>=1)fertig(G,true);else if(A.t>=A.frist)fertig(G,false);return}
  const and=l.filter(p=>p.i!==A.wer),k=and.filter(p=>passt(G,p)).length,w=A.a==='anders'?'freundlich':['ernst','pass','halb'].includes(A.a)?'':soll(A);
- let ok=k>=(A.wer!=null?Math.max(1,Math.ceil(and.length*.6)):w?noetig(G,l,w):n)&&(A.wer==null||passt(G,G.P[A.wer]));
+ let ok=k>=(A.wer!=null?Math.max(1,Math.ceil(and.length*.6)-(klein(G)&&A.t>A.frist*.55?1:0)):w?noetig(G,l,w):n)&&(A.wer==null||passt(G,G.P[A.wer]));
  if(A.a==='halb')ok=ok&&['freundlich','boese'].every(w=>!l.some(p=>halbe(G,A,p)===w)||l.some(p=>halbe(G,A,p)===w&&passt(G,p)));
  A.k=Math.max(0,Math.min(1,A.k+(ok?dt/(A.a==='ernst'||A.a==='pass'?1.8:A.a==='wechsel'?.8:1.1):-dt*.3)));
  if(A.k>=1&&A.a==='wechsel'&&!A.teil){A.teil=1;A.wann=A.t;A.k=0;A.umschalt=true}else if(A.k>=1)fertig(G,true);else if(A.t>=A.frist)fertig(G,false)}
@@ -198,7 +200,7 @@ function weiter(){haelt=false;$('karte').hidden=true;Musik.wecke();Musik.spiele(
 function schluss(){stelle('album');const ziel=G.ende==='ziel';gang++;Musik.eile(1);ziel?fx.sieg():fx.aus();Musik.spiele(ziel?'oma':'stille');rand();ruf('');
   const b=bilder.filter(x=>x.alle).concat(bilder.filter(x=>!x.alle)).slice(0,8),f=el('div','',{id:'fotos'});for(const x of b)f.append(el('img','',{src:x.u,alt:Ü('Familienfoto')}));
   const max=(k,min)=>{const m=Math.max(...G.P.map(p=>p[k])),l=G.P.filter(p=>p[k]===m);return m>=min&&l.length===1?l[0].i+1:0},fleiss=max('mit',3),stein=max('ruhe',1),t=[['h2',Ü(ziel?'Album voll!':'Sendeschluss')],['p',ziel?Ü(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.',G.fotos,G.punkte.toLocaleString(Sprache())):G.fotos?Ü(G.fotos===1?'1 Foto ist trotzdem was geworden. {1} Punkte.':'{0} Fotos sind trotzdem was geworden. {1} Punkte.',G.fotos,G.punkte.toLocaleString(Sprache())):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
-  if(b.length)t.push(f);if(ziel&&fleiss)t.push(['p',Ü('Fleißigstes Gesicht: Kissen {0}.',wer(fleiss-1))]);if(ziel&&stein)t.push(['p',Ü('Muss nicht spülen: Kissen {0}.',wer(stein-1))]);
+  if(b.length)t.push(f);if(b.length&&G.fotos>b.length)t.push(['p',Ü('Hier siehst du die {0} schönsten.',b.length)]);if(ziel){const k=`sofa-best-${G.o.n}-${lang?1:0}${frech?1:0}${probe?'p':''}`,alt=+lese(k,0);if(G.punkte>alt)merke(k,G.punkte);if(G.punkte>alt&&alt)t.push(['p',Ü('Neuer Rekord!')]);else if(alt)t.push(['p',Ü('Rekord: {0}',alt.toLocaleString(Sprache()))])}if(ziel&&fleiss)t.push(['p',Ü('Fleißigstes Gesicht: Kissen {0}.',wer(fleiss-1))]);if(ziel&&stein)t.push(['p',Ü('Muss nicht spülen: Kissen {0}.',wer(stein-1))]);
   karte(t,['Nochmal',()=>probe?start(true):V.an?start(false):suche()],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1])}
 /* ---------- Ton, Bildschirm anlassen, Tab gewechselt, Kamera weg ---------- */
 $('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;Musik.wecke();Musik.ton(ton);$('ton').setAttribute('aria-pressed',!!ton);try{sessionStorage.setItem('tonwahl',ton)}catch{}};try{if(sessionStorage.getItem('tonwahl')==='0'){ton=0;Musik.ton(0);$('ton').setAttribute('aria-pressed',false)}}catch{}

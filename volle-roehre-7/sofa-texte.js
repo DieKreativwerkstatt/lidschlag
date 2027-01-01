@@ -126,5 +126,7 @@ for(const[d,...u]of[
 ["Lang","Long","Long","Lang","Długo","Lung","Lungo","Largo","Longo"],
 ["Gemütlich","Easy going","Tranquille","Rustig","Spokojnie","Pe îndelete","Con calma","Tranquilo","Com calma"],
 ["Frech","Cheeky","Culotté","Brutaal","Zuchwale","Obraznic","Sfacciato","Descarado","Atrevido"],
-["Gut! Noch kurz halten.","Good! Hold it a moment longer.","Bien ! Tenez encore un instant.","Goed! Nog even volhouden.","Dobrze! Jeszcze chwilę.","Bine! Mai țineți puțin.","Bene! Tenete ancora un attimo.","¡Bien! Aguantad un poco más.","Boa! Aguentem mais um pouco."]
+["Gut! Noch kurz halten.","Good! Hold it a moment longer.","Bien ! Tenez encore un instant.","Goed! Nog even volhouden.","Dobrze! Jeszcze chwilę.","Bine! Mai țineți puțin.","Bene! Tenete ancora un attimo.","¡Bien! Aguantad un poco más.","Boa! Aguentem mais um pouco."],
+["Hier siehst du die {0} schönsten.", "Here are the {0} best ones.", "Voici les {0} plus belles.", "Hier zie je de {0} mooiste.", "Oto najładniejsze: {0}.", "Iată cele mai frumoase {0}.", "Ecco le {0} più belle.", "Aquí ves las {0} más bonitas.", "Aqui estão as {0} mais bonitas."],
+["Rekord: {0}", "Record: {0}", "Record : {0}", "Record: {0}", "Rekord: {0}", "Record: {0}", "Record: {0}", "Récord: {0}", "Recorde: {0}"]
 ])["en","fr","nl","pl","ro","it","es","pt"].forEach((l,i)=>{TEXTE[l][d]??=u[i]});

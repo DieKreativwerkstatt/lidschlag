@@ -99,7 +99,7 @@ async function oeffne(nr){
   if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('keine Kamera'),{name:'NotAllowedError'});
   const neu=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}}});
   if(nr!==runde){neu.getTracks().forEach(t=>t.stop());throw Object.assign(Error('abgebrochen'),{name:'AbortError'})}
-  strom=neu;video=document.getElementById('kamera');if(!/iPhone|iPad|iPod|Mac/.test(navigator.userAgent))video.style.opacity=0; // ganz unsichtbar spart außerhalb von Apple-Geräten viel Rechenzeit
+  strom=neu;neu.getVideoTracks()[0].onended=()=>{if(strom===neu){strom=null;Z.beiEnde?.()}};video=document.getElementById('kamera');if(!/iPhone|iPad|iPod|Mac/.test(navigator.userAgent))video.style.opacity=0; // ganz unsichtbar spart außerhalb von Apple-Geräten viel Rechenzeit
   video.srcObject=strom;await video.play();
 }
 function ruh(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null} // Kamera aus, Steuerung bleibt auf Gesicht

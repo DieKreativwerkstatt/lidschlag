@@ -184,7 +184,6 @@ const KAPITEL=[
   if(k.held.krall)await k.sag('','Auf der Brücke steht Frau Krall und gibt Leuten ihr Lächeln zurück. Sie irrt sich oft. Keiner beschwert sich.');
   await k.sag('Mina','Und du? Zurück auf die Halde? Oder kommst du mit nach Hause?');
   await k.sag('','Mina schaut dich an. Und du schaust zurück.');
-  await k.rang();
   k.szene('foto');k.musik('morgen');
   await k.sag('Oma Edda','Halt! Erst ein Foto. Alle hinstellen. Rost, der Auslöser ist kein Knochen.');
   const m=await k.foto(),bild=k.p.foto;
@@ -197,6 +196,7 @@ const KAPITEL=[
   await k.spiegel();
   k.szene('foto',{foto:bild});k.musik('morgen');
   await k.sag('Mina','Mach es gut. War ja nur ein Lidschlag.');
+  await k.rang();
   await k.abspann();
 }}];
 

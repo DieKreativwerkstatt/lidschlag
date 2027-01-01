@@ -23,6 +23,7 @@ jobs:
     environment: {name: github-pages}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
       - id: pruefung
         continue-on-error: true
         run: python3 pruefung/pruefen.py

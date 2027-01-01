@@ -41,7 +41,7 @@ button.haupt{background:var(--glut);color:#241333;font-size:27px}
 #leiste{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:4}
 #leiste button{min-height:44px;width:44px;padding:0;background:#170d22cc;box-shadow:none}
 #leiste svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3}
-#ton[aria-pressed=false]{opacity:.45}#ton{position:relative}#ton i,#leiste .note{display:none;position:absolute}#ton[data-art='2'] i{display:block;right:3px;bottom:2px;font:400 15px/1 "Jersey 15",monospace}#ton[data-art='1'] .note{display:block;width:9px;height:17px;right:3px;bottom:2px;stroke-width:1.7}
+#kamAus{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:8px;width:44px;min-height:44px;padding:0;z-index:4;color:var(--glut);background:#170d22cc;box-shadow:none}#kamAus svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3}#meldung button{display:inline-block;margin:4px 0 0}#ton[aria-pressed=false]{opacity:.45}#ton{position:relative}#ton i,#leiste .note{display:none;position:absolute}#ton[data-art='2'] i{display:block;right:3px;bottom:2px;font:400 15px/1 "Jersey 15",monospace}#ton[data-art='1'] .note{display:block;width:9px;height:17px;right:3px;bottom:2px;stroke-width:1.7}
 #kapitel{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#0b0712cc;font:400 clamp(46px,calc(13vw/var(--z,1)),74px)/1 "Jersey 15",monospace;padding:12px;z-index:3;pointer-events:none}
 #kapitel small{font:22px/1.2 VT323,monospace;color:var(--glut)}
 #auftrag{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:10px;align-items:center;background:#0b0712e0;padding:6px 10px 6px 6px;z-index:2}
@@ -138,6 +138,22 @@ body{background:var(--pflaume)}
 #spiel:not(:has(#titel[hidden])) #start{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 #spiel:not(:has(#titel[hidden])) #start>*{order:3;margin:0!important}#start>#worum{order:0!important;font-size:19px;line-height:1.02}#start>#worum+#sprachen{order:2!important}#start>#sprachen+p{order:1!important;font-size:16px;line-height:1}#start>#sprachen+p+.reihe{order:1!important}#start>#gemeinsam{order:1!important}
 #spiel:not(:has(#titel[hidden])) #start>.reihe:not(#sprachen){gap:6px}#spiel:not(:has(#titel[hidden])) #start>#sprachen+p+.reihe button,#gemeinsam button{font-size:17px;padding:8px 9px;min-height:44px}}
+/* Startseite: oben bleibt alles, wie es war. Darunter vier große Knöpfe, der Rest liegt hinter „Mehr Spielarten“ und dem Zahnrad */
+#zahn{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));width:44px;min-height:44px;padding:0;background:#170d22cc;box-shadow:none;z-index:4}#zahn svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:miter}#zahn[aria-expanded=true]{color:var(--glut)}#zahn.sel{outline:4px solid var(--creme);outline-offset:2px}
+#titel[hidden]~#zahn{display:none}#titel span{padding-left:60px}
+#mehrFach{display:flex;flex-direction:column;gap:10px}#spiel:not(:has(#titel[hidden])) #mehrFach:not(.auf){display:none}#spiel:has(#titel[hidden]) :is(#mehrAuf,#weiterKap),#spiel:not(:has(#titel[hidden])) #einst{display:none}
+#spiel:not(:has(#titel[hidden])) #start:has(#einstellungen:not([hidden]))>:not(#einstellungen,#meldung){display:none!important}#spiel:has(#titel[hidden]) #einstZu{display:none}
+#spiel:not(:has(#titel[hidden])) #start>#haupt,#spiel:not(:has(#titel[hidden])) #start>#gemeinsam{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}#spiel:not(:has(#titel[hidden])) :is(#haupt,#gemeinsam) button{font-size:clamp(18px,calc(4.6vw/var(--z,1)),20px);padding:8px 5px;min-height:52px;line-height:1}
+#spiel:not(:has(#titel[hidden])) :is(#neben,#mehr){display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}:is(#neben,#mehr) button{font-size:19px;padding:8px 6px;text-wrap:balance}#spiel:not(:has(#titel[hidden])) #neben button{background:#3a1c48}#weiterKap{grid-column:1/3}
+:is(#haupt,#gemeinsam) button{text-wrap:balance}#einstellungen{max-width:560px}#einstellungen>.reihe:not([hidden]){display:grid!important;grid-template-columns:repeat(3,1fr);width:100%}#einstellungen>.reihe button{font-size:19px;padding:8px 4px;text-wrap:balance}#einstellungen>#mienenwahl{grid-template-columns:1fr 1fr}:is(#einstZu,#voll2){width:100%}#kapitelwahl button{min-width:44px;flex:1;max-width:64px}
+@media(orientation:portrait) and (max-width:720px){#spiel:not(:has(#titel[hidden])) #start>#gemeinsam{margin-top:-2px}}
+/* Spielen mit Tasten: größeres Bild, neun gleich große Tasten. Auf kleinen und quer gehaltenen Handys bleibt alles, wie es war */
+@media(orientation:portrait) and (max-width:720px) and (min-height:701px){
+body:not(.frei) #spiel:has(#titel[hidden]) #bild{aspect-ratio:1/1.02;max-height:max(40%,min(56%,calc(100% - 428px - env(safe-area-inset-bottom,0px))))}body:not(.frei).weit #spiel:has(#titel[hidden]) #bild{aspect-ratio:4/3}}
+@media(orientation:portrait) and (max-width:720px) and (max-height:600px){body:not(.frei) #tv{width:88px}body:not(.frei) #signal{font-size:16px}}
+@media(orientation:portrait) and (max-width:720px) and (min-height:701px),(min-aspect-ratio:5/4) and (min-height:621px){body:not(.frei) #tasten{grid-template-columns:repeat(3,1fr)}body:not(.frei) #tasten button{font-size:18px!important;padding:4px 2px}}
+@media(min-aspect-ratio:5/4) and (min-height:621px){body:not(.frei) #spiel:has(#titel[hidden]) #bild{flex-basis:73%}body:not(.frei) #spiel:has(#titel[hidden]) #start{padding:14px}
+body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}body:not(.frei) #text{flex:0 1 auto;min-height:calc(24vh/var(--z,1))}body:not(.frei) #tv{width:100%}body:not(.frei) #tv canvas{width:min(100%,calc(30vh/var(--z,1)))}}
 #kapitel{container-type:size}
 #kapitel small{white-space:pre-line}
 #kapitel:has(canvas){padding:8px}
@@ -156,13 +172,14 @@ body{background:var(--pflaume)}
 <div id="bild"><canvas id="szene" width="256" height="192" role="img" aria-label="Szenenbild"></canvas>
 <h1 id="titel"><span aria-hidden="true">PLAY ▶ SP 0:06:07</span><b>Lidschlag</b><small>Volles Programm</small></h1>
 <div id="version">Version 7.0, 2026</div>
+<button id="kamAus" aria-label="Kamera aus" title="Kamera aus" hidden><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></button>
 <div id="pop" aria-hidden="true"></div><div id="kombo" hidden></div>
 <div id="marken"></div><div id="stufen" hidden></div><div id="uhr" hidden></div>
 <div id="kapitel" hidden></div>
 <div id="auftrag" hidden><canvas id="pose" width="56" height="56" aria-hidden="true"></canvas><div><b id="soll" aria-live="polite"></b><span class="balken"><i id="fort"></i></span></div></div>
 <div id="echt" hidden><canvas id="echtbild"></canvas><div id="deckel" hidden></div></div>
 <div id="weg" role="alert" hidden>Ich sehe dein Gesicht nicht. Rück ins Bild oder mach Licht an.</div>
-<div id="leiste"><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg><i aria-hidden="true">FX</i><svg class="note" viewBox="0 0 12 22" aria-hidden="true"><path d="M4 18.5q0 2.5 2 2.5t2-2.5L5.5 4Q5.500 1 7 1t1.500 3Q8 7 4 10T2 15q1 3 5 3t4-3.500-4-3-2 3 2 2"/></svg></button><button id="voll" aria-label="Vollbild" title="Vollbild (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="vor" aria-label="Überspringen bis zum nächsten Duell" title="Überspringen" hidden><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
+<button id="zahn" aria-label="Einstellungen" title="Einstellungen" aria-expanded="false" aria-controls="einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v3l2 1 3-2 2 3-2 2v3l2 2-2 3-3-1-2 1v3h-4v-3l-2-1-3 1-2-3 2-2V9L3 7l2-3 3 2 2-1z"/><path d="M10 10h4v4h-4z"/></svg></button><div id="leiste"><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg><i aria-hidden="true">FX</i><svg class="note" viewBox="0 0 12 22" aria-hidden="true"><path d="M4 18.5q0 2.5 2 2.5t2-2.5L5.5 4Q5.500 1 7 1t1.500 3Q8 7 4 10T2 15q1 3 5 3t4-3.500-4-3-2 3 2 2"/></svg></button><button id="voll" aria-label="Vollbild" title="Vollbild (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="vor" aria-label="Überspringen bis zum nächsten Duell" title="Überspringen" hidden><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
 </div>
 <section id="feld">
 <div id="oben"><div id="tv"><canvas id="ich" width="72" height="60" role="img" aria-label="Dein Gesicht im Fernseher"></canvas><div id="signal"><span>Signal</span><span class="balken"><i></i></span><span id="helfer" hidden></span></div><div id="punkte"></div></div>
@@ -173,19 +190,23 @@ body{background:var(--pflaume)}
 <p id="worum">Du bist ein alter Fernseher. Keine Arme, keine Beine, nur ein Gesicht. Gespielt wird mit deinem: böse gucken, freundlich gucken, nicht blinzeln.</p>
 <div id="sprachen" class="reihe" role="group" aria-label="Sprache"></div>
 <p class="klein" style="margin:0">Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen. <a id="hinLink" href="hinweise.html" style="color:#b4e6c6">Hinweise und Datenschutz</a> Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.</p>
-<div class="reihe"><button id="mitGesicht" class="haupt">Sofort loslegen</button><button id="mitStory">Geschichte spielen</button><button id="mitTasten">Mit Tasten spielen</button><button id="voll2" hidden>Vollbild</button><button id="link" hidden>Link kopieren</button></div>
+<div class="reihe" id="haupt"><button id="mitGesicht" class="haupt">Sofort loslegen</button><button id="mitStory">Geschichte spielen</button></div>
 <div class="reihe" id="gemeinsam"><button id="zuZweit">Zu zweit auf der Rolle</button><button id="aufsSofa">Alle aufs Sofa (3 bis 8)</button></div>
 <p id="meldung" role="status" hidden></p>
-<button id="ruhe" class="haken" aria-pressed="false">Ohne Wackeln und Blitze</button>
-<button id="mimik" class="haken" aria-pressed="false">Musik hört auf dein Gesicht</button>
+<div class="reihe" id="neben"><button id="mitTasten">Mit Tasten spielen</button><button id="mehrAuf" aria-expanded="false" aria-controls="mehrFach">Mehr Spielarten</button><button id="link" hidden>Link kopieren</button></div>
 <p id="vollhinweis" class="klein" style="margin:0" hidden>Für Vollbild: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.</p>
-<div class="reihe" id="mehr"></div>
-<p id="sehe" class="klein" hidden></p>
+<div id="mehrFach"><div class="reihe" id="mehr"></div>
 <div class="reihe" id="kapitelwahl"></div>
 <p id="erfolge" class="klein"></p>
 <p id="arten" class="klein">Eine Minute: kurz und knackig. Dauerglotzen: bis das Bild weg ist. Tagesglotzen: jeden Tag neu, für alle gleich.</p>
+</div>
+<p id="sehe" class="klein" hidden></p>
 <button id="einst" class="haken" aria-pressed="false">Einstellungen zeigen</button>
 <div id="einstellungen" hidden>
+<button id="einstZu" class="haupt">Fertig</button>
+<button id="ruhe" class="haken" aria-pressed="false">Ohne Wackeln und Blitze</button>
+<button id="mimik" class="haken" aria-pressed="false">Musik hört auf dein Gesicht</button>
+<button id="voll2" hidden>Vollbild</button>
 <div class="reihe" id="klang" role="group" aria-label="Welche Musik"><button data-k="synth">Synthesizer</button><button data-k="beides">Beides</button><button data-k="akustik">Akustik</button></div>
 <p class="klein" style="margin:0">Akustik lädt beim ersten Mal rund 3 MB je Stück.</p>
 <label class="regler" for="lautM"><span>Musik</span><output id="wertM"></output><input id="lautM" type="range" min="0" max="100" step="5"></label>
@@ -206,7 +227,7 @@ body{background:var(--pflaume)}
 <video id="wachfilm" playsinline muted aria-hidden="true"></video>
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
-<script src="sprachen.js?v=32bc8d89" integrity="sha256-MryNiTOHmFUZFZFRrmFCUTPEQFDnKDSpoqPy9Cajx8g="></script>
+<script src="sprachen.js?v=92257c07" integrity="sha256-kiV8B/xhV6fRzv9L6pvDnTBVzetYEmQ1tHtAYrTEUNM="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
 <script src="bilder.js?v=bc570303" integrity="sha256-vFcDAxnq4b50uLENY20criYkjE7wG7H9XRcUVIS5rKU="></script>
 <script src="musik.js?v=9802344a" integrity="sha256-mAI0SgP1Vpsq3EJIZltr23vVVJrg89lfX0Za2cGQDl0="></script>
@@ -214,14 +235,14 @@ body{background:var(--pflaume)}
 <script src="echt.js?v=ee5b3698" integrity="sha256-7ls2mGJehUJ2K0fmOKuQ9JZzAHdC6doWNQJCNrqRb0A="></script>
 <script src="lader.js?v=8a633595" integrity="sha256-imM1lbDy1Xf7GKcyna6tA0NV+of5mje5NN5lpLl8uHw="></script>
 <script src="helfer.js?v=3247feb4" integrity="sha256-Mkf+tPkw1UEUUpDVnD80HcXJOQDnnHjB6KxO7GOH2Bg="></script>
-<script src="gesicht.js?v=86752707" integrity="sha256-hnUnBzF6b0UUGB3kn+GnNPPl5SbDH3hpfQViYswS0rU="></script>
-<script src="geschichte.js?v=a8cef60d" integrity="sha256-qM72DY4PEgUfMYa+l8qS/WUe9UjfIP4qu1KkE6Daxk4="></script>
-<script src="hinweise.js?v=191115b7" integrity="sha256-GREVty6A4o74WyEpK3y/4tOU3OpJWVTQ5VRpiodBJ6o="></script>
+<script src="gesicht.js?v=d69becc3" integrity="sha256-1pvsw0aA+J/lwqmrDgMyWqelBb/KGHYwqaxNgv2duj8="></script>
+<script src="geschichte.js?v=f7b7a32a" integrity="sha256-97ejKvomDMBzqakf1+qesWxvC7BNDqbvmemZ5sGczdc="></script>
+<script src="hinweise.js?v=d6df2828" integrity="sha256-1t8oKAL31sUU5SAWqCARUrqt4ZCtkXXFy30E6EdBnE0="></script>
 <script src="name-texte.js?v=1d67573d" integrity="sha256-HWdXPceudbBYb/snmatBKyy0md6n7CCtPnlt7cNn9wg="></script>
 <script src="name.js?v=732813c9" integrity="sha256-cygTyQEFaV9HUuq5Grlv2fob9Ckd/v5YXWmuCKAei08="></script>
 <script src="nachtlicht-texte.js?v=f89c12bf" integrity="sha256-+JwSv14JXDPoDZVePf29Etqf68AbKsyHrOMrdj1Nqng="></script>
 <script src="nachtlicht.js?v=023e79e0" integrity="sha256-Aj554He8vJ98nGa55M3AWxKFI4A0bkPzcWVbzd5KazI="></script>
-<script src="spiel.js?v=b9278287" integrity="sha256-uSeCh+nGJ62zoGruHSykSoZR7Z39JGD2uB6vVDUV+3Y="></script>
-<script src="start.js?v=f2f27318" integrity="sha256-8vJzGLsA42UuDuxAHyv1ZxhwjIPh3ustTI6ZYDE3bYw="></script>
+<script src="spiel.js?v=326987f4" integrity="sha256-MmmH9MYl4kY0KoHHnip35lwvZpTUMHVsNuy+VhZb7FA="></script>
+<script src="start.js?v=6e3fbf77" integrity="sha256-bj+/d0Xr02HjmeRhc76mbDOZnySL/NR64tcjK1guZYs="></script>
 </body>
 </html>
