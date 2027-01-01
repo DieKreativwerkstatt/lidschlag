@@ -78,7 +78,7 @@ const KAPITEL=[
   await k.sag('Argus 7','OBJEKT: FERNSEHER. STATUS: SCHAUT ZURÜCK. DAS IST NICHT VORGESEHEN.');
   await k.duell({name:'Argus 7',musik:'kampf',schritte:[
    ['blinzeln','Mina: Nur blinzeln, wenn seine Klappe zugeht!',{n:2}],
-   ['parade','BITTE FOLGEN SIE DEM LICHT.',{n:3,m:['links','rechts'],tempo:1.6}],
+   ['parade','Mina: Er will, dass du dem Licht folgst. Schau weg davon!',{n:3,m:['links','rechts'],tempo:1.6}],
    ['parade','BLENDUNG WIRD ERHÖHT.',{n:3,m:['links+zu','rechts+zu','staunen'],tempo:2.1}],
    ['starr',5,'NUR EIN KLEINES BISSCHEN BLINZELN. KEINER SIEHT ES.'],
    ['kraft','OBJEKT LEISTET WIDERSTAND.',{m:['boese','staunen']}]
@@ -146,6 +146,7 @@ const KAPITEL=[
    ['spucken','Die Dicken da! Spuck sie ab!',{n:4}],
    ['parade','Sie kommen zurück! Schneller!',{n:4,m:['links','rechts'],tempo:1.15}]
   ]});
+  k.p.fort=1;
   await k.sag('','Der Schwarm steigt durch den Schacht nach oben und ist fort. Ein paar Motten bleiben auf der Antenne sitzen.');
   await k.sag('Mina','Noch zehn Stufen. Hast du Angst? Ich hab ein bisschen.');
   const w=await k.wahl('Mina wartet.','Ein bisschen schon','Mit dir nicht');
@@ -175,7 +176,7 @@ const KAPITEL=[
   else if(e===0){k.held.ende='bruch';k.p.bruch=1;k.p.traene=0;k.fx('aus');await k.warte(1.5);await k.sag('','Ein Riss läuft durch die Linse. Dann noch einer. Zehntausend Blicke wollen gleichzeitig hinaus.');await k.sag('Mina','Mach die Augen zu! Mach sie zu, bis es vorbei ist!')}
   else{k.held.ende='schlaf';k.p.gut=1;k.p.traene=0;await k.sag('Das Auge','Oh. So ist das also.');await k.sag('Das Auge','Zeig mir noch, wie man schläft.');await k.sag('Mina','Mach die Augen zu. Es macht es dir nach.')}
   await k.schlaf(9);
-  k.szene('morgen',{bruch:e===0});k.musik('morgen');
+  k.szene('morgen',{bruch:e===0,offen:e===2});k.musik('morgen');
   await k.warte(2.5);
   if(e===2){await k.sag('','Das Auge bleibt offen. Aber es sucht nichts mehr. Es schaut der Sonne zu, wie alle anderen auch.');await k.sag('Oma Edda','Es zählt gar nicht mehr. Es guckt nur.');await k.sag('Mina','Das können wir ihm ja beibringen. Darin sind wir gut.')}
   else if(e===0){await k.sag('','Es regnet Blicke. Sie fallen auf die Dächer, in den Fluss, in offene Fenster. Jeder sucht nach seinem Gesicht.');await k.sag('Oma Edda','Das gibt ein Durcheinander. Bis Weihnachten schauen die Leute noch mit fremden Augen.');await k.sag('Mina','Besser als gar nicht.')}
@@ -183,6 +184,7 @@ const KAPITEL=[
   if(k.held.krall)await k.sag('','Auf der Brücke steht Frau Krall und gibt Leuten ihr Lächeln zurück. Sie irrt sich oft. Keiner beschwert sich.');
   await k.sag('Mina','Und du? Zurück auf die Halde? Oder kommst du mit nach Hause?');
   await k.sag('','Mina schaut dich an. Und du schaust zurück.');
+  await k.rang();
   k.szene('foto');k.musik('morgen');
   await k.sag('Oma Edda','Halt! Erst ein Foto. Alle hinstellen. Rost, der Auslöser ist kein Knochen.');
   const m=await k.foto(),bild=k.p.foto;
@@ -200,6 +202,9 @@ const KAPITEL=[
 
 /* Womit Mina das Einmessen begleitet: Miene und Aufforderung */
 /* Zum Beibringen, falls eine Miene nicht gleich klappt */
+/* Wer mit „Sofort loslegen“ kommt, erfährt nach Rost, worum es geht */
+const ANFANG=async k=>{k.szene('halde',{an:1,mina:1});k.musik('titel');
+  for(const s of['Weißt du, hier schaut keiner mehr keinen an. Seit die Iris AG die Lampen aufgehängt hat.','Siehst du das Auge auf dem Schlot? Das saugt die Blicke ein. Damit heizen die.','Meine Oma guckt durch mich durch wie durch ein Fenster. Ich will, dass sie mich wieder sieht.','Du bist der Einzige, der noch schauen kann. Also kommst du mit.'])await k.sag('Mina',s)};
 const TIPPS={
  boese:['Zieh die Augenbrauen runter und zusammen, als ob dich die Sonne blendet.','Kneif die Augen ein bisschen zu und press die Lippen zusammen.','Stell dir vor, jemand klaut dir gerade dein Eis.'],
  freundlich:['Zieh beide Mundwinkel hoch. Zähne zeigen ist erlaubt.','Sag mal ganz lang „Spaghettiii“.'],

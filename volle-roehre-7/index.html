@@ -125,6 +125,8 @@ body{background:var(--pflaume)}
 #version{left:calc(10px + env(safe-area-inset-left,0px))}#titel{margin-top:env(safe-area-inset-top,0px)}
 @media(orientation:portrait){#feld{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 @media(orientation:landscape){#feld{padding-right:calc(14px + env(safe-area-inset-right,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}#auftrag{margin-left:env(safe-area-inset-left,0px)}}
+/* Halde und Gedankenkarte zeigen im Hochformat das ganze Bild, sonst fehlt das Auge auf dem Schlot */
+@media(orientation:portrait) and (max-width:720px){.frei.weit #bild{aspect-ratio:4/3}}
 /* Kleine Handys: Pixelkopf und Text immer ganz zeigen */
 @media(orientation:portrait) and (max-width:720px){.frei #bild{max-height:max(42%,min(56%,calc(100% - 384px)))}}
 @media(orientation:portrait) and (max-height:600px){.frei #tv{grid-template-columns:minmax(0,150px) 1fr!important}}
@@ -206,20 +208,20 @@ body{background:var(--pflaume)}
 </main>
 <script src="sprachen.js?v=32bc8d89" integrity="sha256-MryNiTOHmFUZFZFRrmFCUTPEQFDnKDSpoqPy9Cajx8g="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="bilder.js?v=eac896be" integrity="sha256-6siWvgvqQgfnLo/f/jgwCQmIN4Kj1KGYGmnUcjStU2A="></script>
+<script src="bilder.js?v=bc570303" integrity="sha256-vFcDAxnq4b50uLENY20criYkjE7wG7H9XRcUVIS5rKU="></script>
 <script src="musik.js?v=9802344a" integrity="sha256-mAI0SgP1Vpsq3EJIZltr23vVVJrg89lfX0Za2cGQDl0="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
 <script src="echt.js?v=ee5b3698" integrity="sha256-7ls2mGJehUJ2K0fmOKuQ9JZzAHdC6doWNQJCNrqRb0A="></script>
 <script src="lader.js?v=8a633595" integrity="sha256-imM1lbDy1Xf7GKcyna6tA0NV+of5mje5NN5lpLl8uHw="></script>
 <script src="helfer.js?v=3247feb4" integrity="sha256-Mkf+tPkw1UEUUpDVnD80HcXJOQDnnHjB6KxO7GOH2Bg="></script>
 <script src="gesicht.js?v=86752707" integrity="sha256-hnUnBzF6b0UUGB3kn+GnNPPl5SbDH3hpfQViYswS0rU="></script>
-<script src="geschichte.js?v=289204aa" integrity="sha256-KJIEqoh3RiRlBJgw0UGVhwj0EKczyUlmyQv0oYLqj3A="></script>
+<script src="geschichte.js?v=a8cef60d" integrity="sha256-qM72DY4PEgUfMYa+l8qS/WUe9UjfIP4qu1KkE6Daxk4="></script>
 <script src="hinweise.js?v=191115b7" integrity="sha256-GREVty6A4o74WyEpK3y/4tOU3OpJWVTQ5VRpiodBJ6o="></script>
-<script src="name-texte.js?v=ed30de4e" integrity="sha256-7TDeTknHi9vC1RuNPlFSHI8VojAfYXlNmeG08IVZit8="></script>
-<script src="name.js?v=da0e7b09" integrity="sha256-2g57CaXg0K3wNYpQgycuEWeDTzdvfj89PQHpNwSnrNc="></script>
+<script src="name-texte.js?v=1d67573d" integrity="sha256-HWdXPceudbBYb/snmatBKyy0md6n7CCtPnlt7cNn9wg="></script>
+<script src="name.js?v=732813c9" integrity="sha256-cygTyQEFaV9HUuq5Grlv2fob9Ckd/v5YXWmuCKAei08="></script>
 <script src="nachtlicht-texte.js?v=f89c12bf" integrity="sha256-+JwSv14JXDPoDZVePf29Etqf68AbKsyHrOMrdj1Nqng="></script>
 <script src="nachtlicht.js?v=023e79e0" integrity="sha256-Aj554He8vJ98nGa55M3AWxKFI4A0bkPzcWVbzd5KazI="></script>
-<script src="spiel.js?v=1f41567e" integrity="sha256-H0FWfsW48KQL0bw+I1+MwcVuuEVVvsRb4cyRFc28EyM="></script>
+<script src="spiel.js?v=b9278287" integrity="sha256-uSeCh+nGJ62zoGruHSykSoZR7Z39JGD2uB6vVDUV+3Y="></script>
 <script src="start.js?v=f2f27318" integrity="sha256-8vJzGLsA42UuDuxAHyv1ZxhwjIPh3ustTI6ZYDE3bYw="></script>
 </body>
 </html>

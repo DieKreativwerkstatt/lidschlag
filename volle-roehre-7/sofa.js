@@ -20,7 +20,7 @@ function melde(G,i,F){const p=G.P[i],A=G.auf;if(!p)return;p.weg=0;Object.assign(
  p.ernst=['freundlich','boese','staunen','mund'].every(w=>p.W[w]<.5)}
 const da=G=>G.P.filter(p=>p.weg<WEG);
 const zeigt=(G,p,w)=>p.weg<WEG&&G.uhr-(p.zeit[w]??-9)<Math.max(MERKE,2.2/G.o.rate);
-const quote=k=>k<2?k:Math.max(2,Math.ceil(k*.65));
+const quote=k=>k<2?k:Math.max(2,Math.ceil(k*.6));
 /* Wer eine Miene zweimal nicht hinbekommt (oder wessen Gesicht das Auge schlecht liest), zählt bei ihr nicht mehr mit. Die Hälfte muss es aber immer schaffen */
 const noetig=(G,l,w)=>{const k=l.filter(p=>!(p.schw[w]>1)||zeigt(G,p,w)).length;return Math.min(quote(l.length),Math.max(Math.ceil(l.length/2),quote(k)))};
 const soll=A=>A.a==='kuh'?'mund':A.a==='schluss'?'freundlich':A.a==='wechsel'?A.w[A.teil]:A.a==='tennis'?A.seite:A.a;
@@ -55,7 +55,7 @@ function fertig(G,gut){const A=G.auf;A.fertig=G.uhr;A.gut=gut;const l=da(G);
  if([...POSE,'kuh','schluss'].includes(A.a)){const w=soll(A);for(const p of l){const s=A.spitze[p.i][w]||0;if(zeigt(G,p,w))p.schw[w]=0;else if(s>.18&&s<.6)p.sw[w]=Math.max(.24,s*.8);else p.schw[w]=(p.schw[w]||0)+1}}
  if(gut){const mit=l.filter(p=>passt(G,p));A.alle=mit.length===G.P.length;for(const p of mit)p.mit++;if(A.a==='ernst')G.P[A.wer].ruhe++;
   G.fotos++;G.serie++;A.wert=100+Math.max(0,Math.round((1-A.t/A.frist)*10))*5+(A.alle?50:0)+Math.min(5,G.serie-1)*10;G.punkte+=A.wert;G.strom=Math.min(100,G.strom+8);G.blitz=1}
- else{G.fehl++;G.serie=0;G.strom=Math.max(0,G.strom-(G.o.frech?26:20));G.wackel=.5}}
+ else{G.fehl++;G.serie=0;G.strom=Math.max(0,G.strom-(G.o.frech?26:20)*(G.o.dauer>100?.65:1));G.wackel=.5}}
 function schritt(G,dt){if(G.ende)return;G.uhr+=dt;G.blitz=Math.max(0,G.blitz-dt*2.5);G.wackel=Math.max(0,G.wackel-dt);for(const p of G.P)p.weg+=dt;bots(G);gespielt(G,dt);
  const l=da(G);G.pause=!l.length;if(G.pause||G.uhr<G.o.vor)return;G.t+=dt;
  const A=G.auf;if(!A||A.fertig&&G.uhr-A.fertig>1.3){if(A?.a==='schluss')return void(G.ende='ziel');if(G.strom<=0)return void(G.ende='aus');auftrag(G);return}
@@ -98,7 +98,7 @@ function mensch(i){const p=G.P[i],q=plaetze[i];if(!p||!q)return;const f=F[i]||(F
   if(V.modus!=='kamera'&&(uhr+i*1.3)%4<.13)f.lidL=f.lidR=1;
   const ok=A&&!A.fertig&&Sofa.passt(G,p),dran=A&&!A.fertig&&(A.wer===i||A.a==='welle'&&Sofa.licht(A)===i),y=q.y+(ruhe?0:Math.sin(uhr*2+i)*.8)-(ok&&!ruhe?2:0),r=A&&!A.fertig&&A.a==='halb'?(Sofa.halbe(G,A,p)==='boese'?'#f0443c':'#fbd28a'):FARBE[i%8];
   P(g,lin(g,0,y+q.h*.6,0,y+q.h+30,FARBE[i%8],'#241333'),[q.x-q.w*.22,y+q.h*.8,q.x+q.w*.22,y+q.h*.8,q.x+q.w*.56,y+q.h+26,q.x-q.w*.56,y+q.h+26]);
-  if(dran){glow(g,q.x,y+q.h/2,q.w*1.05,'#fbd28a',.9);P(g,'#fbd28a',[q.x-5,y-9,q.x+5,y-9,q.x,y-3])}
+  if(dran){glow(g,q.x,y+q.h/2,q.w*1.05,'#fbd28a',.9);P(g,'#fbd28a',[q.x-5,y-9,q.x+5,y-9,q.x,y-3]);if(A.a==='anders'||A.a==='ernst')vorbild(A.a==='anders'?'staunen':'ernst',y<112?q.x+q.w*.68:q.x,y<112?y+2:y-19,y<112?8:9)} // das Vorbild steht über dem, der dran ist
   E(g,ok?'#9fd53a':dran?'#fbd28a':r,q.x,y+q.h/2,q.w/2+2.5,q.h/2+2.5);g.save();g.beginPath();g.ellipse(q.x,y+q.h/2,q.w/2,q.h/2,0,0,7);g.clip();g.translate(q.x-q.w/2,y);Bilder.gesicht(g,q.w,q.h,f,uhr,100,weg,true);g.restore()}
 function zimmer(){R(g,lin(g,0,0,0,150,'#241333','#5a2a5a','#3a1c48'),0,0,256,150);for(let x=6;x<256;x+=20)for(let y=6;y<140;y+=20)E(g,'#83395f',x+(y/20%2|0)*10,y,1.6);R(g,lin(g,0,140,0,192,'#7a4a3a','#170d22'),0,140,256,52)}
 function male(rein){const t=uhr,n=G.o.n,A=zustand==='spiel'?G.auf:null,eins=n<=4;g.save();if(G.wackel>0&&!ruhe)g.translate(Math.sin(t*60)*G.wackel*4,0);zimmer();
@@ -141,25 +141,26 @@ function stelle(z){zustand=z;haelt=false;$('halt').hidden=z!=='spiel';$('alles')
 addEventListener('resize',()=>$('alles').classList.toggle('eng',innerWidth-Math.min(innerWidth,innerHeight*4/3)<240));
 function laenge(){const r=el('div','',{class:'reihe klein'});for(const[t,k,v]of[['Kurz','lang',0],['Lang','lang',1],['Gemütlich','frech',0],['Frech','frech',1]]){const b=el('button',Ü(t),{class:'leise'}),z=()=>b.setAttribute('aria-pressed',(k==='lang'?lang:frech)==!!v);z();b.z=z;b.onclick=()=>{if(k==='lang')lang=!!v;else frech=!!v;merke('sofa-'+k,v||'');for(const x of r.children)x.z()};r.append(b)}return r}
 function titel(){gang++;stelle('titel');Viele.stopp();V.modus='';lass();rand();ruf('');Musik.eile(1);Musik.spiele('titel');
-  karte([['h1',Ü('Das ganze Sofa')],['h2',Ü('3 bis 8 Leute, eine Kamera')],['p',Ü('Das Auge möchte ein Familienfoto. Macht alle, was die Stimmen im Fernseher sagen. Die Mehrheit zählt, keiner muss perfekt sein.')]],['Los, alle aufs Sofa',()=>suche()],['Probieren ohne Kamera',probieren,1],['Zum Spiel',()=>location.href='./',1])
+  karte([['h1',Ü('Das ganze Sofa')],['h2',Ü('3 bis 8 Leute, eine Kamera')],['p',Ü('Das Auge möchte ein Familienfoto. Macht alle, was auf dem Bildschirm steht. Die Mehrheit zählt, keiner muss perfekt sein.')]],['Los, alle aufs Sofa',()=>suche()],['Probieren ohne Kamera',probieren,1],['Zum Spiel',()=>location.href='./',1])
   .append(laenge(),wackelfrei(),el('small',Ü('Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert.')),el('small',Ü('Achtung: Bildrauschen und Flackern. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen.')),el('small',Ü('Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.')),el('a',Ü('Hinweise und Datenschutz'),{href:'hinweise.html'}))}
 /* Vorbereitung: Kamera, dann füllen sich die Kissen */
 async function suche(){
   const ich=++gang,p=el('p',Ü('Einen Moment.'));stelle('laden');probe=false;Musik.wecke();wach();karte([['h2',Ü('Kamera startet')],p],['Zurück',titel,1]);
   try{await Viele.kamera();if(ich!==gang)return;await Viele.lade(k=>p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(k*100)));if(ich!==gang)return}catch(e){if(ich===gang)panne(e);return}
   bereite()}
-function panne(e){gang++;Viele.stopp();V.modus='';stelle('panne');rand();const n=e?.name;karte([['h2',Ü('Das hat nicht geklappt')],['p',Ü(n==='NotAllowedError'||n==='SecurityError'?'Die Kamera ist nicht erlaubt. Erlaubt sie im Browser und versucht es noch mal.':n==='NotFoundError'||n==='OverconstrainedError'?'Hier ist keine Kamera zu finden.':n==='NotReadableError'||n==='AbortError'?'Die Kamera ist gerade woanders beschäftigt. Schließt andere Programme mit Kamera.':'Kamera oder Gesichtserkennung lassen sich nicht starten.')]],['Noch mal',()=>suche()],['Zurück',titel,1])}
-let vor,anzahl,los,knopf,gezeigt='';
+function panne(e){gang++;Viele.stopp();V.modus='';stelle('panne');rand();const n=e?.name;karte([['h2',Ü('Das hat nicht geklappt')],['p',Ü(n==='NotAllowedError'||n==='SecurityError'?'Die Kamera ist nicht erlaubt. Erlaubt sie im Browser und versucht es noch mal.':n==='NotFoundError'||n==='OverconstrainedError'?'Hier ist keine Kamera zu finden.':n==='NotReadableError'||n==='AbortError'?'Die Kamera ist gerade woanders beschäftigt. Schließt andere Programme mit Kamera.':'Kamera oder Gesichtserkennung lassen sich nicht starten.')]],['Noch mal',()=>suche()],['Probieren ohne Kamera',probieren,1],['Zurück',titel,1])}
+let vor,anzahl,los,knopf,gezeigt='',gleich=0,gleichN=0,viele=-99; // gleich: So lange haben alle Zeit, sich nach dem Tippen wieder hinzusetzen
 /* Spitznamen für die Kissen liegen auf den Plätzen 2 bis 9, damit der Name aus der Geschichte bleibt */
 const AB=2,kissen=i=>Name.mit(String(i+1),AB+i);
 function bereite(){gang++;stelle('suche');V.modus='kamera';hinweis=gezeigt=alt='';Musik.spiele('oma');$('karte').hidden=true;G=Sofa.neu({n:0,bot:'echt'});F=[];setzeHin(0);
   vor=el('canvas','',{id:'vor',role:'img','aria-label':Ü('Vorschau zum Ausrichten')});vor.width=320;vor.height=180;anzahl=el('h2',Ü('Das Auge sucht …'));
-  los=el('button',Ü('Alle da? Los!'),{onclick:einrichten});knopf=el('button',Ü('Kamera wechseln'),{class:'leise',onclick:kamerawechsel});los.disabled=true;
+  los=el('button',Ü('Alle da? Los!'),{onclick:()=>{if(gleich)einrichten();else{gleich=uhr+6;gleichN=0}}});gleich=0;viele=-99;knopf=el('button',Ü('Kamera wechseln'),{class:'leise',onclick:kamerawechsel});los.disabled=true;
   rand(anzahl,los,el('button',Ü('Eure Namen'),{class:'leise',onclick:()=>{const n=V.P.length;if(n)Name.oeffne({ab:AB,plaetze:Array.from({length:n},(_,i)=>Ü('Kissen {0}',i+1))})}}),vor,knopf,el('p',Ü('Handy quer aufs Stativ, 2 bis 3 m weg, Licht an.')),el('small',Ü('Mit der Rückkamera das Bild auf den Fernseher spiegeln.')),el('small',Ü('Ein Bild an der Wand hat auch ein Kissen? Nummer antippen, dann fliegt es raus.')),el('button',Ü('Zurück'),{class:'leise',onclick:titel}))}
 async function kamerawechsel(){const ich=gang;knopf.disabled=true;hinweis='';try{if(await Viele.wechsel()==='eine')hinweis=Ü('Dieses Gerät hat nur eine Kamera.')}catch{if(ich!==gang)return;try{V.seite=V.seite==='user'?'environment':'user';await Viele.kamera();hinweis=Ü('Die andere Kamera will nicht.')}catch(e){if(ich===gang)panne(e);return}}if(ich===gang)knopf.disabled=false}
 function suchbild(){const n=V.P.length,k=n+'|'+V.reihen;if(k!==gezeigt){if(n>G.o.n)fx.gut();gezeigt=k;G.o.n=n;setzeHin(n,V.reihen)}
   G.P=V.P.map((p,i)=>({i,W:p.F,weg:p.weg,zeit:{},schw:{},sw:{}}));if(uhr>vorT){vorT=uhr+.08;const v=$('kamera'),h=v.videoHeight>v.videoWidth;if(h!==(vor.height>vor.width)){vor.width=h?180:320;vor.height=h?320:180}Viele.vorschau(vor.getContext('2d'))}
-  setze(anzahl,n?Ü(n===1?'1 Gesicht gefunden':'{0} Gesichter gefunden',n):Ü('Das Auge sucht …'));los.disabled=n<2;
+  setze(anzahl,n?Ü(n===1?'1 Gesicht gefunden':'{0} Gesichter gefunden',n):Ü('Das Auge sucht …'));if(n>1)viele=uhr;los.disabled=!gleich&&uhr-viele>8;
+  if(gleich){if(n!==gleichN){gleichN=n;gleich=Math.max(gleich,uhr+3)}const r=Math.ceil(gleich-uhr);setze(los,Ü('Setzt euch! Los in {0}',Math.max(1,r)));if(r<=0&&n>1)return einrichten();if(uhr-gleich>12){gleich=0;setze(los,Ü('Alle da? Los!'))}}
   ruf(Ü('Wer sitzt da?'),hinweis||Ü(V.pannen>4?'Die Erkennung stolpert. Ladet die Seite neu.':V.hell<60?'Es ist ziemlich dunkel. Licht an!':n===1?'Einer allein ist kein Familienfoto.':n?'Fehlt jemand? Näher rücken und zur Kamera schauen.':'Alle hinsetzen und zur Kamera schauen.'))}
 /* Einrichten: eine Miene nach der anderen, wie bei „Zu zweit“. Die Zeit läuft erst, wenn eine Person wirklich mitmacht, jede bekommt ihren eigenen Haken */
 const SCHRITTE=[['ruhig','Guckt ganz normal.'],['freundlich','Lächelt, als gäbe es Kuchen.'],['boese','Guckt böse. Richtig böse.'],['staunen','Brauen hoch, als käme eine Kuh geflogen.']];
@@ -196,11 +197,11 @@ function pause(){if(zustand!=='spiel'||haelt)return;haelt=true;TAST.forEach(t=>m
 function weiter(){haelt=false;$('karte').hidden=true;Musik.wecke();Musik.spiele('knister');wach()}
 function schluss(){stelle('album');const ziel=G.ende==='ziel';gang++;Musik.eile(1);ziel?fx.sieg():fx.aus();Musik.spiele(ziel?'oma':'stille');rand();ruf('');
   const b=bilder.filter(x=>x.alle).concat(bilder.filter(x=>!x.alle)).slice(0,8),f=el('div','',{id:'fotos'});for(const x of b)f.append(el('img','',{src:x.u,alt:Ü('Familienfoto')}));
-  const max=(k,min)=>{const m=Math.max(...G.P.map(p=>p[k])),l=G.P.filter(p=>p[k]===m);return m>=min&&l.length===1?l[0].i+1:0},fleiss=max('mit',3),stein=max('ruhe',1),t=[['h2',Ü(ziel?'Album voll!':'Sendeschluss')],['p',ziel?Ü(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.',G.fotos,G.punkte.toLocaleString(Sprache())):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
+  const max=(k,min)=>{const m=Math.max(...G.P.map(p=>p[k])),l=G.P.filter(p=>p[k]===m);return m>=min&&l.length===1?l[0].i+1:0},fleiss=max('mit',3),stein=max('ruhe',1),t=[['h2',Ü(ziel?'Album voll!':'Sendeschluss')],['p',ziel?Ü(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.',G.fotos,G.punkte.toLocaleString(Sprache())):G.fotos?Ü(G.fotos===1?'1 Foto ist trotzdem was geworden. {1} Punkte.':'{0} Fotos sind trotzdem was geworden. {1} Punkte.',G.fotos,G.punkte.toLocaleString(Sprache())):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
   if(b.length)t.push(f);if(ziel&&fleiss)t.push(['p',Ü('Fleißigstes Gesicht: Kissen {0}.',wer(fleiss-1))]);if(ziel&&stein)t.push(['p',Ü('Muss nicht spülen: Kissen {0}.',wer(stein-1))]);
   karte(t,['Nochmal',()=>probe?start(true):V.an?start(false):suche()],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1])}
 /* ---------- Ton, Bildschirm anlassen, Tab gewechselt, Kamera weg ---------- */
-$('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;Musik.wecke();Musik.ton(ton);$('ton').setAttribute('aria-pressed',!!ton)};
+$('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;Musik.wecke();Musik.ton(ton);$('ton').setAttribute('aria-pressed',!!ton);try{sessionStorage.setItem('tonwahl',ton)}catch{}};try{if(sessionStorage.getItem('tonwahl')==='0'){ton=0;Musik.ton(0);$('ton').setAttribute('aria-pressed',false)}}catch{}
 {const z=k=>{const v=+lese(k,100);return v>=0&&v<=100?v/100:1};Musik.laut(z('lautM'),z('lautF'));const k=lese('klang','synth');Musik.klang(['beides','akustik'].includes(k)?k:'synth')}
 const wach=()=>Wach.an(),lass=()=>Wach.aus();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{if(zustand!=='titel')wach();if(V.an)$('kamera').play().catch(()=>{})}});

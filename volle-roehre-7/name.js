@@ -25,11 +25,11 @@ const duo=(a=0,b=1,w=0)=>von(a)&&von(b)?Math.max(spiele(a,{seite:-.5,wann:w}),sp
 const MORSE={'.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J','-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T','..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z'};
 const KURZ=.28,LANG=.75,PAUSE=1.1,WEG=2.2;
 /* lid: roher Wert 0 bis 1. Wie weit offen das Auge normal ist, lernt der Morser nebenher. Normales Blinzeln ist kürzer als KURZ und zählt nicht */
-function morser(){let zu=false,seit=0,z='',text='',offen=null;return{get text(){return text},get z(){return z},get zu(){return zu},stufe:t=>zu?t-seit>=WEG?3:t-seit>=LANG?2:t-seit>=KURZ?1:0:0,
+function morser(){let zu=false,seit=0,vorher=0,z='',text='',offen=null;return{get text(){return text},get z(){return z},get zu(){return zu},stufe:t=>zu?t-seit>=WEG?3:t-seit>=LANG?2:t-seit>=KURZ?1:0:0,
   takt(t,lid){offen=offen===null?Math.min(lid,.35):offen+(lid-offen)*(lid<offen?.3:zu?0:.01);const h=lid-offen,jetzt=zu?h>.2:h>.32;
-    if(jetzt!==zu){const d=t-seit;if(zu&&d>=KURZ){if(d>=WEG){if(z)z='';else text=text.slice(0,-1)}else if(z.length<4)z+=d<LANG?'.':'-'}zu=jetzt;seit=t}
+    if(jetzt!==zu){const d=t-seit;if(zu&&d>=KURZ){if(d>=WEG){if(z)z='';else text=text.slice(0,-1)}else if(z.length<4)z+=d<LANG?'.':'-'}const blinzler=zu&&d<KURZ;if(!zu)vorher=seit;zu=jetzt;seit=blinzler?vorher:t} // ein Blinzeln unterbricht die Buchstabenpause nicht
     else if(!zu&&z&&t-seit>PAUSE){if(text.length<12)text+=MORSE[z]||'';z=''}return text},
-  verloren(){zu=false;seit=1e9;z=''},wieder(t){seit=t}}}
+  verloren(){zu=false;seit=vorher=1e9;z=''},wieder(t){seit=t}}}
 /* ---------- Fenster ---------- */
 const el=(art,text,o={})=>{const e=document.createElement(art);if(text)e.textContent=text;for(const k in o)e.setAttribute(k,o[k]);return e};
 let feld=null,lauf=0,zurueck=null;
@@ -61,7 +61,7 @@ function oeffne({plaetze=[''],ab=0,auge=null,danach=()=>{}}={}){
     const aus=()=>{summ(0);if(an){an=false;auge.stopp()}};ab.onclick=()=>{aus();liste(i)};feld.onkeydown=e=>{if(e.key==='Escape')ab.click()};k.append(ab);feld.replaceChildren(h,p,k);ab.focus({preventScroll:true});
     try{an=true;await auge.start(x=>{if(ich===lauf)p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(x*100))})}catch(e){if(ich!==lauf)return;aus();h.textContent=Ü('Das hat nicht geklappt');p.textContent=Ü(e?.name==='NotAllowedError'||e?.name==='SecurityError'?'Die Kamera ist nicht erlaubt.':'Kamera oder Gesichtserkennung lassen sich nicht starten.');return}
     if(ich!==lauf){auge.stopp();return} // inzwischen zurückgegangen: Kamera sofort wieder aus
-    const M=morser(),t=el('div','',{id:'morsetext','aria-live':'polite'}),z=el('div','',{id:'morsezeichen','aria-hidden':'true'}),l=el('div','',{id:'morselicht','aria-hidden':'true'}),b=el('i'),blatt=el('div','',{id:'morseblatt'}),ok=el('button',Ü('Übernehmen'),{class:'haupt'});l.append(b);
+    const M=morser(),t=el('div','',{id:'morsetext','aria-live':'polite'}),z=el('div','',{id:'morsezeichen','aria-hidden':'true'}),l=el('div','',{id:'morselicht','aria-hidden':'true'}),b=el('i'),blatt=el('div','',{id:'morseblatt'}),ok=el('button',Ü('Übernehmen'),{class:'haupt'});ok.disabled=true;l.append(b);
     for(const[m,c]of Object.entries(MORSE).sort((a,b)=>a[1]<b[1]?-1:1)){const s=el('span');s.append(el('b',c),m.replace(/\./g,'·').replace(/-/g,'–'));blatt.append(s)}
     h.textContent=Ü('Morse deinen Namen');p.textContent=Ü('Augen kurz zu ist ein Punkt. Wird der Ton höher, ist es ein Strich. Bleiben sie ganz lange zu, wird gelöscht.');ok.onclick=()=>{setze(i,M.text.charAt(0)+M.text.slice(1).toLowerCase());aus();liste(i);spiele(i)};k.prepend(ok);feld.replaceChildren(h,t,z,l,p,k,blatt);
     let da=true;const t0=performance.now();(function takt(){if(ich!==lauf||!feld){aus();return}requestAnimationFrame(takt);const jetzt=(performance.now()-t0)/1000,v=document.hidden?null:auge.lid();
