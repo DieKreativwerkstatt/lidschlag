@@ -3,7 +3,7 @@
 const Film=(()=>{
   const N=22,W=256,H=448,Z=3,FELD=['boese','freundlich','staunen','mund','lidL','lidR','steer','nick'],B=Bilder,{R,P,E,L,glow}=B.T;
   /* Szene: [Titel, feste Werte für das Bild, was hier besonders zählt] */
-  const SZENEN={halde:['Halde 9',{an:1,mina:1}],tor:['Der Kettenhund',{ohneMarke:1}],bruecke:['Die Brücke',{hp:.5}],laterne:['Argus Sieben',{hp:.5}],stadt:['Vier Fenster',{nr:1,hell:[1,1,1,1]}],sender:['Radio Grauwasser',{hp:.5}],zelt:['Nur mit dem Blick',{herz:1,zwei:0}],kueche:['Oma Edda',{hp:.4}],nacht:['Augen zu und los',{fahrt:1},'zu'],rohr:['Ein Auge für den Mond',{klar:1},'eins'],treppe:['Der Schlot',{}],auge:['Das Auge',{hp:.5}]};
+  const SZENEN={halde:['Halde 9',{an:1,mina:1}],tor:['Der Kettenhund',{ohneMarke:1}],bruecke:['Die Brücke',{hp:.5}],bus:['Der letzte Bus',{fahrt:1,koepfe:[1,1,1,1],froh:1,kind:{w:'freundlich',da:1}}],laterne:['Argus Sieben',{hp:.5}],stadt:['Vier Fenster',{nr:1,hell:[1,1,1,1]}],sender:['Radio Grauwasser',{hp:.5}],zelt:['Nur mit dem Blick',{herz:1,zwei:0}],kueche:['Oma Edda',{hp:.4}],nacht:['Augen zu und los',{fahrt:1},'zu'],rohr:['Ein Auge für den Mond',{klar:1},'eins'],treppe:['Der Schlot',{}],auge:['Das Auge',{hp:.5}]};
   const hoechst=9;let clips={},puffer=[],wo='',takt=0,neu=false,spar=0,zaehl=0;
   const pack=l=>l.map(f=>FELD.map(k=>{const v=k==='steer'||k==='nick'?((f[k]||0)+1)/2:f[k]||0;return Math.round(Math.max(0,Math.min(1,v))*35).toString(36)}).join('')).join('');
   /* Kleine Mienen reichen auch hier: Ist der stärkste Moment einer Szene zart, zeigt der Film ihn deutlicher */

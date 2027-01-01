@@ -259,3 +259,8 @@ for(const[d,...u]of[
 ["Motive im Album: {0} von {1}.","Scenes in the album: {0} of {1}.","Scènes dans l'album : {0} sur {1}.","Taferelen in het album: {0} van {1}.","Motywy w albumie: {0} z {1}.","Scene în album: {0} din {1}.","Scene nell'album: {0} su {1}.","Escenas en el álbum: {0} de {1}.","Cenas no álbum: {0} de {1}."],
 ["Alle {0} Motive gesammelt! Das Auge weint ein bisschen.","All {0} scenes collected! The Eye is crying a little.","Les {0} scènes réunies ! L'Œil verse une petite larme.","Alle {0} taferelen verzameld! Het Oog huilt een beetje.","Wszystkie motywy zebrane: {0}! Oko trochę płacze.","Toate cele {0} scene adunate! Ochiul plânge puțin.","Tutte le {0} scene raccolte! L'Occhio piange un po'.","¡Las {0} escenas reunidas! El Ojo llora un poquito.","As {0} cenas reunidas! O Olho chora um bocadinho."]
 ])["en","fr","nl","pl","ro","it","es","pt"].forEach((l,i)=>{TEXTE[l][d]??=u[i]});
+/* 7.1: Lach-Momente, Albumfeier, Ziel fürs nächste Mal */
+for(const[d,...u]of[
+["{0} hat gelacht. Endlich.","{0} laughed. At last.","{0} a ri. Enfin.","{0} heeft gelachen. Eindelijk.","{0} się śmieje. Nareszcie.","{0} a râs. În sfârșit.","{0} ha riso. Finalmente.","{0} se ha reído. Por fin.","{0} riu-se. Finalmente."],
+["Gelacht. Na gut. Dann spüle ich.","Laughter. Fine. I'll do the dishes.","On a ri. Bon. Je ferai la vaisselle.","Gelachen. Vooruit. Dan was ik af.","Śmiech. No dobrze. To ja pozmywam.","S-a râs. Bine. Spăl eu vasele.","Si è riso. Va bene. I piatti li lavo io.","Risas. Bueno. Ya friego yo.","Risos. Pronto. Lavo eu a loiça."]
+])["en","fr","nl","pl","ro","it","es","pt"].forEach((l,i)=>{TEXTE[l][d]??=u[i]});

@@ -41,7 +41,7 @@ function rahmen(jetzt){
   G.stopp=Math.max(0,(G.stopp||0)-roh);const dt=G.stopp>0?0:roh*G.speed;G.t+=dt;uhr();
   $('weg').hidden=Z.da||!mitGesicht()||G.pause||G.kap<0;niemand=$('weg').hidden?0:niemand+roh;$('wegTasten').hidden=niemand<8;if(niemand>30){niemand=0;G.dauer?titel():pausiere()}
   const zu=lid()>.6;if(G.kap>=0&&!G.pause){if(!Z.da||zu)G.starr=0;else G.starr+=dt;if(zu&&!lidVor&&Z.da&&!($('auftrag').dataset.w==='zu'&&!$('auftrag').hidden))G.geblinzelt++;G.rekord=Math.max(G.rekord,G.starr)}lidVor=zu;
-  Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;erwische(roh);menue(roh);
+  tastenTakt();Eingabe.lerne(G.pause?0:roh,$('auftrag').hidden?$('wahl').hidden?null:'wahl':G.soll||'?');G.kraftmiene=krit&&G.soll?Math.max((G.kraftmiene||0)*Math.exp(-roh*3),Eingabe.staerke(G.soll)):0;erwische(roh);menue(roh);
   if(!G.pause){
     wucht(roh);
     if(G.kap>=0)G.zeit+=dt;if(G.kap>=0&&!G.dauer&&!G.messen)Film.merk(dt,G.name,F,Z.da);if(G.dauer==='minute')Post.merk(dt);
@@ -84,7 +84,7 @@ async function sag(wer,text){
   if(kurz||G.blitz||G.flug)return;
   text=Ü(text);await tippe(wer,text);
   $('wink').textContent=mitGesicht()?geht('mund')&&(G.wink=(G.wink||0)+1)<4?Ü('Mund kurz offen halten: weiter'):'':Ü('Tippen: weiter');
-  let n=0;const lang=1.5+text.length*.034;
+  let n=0;const lang=(1.5+text.length*.034)*(Gross.an?2:1);
   await bis(dt=>{n+=dt;return G.flug||tipp||offen>.6&&n>.35||mitGesicht()&&Z.da&&n>lang});
   $('wink').textContent='';fx.weiter();
 }
@@ -488,6 +488,16 @@ function stumm(d){const lies=d.schritte.find(q=>q[0]==='lesen'&&q[2].z[0].lern);
     if(lies&&erst&&q[0]==='parade'){erst=false;return['lesen',q[1],{n:3,tempo:3,z:ohne(lies[2].z),los:'Den kennst du. Ich sag nichts.'}]}return q})}}
 const BRIEFE=['Ist da wer? Ich hab hier ein altes Radio. Es rauscht so freundlich.','Ich hatte mal ein Mädchen mit einer orangen Jacke. Die war ihr viel zu groß.','Sie sollte reinwachsen. Das hat sie bestimmt längst.','Abends leuchtet etwas auf eurer Seite. Ganz klein. Seid ihr das?','Ich hab das Lied nicht vergessen. Ich summe es beim Abwasch. Falsch, wie immer.','Die Fähre fährt schon lange nicht mehr. Ich geh trotzdem jeden Abend ans Ufer.','Siehst du den kleinen Stern? Ich hab doch gesagt: Ich guck auch.'];
 async function brief(n){Musik.spiele('knister');fx.aus();G.p.rausch=ruhe?.15:.9;await warte(.7);await K.sag('','Zwischen zwei Sendern spricht jemand. Ganz leise.');await K.sag('Eine Stimme',BRIEFE[n]);fx.an();await warte(.5)}
+/* Ohne Eile: eine Miene oder Richtung halten, bis sie sitzt. Kein Falsch. Erst muss man selbst hinschauen, nach einer Weile zeigt die Ansage, was gemeint ist,
+   und wer gar nichts tut, kommt trotzdem weiter. o.falsch: was als „andersrum“ zählt, dann sagt Mina einmal o.mina */
+async function gib(w,o={}){w=ersatz(w);const falsch=(o.falsch||[]).filter(q=>q!==w),spaet=o.hilfe??9,sek=lang(w,o.sek||.6);let h=0,x=0,t=0,fehl=0,frei=false;G.flug=false;fx.ansage();
+  await bis(dt=>{if(!Z.da)return false;t+=dt;const hilf=t>spaet||fehl>1,da=echtDa(w);if(!da&&!falsch.some(echtDa))frei=true;
+    h=da&&(frei||t>3)?h+dt:0;x=!da&&frei&&falsch.some(echtDa)?x+dt:0;
+    banner(hilf?w:'ruhig',Math.min(1,h/sek),true,da,hilf?null:o.text||'Schau genau hin ...');G.soll=w;if(!hilf)markiere(null);
+    if(x>.7){x=-1.5;fx.klick();if(!fehl++&&o.mina)setze('Mina',o.mina)}return h>sek||t>spaet+12});
+  const gut=h>.3;banner();if(gut)fx.gut();if(gut&&w.includes('zu')){fx.gong();await augenAuf()}return{gut,fehl}}
+/* Etwas im Bild weich bewegen, auch in verschachtelten Werten */
+const zieh=(o,k,nach,s=.6)=>{const von=o[k]||0;let q=0;return bis(dt=>{q=Math.min(1,q+dt/s);o[k]=von+(nach-von)*q*q*(3-2*q);return q>=1})};
 async function duell(d){
   G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
   G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
@@ -708,32 +718,37 @@ addEventListener('resize',()=>{if(G.name==='karte')beschrifte()});
 /* ---------- Einmessen ---------- */
 /* Macht gerade jemand, was verlangt ist? Nur grob, damit die Messung nicht vor dem Spieler losläuft */
 const tut=w=>w==='ruhig'||(w==='links'?F.steer<-.25:w==='rechts'?F.steer>.25:w==='zu'?Math.max(F.lidL,F.lidR)>.5:Eingabe.regung()>.12);
+/* „Geht bei mir nicht“: ab 5 Sekunden ohne Erfolg ein Knopf, damit niemand drei Anläufe abwarten muss */
+let passe=null;$('passe').onclick=()=>{if(passe)passe.ja=true};
+const passt=dt=>{if(!passe)return false;if(Z.da&&(passe.t+=dt)>5)$('passe').hidden=false;return passe.ja};
 /* true, wenn etwas zu sehen war. Die Zeit läuft nur, solange jemand mitmacht. Nach 5 Sekunden hilft Mina, nach 9 wird trotzdem gemessen, falls eine Regung zu klein ist */
 async function messe(w,sek,streng){
   Eingabe.messen.start();let n=0,wart=0,dran=0,los=w==='ruhig',half=false;
   await bis(dt=>{if(Z.da){const macht=tut(w);wart+=dt;dran=macht?dran+dt:0;
       if(!los&&(dran>.25||wart>9)){los=true;Eingabe.messen.start()}
       if(los&&(macht||wart>9))n+=dt;if(!los&&wart>5&&!half){half=true;$('wink').textContent=Ü('Lass dir Zeit. Es geht erst los, wenn du es machst.')}}
-    banner(w,los?Math.min(1,n/sek):0,true,Z.da&&los&&tut(w));return G.flug&&w!=='ruhig'||n>=sek&&Eingabe.messen.anzahl()>=5});
-  if(half)$('wink').textContent='';return Eingabe.messen.ende(w,streng);
+    banner(w,los?Math.min(1,n/sek):0,true,Z.da&&los&&tut(w));return passt(dt)||G.flug&&w!=='ruhig'||n>=sek&&Eingabe.messen.anzahl()>=5});
+  if(half)$('wink').textContent='';if(passe?.ja){Eingabe.messen.start();Eingabe.messen.ende('ruhig');return false}return Eingabe.messen.ende(w,streng);
 }
 /* Kontrolle: Miene noch mal zeigen, bis das Spiel sie sicher sieht */
-async function zeig(w,sek=8){let h=0,t=0;await bis(dt=>{if(!Z.da)return false;t+=dt;const g=ist(w);h=g?h+dt:Math.max(0,h-dt);banner(w,Math.min(1,h/.3),true,g);return h>=.3||t>sek||G.flug});return h>=.3||G.flug}
-async function locker(w){let t=0,n=0;banner('ruhig',0);await bis(dt=>{if(!Z.da)return false;t+=dt;n=ist(w)?0:n+dt;return n>.7||t>6||G.flug});return n>.7||G.flug}
+async function zeig(w,sek=8){let h=0,t=0;await bis(dt=>{if(passt(dt))return true;if(!Z.da)return false;t+=dt;const g=ist(w);h=g?h+dt:Math.max(0,h-dt);banner(w,Math.min(1,h/.3),true,g);return h>=.3||t>sek||G.flug});return h>=.3||G.flug}
+async function locker(w){let t=0,n=0;banner('ruhig',0);await bis(dt=>{if(passt(dt))return true;if(!Z.da)return false;t+=dt;n=ist(w)?0:n+dt;return n>.7||t>6||G.flug});return n>.7||G.flug}
 async function normal(){setze('Mina','Guck kurz ganz normal.');banner('ruhig',0);await warte(1.5);for(let v=0;v<3&&!await messe('ruhig',.9);v++);fx.klick()}
 const darfWeg=w=>w==='spuck'||w==='zu'||['boese','freundlich','staunen','mund'].filter(geht).length>1;
 /* Mina bringt eine Miene bei: Tipp, messen, locker lassen, noch mal zeigen. Klappt es nicht, kommt der nächste Tipp. Wer etwas gar nicht kann, spielt ohne */
-async function bringbei(w,frage){
-  const tipps=[frage,...TIPPS[w]||[]];
+async function bringbei(w,frage){passe={t:0,ja:false};try{return await lehre(w,frage)}finally{passe=null;$('passe').hidden=true}}
+async function lehre(w,frage){
+  const tipps=[frage,...TIPPS[w]||[]],ohne=()=>{banner();fx.klick();if(TIPPS[w]&&darfWeg(w)&&geht(w)){ohneMiene.push(w);merke('ohne',JSON.stringify(ohneMiene))}return false};
   for(let v=0;!G.flug;v++){
-    if(v&&v%3===0){const weg=TIPPS[w]&&darfWeg(w);banner();
-      if(await wahl(Ü('„{0}“ klappt noch nicht. Macht nichts, jedes Gesicht ist anders.',name(w)),'Weiter üben',weg?'Ohne spielen':'Überspringen')===1){if(weg){ohneMiene.push(w);merke('ohne',JSON.stringify(ohneMiene))}return false}
+    if(v&&v%3===0){const weg=TIPPS[w]&&darfWeg(w);banner();$('passe').hidden=true;passe.t=0;
+      if(v>5){setze('Mina',Ü('„{0}“ klappt noch nicht. Macht nichts, jedes Gesicht ist anders.',name(w)));await warte(3);return ohne()} // zweimal gefragt ist genug, sonst dreht es sich im Kreis
+      if(await wahl(Ü('„{0}“ klappt noch nicht. Macht nichts, jedes Gesicht ist anders.',name(w)),'Weiter üben',weg?'Ohne spielen':'Überspringen')===1)return ohne();
       if(w!=='zu')await normal()}
-    setze('Mina',(v?Ü('Noch nicht erkannt.')+' ':'')+Ü(tipps[v%tipps.length]));banner(w,0);if(!v)fx.klick();await warte(v?2.2:1.6); // erst lesen, dann machen
-    if(!await messe(w,v?1.3:1.1,v<2)){if(G.flug)break;continue}
-    if(w==='zu'){banner();fx.gong();setze('Mina','Augen wieder auf!');await augenAuf();pop('Sitzt!','#fbd28a');await warte(1.2);return true} // mit geschlossenen Augen liest keiner mit
-    setze('Mina','Und locker lassen.');if(!await locker(w)){await normal();continue}
-    setze('Mina','Genau so. Noch mal!');if(await zeig(w)){if(!G.flug)pop('Sitzt!','#fbd28a');fx.gut();banner(w,1,true,true);await warte(1.2);return true}
+    setze('Mina',(v?Ü('Noch nicht erkannt.')+' ':'')+Ü(tipps[v%tipps.length]));banner(w,0);if(!v)fx.klick();{let n=v?2.2:1.6;await bis(dt=>(n-=dt)<0||passt(dt))}if(passe.ja)return ohne(); // erst lesen, dann machen
+    const da=await messe(w,v?1.3:1.1,v<2);if(passe.ja)return ohne();if(!da){if(G.flug)break;continue}
+    if(w==='zu'){$('passe').hidden=true;banner();fx.gong();setze('Mina','Augen wieder auf!');await augenAuf();pop('Sitzt!','#fbd28a');await warte(1.2);return true} // mit geschlossenen Augen liest keiner mit
+    setze('Mina','Und locker lassen.');if(!await locker(w)){if(passe.ja)return ohne();await normal();if(passe.ja)return ohne();continue}if(passe.ja)return ohne();
+    setze('Mina','Genau so. Noch mal!');const sitzt=await zeig(w);if(passe.ja)return ohne();if(sitzt){$('passe').hidden=true;if(!G.flug)pop('Sitzt!','#fbd28a');fx.gut();banner(w,1,true,true);await warte(1.2);return true}
   }
   return false;
 }
@@ -826,7 +841,7 @@ async function spiegel(){
   if(id!==G.lauf)return;
   const d=$('deckel');d.hidden=false;d.className='zu';fx.gong();setze('','');await warte(1.1);echtWeg();G.name='dunkel';G.p.prog=0;await warte(.8);
 }
-const K={p:null,held:G.held,zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen,fx:n=>fx[n](),musik:n=>Musik.spiele(n),
+const K={p:null,held:G.held,gib,zieh,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen,fx:n=>fx[n](),musik:n=>Musik.spiele(n),
  szene(n,p={}){document.body.classList.toggle('weit',n==='halde');G.name=n;G.p=K.p={hp:1,hit:0,talk:0,...p}},
  async rang(){const f=G.rangSpaeter;G.rangSpaeter=null;if(f&&!kurz)await f()},
  zweite:()=>zweite,
@@ -869,7 +884,7 @@ const zweiteAuf=()=>enden.length>0||lese('zweiteAuf','')==='1',starteZweite=()=>
 function titel(){
   forderung=null;$('toast').hidden=true;
   raeume();document.body.classList.remove('frei','tastend');G.kap=-1;$('einstellungen').hidden=true;K.szene('titel');G.punkte=[];$('start').hidden=false;$('sprachen').hidden=false;$('titel').hidden=false;$('pause').hidden=true;$('tasten').hidden=true;$('worum').hidden=false;
-  gewaehlt=false;G.blitz=false;$('mitGesicht').dataset.u=Ü('gleich zu Rost');$('mitStory').dataset.u=Ü('von Anfang an');{$('mitGesicht').textContent=Ü('Sofort loslegen');delete $('mitGesicht').dataset.nur;$('mitGesicht').title='';}$('mitStory').hidden=false;$('mitStory').onclick=()=>{setzeZweite(false);gesicht(0)};$('mitTasten').hidden=false;$('mitTasten').textContent=Ü('Mit Tasten spielen');$('mitGesicht').onclick=()=>{setzeZweite(false);gesicht(1,false,true)};$('mitTasten').onclick=()=>{setzeZweite(false);melde('');Eingabe.stopp();wach();Musik.wecke();Name.spiele(0,{wann:.6});starte(0)};
+  gewaehlt=false;G.blitz=false;$('mitGesicht').dataset.u=Ü('gleich zum Kettenhund');$('mitStory').dataset.u=Ü('von Anfang an');{$('mitGesicht').textContent=Ü('Sofort loslegen');delete $('mitGesicht').dataset.nur;$('mitGesicht').title='';}$('mitStory').hidden=false;$('mitStory').onclick=()=>{setzeZweite(false);gesicht(0)};$('mitTasten').hidden=false;$('mitTasten').textContent=Ü('Mit Tasten spielen');$('mitGesicht').onclick=()=>{setzeZweite(false);gesicht(1,false,true)};$('mitTasten').onclick=()=>{setzeZweite(false);melde('');Eingabe.stopp();wach();Musik.wecke();Name.spiele(0,{wann:.6});starte(0)};
   $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=+lese('weit',0);zeigeMenue();
   $('arten').hidden=false;zeigeMehr();$('weiterKap')?.remove();if(w>0){const b=knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t))+(zweite?' ②':''),()=>modus(Math.min(w,7)));b.id='weiterKap';Pikto(b,'play');$('neben').prepend(b)}
   $('codeKnopf')?.remove();{const b=knopf('Code eingeben',()=>codeAuf());b.id='codeKnopf';$('mehrAuf').after(b)}
@@ -887,7 +902,10 @@ const melde=(t,k)=>{const m=$('meldung');if(G.kap<0)$('mitTasten').hidden=false;
 let zuletzt=null;
 function modus(n){if(zuletzt==='tasten'||zuletzt===null&&lese('art','')==='tasten'){Eingabe.stopp();melde('');if(n!=='zwei')Name.spiele(0,{wann:.6});typeof n==='string'?dauer(n):starte(n)}else gesicht(n)}
 let laeuft=false;
-const dannTasten=(n,blitz)=>{if(G.kap<0&&n!=='kali')$('mitTasten').hidden=true;if(G.kap<0&&n!=='kali')$('meldung').append(' ',knopf('Mit Tasten spielen',()=>{Eingabe.stopp();melde('');Musik.wecke();wach();if(n!=='zwei')Name.spiele(0,{wann:.6});typeof n==='string'?dauer(n):starte(blitz?0:n)}))};
+/* Der rettende Knopf steht vor dem Text, sonst liegt er auf kleinen Handys unter dem Rand */
+const dannTasten=(n,blitz)=>{if(G.kap>=0||n==='kali')return;$('mitTasten').hidden=true;const b=knopf('Mit Tasten spielen',()=>{Eingabe.stopp();melde('');Musik.wecke();wach();if(n!=='zwei')Name.spiele(0,{wann:.6});typeof n==='string'?dauer(n):starte(blitz?0:n)});$('meldung').prepend(b);$('meldung').scrollIntoView({block:'nearest'})};
+/* Warum die Kamera gesperrt ist: fremde App, iPhone und iPad, sonst überall derselbe Weg */
+const gesperrt=()=>/; wv\)|FBA[NV]|Instagram|TikTok|musical_ly|Line\//.test(navigator.userAgent)?'Diese App lässt keine Kamera zu. Öffne die Seite direkt in deinem Browser.':apfel?navigator.standalone?'Die Kamera ist gesperrt. Schließ das Spiel ganz, öffne es neu und tipp auf Erlauben.':'Die Kamera ist gesperrt. Öffne die Seite in Safari, lade sie neu und tipp auf Erlauben.':'Die Kamera ist gesperrt. Tipp links neben der Adresse auf das Symbol, erlaube sie und lade die Seite neu.';
 async function gesicht(n,neu,blitz=false){if(laeuft)return;laeuft=true;try{await verbinde(n,neu,blitz)}finally{laeuft=false}}
 /* App gewechselt, während die Kamera startet: warten, bis man zurück ist, dann noch mal fragen */
 async function kameraHolen(id){for(;;)try{return await Eingabe.kamera()}catch(e){if(e.name!=='AbortError'||id!==G.lauf)throw e;while(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));await new Promise(ok=>setTimeout(ok,60))}}
@@ -896,7 +914,7 @@ async function verbinde(n,neu,blitz){
   Musik.wecke();wach();melde('Frage nach der Kamera ...');
   try{await kameraHolen(id)}catch(e){
     const nein=e.name==='NotAllowedError'||e.name==='SecurityError';
-    melde(nein?(/Android/.test(navigator.userAgent)?'Die Kamera ist gesperrt. Öffne diese Seite direkt in Chrome, nicht in einer anderen App. Tipp dort links neben der Adresse auf das Symbol, dann auf Berechtigungen, und erlaube die Kamera. Danach lade die Seite neu.':matchMedia('(any-pointer:fine)').matches&&!/iPhone|iPad/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?'Die Kamera ist gesperrt. Klick links neben der Adresse auf das Symbol und erlaube die Kamera. Danach lade die Seite neu.':'Die Kamera ist gesperrt. Öffne diese Seite direkt in Safari, lade sie neu und tipp auf Erlauben. Hast du das Spiel auf dem Home-Bildschirm, schließ es ganz und öffne es neu.'):e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');if(weg())return;dannTasten(n,blitz);
+    melde(nein?gesperrt():e.name==='NotFoundError'?'Ich finde keine Kamera an diesem Gerät.':'Die Kamera startet nicht. Vielleicht benutzt sie gerade eine andere App.');if(weg())return;dannTasten(n,blitz);
     $('link').hidden=!nein||!LINK;return}
   if(weg())return;
   try{await Eingabe.lade(k=>id===G.lauf&&melde(Ü('Lade die Gesichtserkennung: {0} Prozent',Math.round(k*100)),k))}catch(e){console.error(e);if(weg())return;Eingabe.stopp();melde('Die Gesichtserkennung konnte nicht geladen werden. Prüf die Verbindung und versuch es noch mal.');dannTasten(n,blitz);return}
@@ -929,7 +947,7 @@ function codeAuf(von=''){
     const ich=++codeLauf;blick.disabled=mors.disabled=true;
     if(!f.dataset.kamera){p.textContent=Ü('Kamera startet');try{f.dataset.kamera=1;await NAMENSAUGE.start(x=>{if(ich===codeLauf)p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(x*100))})}catch(e){if(ich!==codeLauf)return;NAMENSAUGE.stopp();delete f.dataset.kamera;blick.disabled=mors.disabled=false;p.textContent=Ü('Die Kamera will nicht. Tippen geht immer.');return}
       if(ich!==codeLauf)return}
-    blick.disabled=wie==='blick';mors.disabled=wie==='morsen';art=wie;f.classList.toggle('zeigt',wie==='blick');
+    blick.disabled=wie==='blick';mors.disabled=wie==='morsen';art=wie;f.classList.toggle('zeigt',wie==='blick');f.classList.toggle('morst',wie==='morsen');
     p.textContent=Ü(wie==='blick'?'Schau einen Buchstaben an. Dann beide Augen kurz zu, bis es klickt.':'Punkt: Augen kurz zu. Strich: länger zu. Die Zeichen stehen unter den Buchstaben.');
     const M=Name.morser(),zeiger=Zeiger(),bs=[...gitter.children];let wahlB=null,t=0,zuSeit=null,da=true,altM='',z={x:0,y:0};
     const stand=()=>{for(const b of bs)b.classList.toggle('hin',b===wahlB)};stand();
@@ -965,6 +983,10 @@ function pausiere(){
   const n=G.kap,neuN=G.dauer||n;$('mitTasten').hidden=true;$('mitStory').hidden=true;$('sprachen').hidden=true;$('kapitelwahl').hidden=true;zeigeMenue();
   $('mehr').replaceChildren(knopf(G.dauer?'Von vorn':'Kapitel neu',()=>{melde('');G.dauer?dauer(G.dauer):starte(n)}),mitGesicht()?knopf('Gesicht neu einmessen',()=>{melde('');if(G.dauer){G.messen=G.dauer!=='zwei';dauer(G.dauer)}else starte(n,true)}):knopf('Mit Gesicht spielen',()=>gesicht(neuN)),...(mitGesicht()?[knopf('Mit Tasten spielen',()=>{melde('');Eingabe.stopp();G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n)})]:[]),knopf('Zum Titel',()=>{melde('');titel()}));
 }
+/* „Kapitel neu“ und „Von vorn“ fragen kurz nach: Der zweite Tipp gilt, nach 5 Sekunden ist die Frage wieder weg */
+$('mehr').addEventListener('click',e=>{const b=e.target.closest('[data-p=neu]');if(!b||b.dataset.sicher)return;e.stopImmediatePropagation();
+  const t=b.textContent;b.dataset.sicher=1;delete b.dataset.nur;b.textContent=Ü('Wirklich von vorn?');b.classList.add('haupt');fx.klick();
+  setTimeout(()=>{delete b.dataset.sicher;b.dataset.nur='';b.textContent=t;b.classList.remove('haupt')},5000)},true);
 $('wegTasten').onclick=()=>{const n=G.kap;melde('');Eingabe.stopp();G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n)};
 $('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>{})});
 /* Kamera abgezogen oder entzogen: anhalten und sagen, was los ist */
@@ -987,7 +1009,7 @@ const flagge=k=>{const c=document.createElement('canvas');c.width=24;c.height=16
    es:()=>{quer('#aa151b','#f1bf00','#f1bf00','#aa151b');R('#aa151b',5,6,4,4);R('#fff',6,7,2,2)},pt:()=>{R('#060',0,0,10,16);R('#f00',10,0,14,16);R('#ff0',7,5,6,6);R('#f00',8,6,4,4);R('#fff',9,7,2,2)},
    en:()=>{R('#012169',0,0,24,16);for(let i=0;i<24;i++){const y=i*15/23|0;for(const q of[y,15-y]){R('#fff',i,q-1,1,3)}}for(let i=0;i<24;i++){const y=i*15/23|0;R('#c8102e',i,y,1,1);R('#c8102e',i,15-y,1,1)}R('#fff',9,0,6,16);R('#fff',0,5,24,6);R('#c8102e',10,0,4,16);R('#c8102e',0,6,24,4)}})[k]();return c};
 $('sprachen').replaceChildren(...Object.entries(SPRACHEN).map(([k,n])=>{const b=document.createElement('button');b.append(flagge(k));b.lang=k;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.onclick=()=>{if(laeuft)return;Sprache(k);fx.weiter();alles()};return b}));
-function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);zeigeTon();if(G.pause){$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}else titel();zeigeMenue()}
+function alles(){document.documentElement.lang=Sprache();for(const b of $('sprachen').children)b.setAttribute('aria-pressed',b.dataset.k===Sprache());uebersetze(document.body);tastenBau();Gross.zeige();for(const b of $('mienenwahl').children)b.textContent=Ü(WAS[b.dataset.k]);zeigeTon();if(G.pause){$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}else titel();zeigeMenue()}
 const vollAn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const vollbild=async()=>{const d=document,e=d.documentElement;try{vollAn()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'})}catch{}};
 $('voll').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);$('voll2').hidden=$('voll').hidden;$('voll2').onclick=vollbild;$('voll').onclick=()=>{vollbild();$('voll').blur()};
@@ -1013,6 +1035,8 @@ $('mienenwahl').replaceChildren(...['boese','freundlich','staunen','mund','spuck
   if(G.kap>=0&&G.dauer&&G.dauer!=='kali'){melde('Mitten im Lauf geht das nicht. Wäre ja geschummelt.');return}
   if(geht(k)){if(!['spuck','zu'].includes(k)&&['boese','freundlich','staunen','mund'].filter(geht).length<2){melde('Eine Miene brauche ich mindestens.');return}ohneMiene.push(k)}else ohneMiene=ohneMiene.filter(x=>x!==k);
   merke('ohne',JSON.stringify(ohneMiene));zeigeMenue()});b.dataset.k=k;return b}));
+$('gross').onclick=()=>{Gross.wechsle();zeigeMenue()};
+$('rasten').onclick=()=>{rasten=!rasten;merke('rasten',rasten?1:0);halte(null);zeigeMenue()};
 $('kurz').onclick=()=>{kurz=!kurz;merke('kurz',kurz?1:0);zeigeMenue()};
 for(const[k,s]of[['zuZweit','koop'],['aufsSofa','sofa']])$(k).onclick=()=>{Eingabe.stopp();location.href=s+'.html'};
 $('ruhe').onclick=()=>{ruhWahl=!ruhWahl;merke('ruhe',ruhWahl?1:0);ruheNeu();zeigeMenue()};$('licht').onclick=()=>{Nachtlicht.weiter();zeigeMenue()};$('mimik').onclick=()=>{mimik=!mimik;merke('mimik',mimik?1:0);zeigeMenue()};$('krit').onclick=()=>{krit=!krit;merke('krit',krit?'1':'0');zeigeMenue()};
@@ -1026,7 +1050,7 @@ function zeigeMenue(){
   for(const b of $('klang').children)b.setAttribute('aria-pressed',b.dataset.k===Musik.klang());
   S=STUFEN[stufe];sanft=stufe===0;Eingabe.emp(EMP[emp][1]*(G.eigen?1.25:1));$('stufe').textContent=Ü('Schwierigkeit: {0}',Ü(S.n));$('emp').textContent=Ü('Erkennung: {0}',Ü(EMP[emp][0]));
   $('mienen').setAttribute('aria-pressed',ohneMiene.length>0);$('mienen').textContent=ohneMiene.length?Ü('Ohne: {0}',ohneMiene.map(name).join(', ')):Ü('Eine Miene geht bei mir nicht');for(const b of $('mienenwahl').children){const weg=!geht(b.dataset.k);b.setAttribute('aria-pressed',weg);b.setAttribute('aria-label',b.textContent+', '+Ü(weg?'ausgeschaltet':'an'))}
-  $('kurz').setAttribute('aria-pressed',kurz);$('ruhe').setAttribute('aria-pressed',ruhWahl);$('licht').textContent=Nachtlicht.text();$('krit').setAttribute('aria-pressed',krit);$('mimik').setAttribute('aria-pressed',mimik);
+  $('kurz').setAttribute('aria-pressed',kurz);$('rasten').setAttribute('aria-pressed',rasten);$('gross').setAttribute('aria-pressed',Gross.an);$('ruhe').setAttribute('aria-pressed',ruhWahl);$('licht').textContent=Nachtlicht.text();$('krit').setAttribute('aria-pressed',krit);$('mimik').setAttribute('aria-pressed',mimik);
   const b=liste('dauer'),m=liste('minute')[0];$('erfolge').textContent=Ü('Erfolge {0} von {1}',erfolge.length,Object.keys(ERFOLGE).length)+(erfolge.length?': '+erfolge.filter(e=>ERFOLGE[e]).map(e=>Ü(ERFOLGE[e][0])).join(', '):'')+'.'+(b.length?`\n${Ü('Dauerglotzen')} (${Ü(S.n)}${artG()?'':', '+Ü('mit Tasten')}): `+b.slice(0,3).map((e,i)=>`${i+1}. ${zahl(e.p)}${e.r?` (${Ü('Runde {0}',e.r)})`:''}`).join(', ')+'.':'')+(m?`\n${Ü('Eine Minute')} (${Ü(S.n)}${artG()?'':', '+Ü('mit Tasten')}): ${zahl(m.p)}.`:'');$('einst').setAttribute('aria-pressed',!$('einstellungen').hidden);$('zahn').setAttribute('aria-expanded',!$('einstellungen').hidden);
 }
 /* Menü mit dem Gesicht: Kopf zur Seite wechselt den Knopf, Mund offen halten drückt ihn */
@@ -1054,18 +1078,34 @@ $('text').onclick=$('szene').onclick=()=>tipp=true;
 const TASTEN=[['boese','Böse'],['freundlich','Lieb'],['staunen','Brauen'],['mund','Mund'],['spuck','Spucken'],['zu','Augen zu'],['starr','Starren'],['links','Links'],['rechts','Rechts']];
 const tastenBau=()=>$('tasten').replaceChildren(...TASTEN.map(([w,t])=>{const b=knopf(t);b.dataset.w=w;const an=e=>{e.preventDefault();halte(w)},aus=()=>halte(null,w);
   b.addEventListener('pointerdown',an);for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,aus);
-  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')an(e)});b.addEventListener('keyup',aus);const n=Math.max(...b.textContent.split(' ').map(x=>x.length));if(n>6)b.style.fontSize=n>8?'13px':'15px';return b}));tastenBau();
-/* Mehrere Tasten zugleich. Bei Kombinationen klingt eine losgelassene Taste kurz nach, damit es auch mit der Maus geht */
-const gehalten=new Map();
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.repeat?e.preventDefault():an(e)});b.addEventListener('keyup',aus);const n=Math.max(...b.textContent.split(' ').map(x=>x.length));if(n>6)b.style.fontSize=n>8?'13px':'15px';return b}));tastenBau();
+/* Mehrere Tasten zugleich. Auch mit einem Finger: Bei Kombinationen bleibt die erste Taste an, bis die zweite kommt, höchstens 4 Sekunden. Sitzt beides, klingt es kurz nach.
+   Rasten die Tasten ein, schaltet ein Tipp an und der nächste aus. Ist die Aufgabe vorbei, gehen sie von selbst aus */
+const gehalten=new Map(),haengt=new Set();let rasten=lese('rasten','0')==='1',seitTipp=0,kurzTipp=0,sollVor=null,kombiTipp=+lese('kombitipp',0)||0;
+const lasse=k=>{clearTimeout(gehalten.get(k));gehalten.delete(k);haengt.delete(k)};
+function setzTasten(){Z.taste=[...gehalten.keys()].join('+')||null;for(const b of $('tasten').children)b.classList.toggle('rast',gehalten.has(b.dataset.w)&&(rasten||haengt.has(b.dataset.w)))}
 function halte(w,nur){
-  const setz=()=>{Z.taste=[...gehalten.keys()].join('+')||null};
-  if(w){clearTimeout(gehalten.get(w));for(const g of['links','rechts'])if((w==='links'||w==='rechts')&&g!==w)gehalten.delete(g);gehalten.set(w,0)}
-  else for(const k of nur?[nur]:[...gehalten.keys()]){if(!gehalten.has(k))continue;if(nur&&G.soll?.includes('+')){clearTimeout(gehalten.get(k));gehalten.set(k,setTimeout(()=>{gehalten.delete(k);setz()},800))}else gehalten.delete(k)}
-  setz();
+  const teile=G.soll?.includes('+')?G.soll.split('+'):null,bleib=(k,ms)=>{clearTimeout(gehalten.get(k));gehalten.set(k,setTimeout(()=>{lasse(k);setzTasten()},ms));ms>999?haengt.add(k):haengt.delete(k)};
+  if(w){seitTipp=performance.now();
+    if(rasten&&gehalten.has(w))lasse(w);
+    else{for(const g of['links','rechts'])if((w==='links'||w==='rechts')&&g!==w)lasse(g);
+      if(rasten&&!teile&&!G.p.ziel)for(const k of[...gehalten.keys()])lasse(k);
+      if(!rasten)for(const k of[...haengt])if(k!==w)bleib(k,4000);
+      lasse(w);gehalten.set(w,0)}}
+  else for(const k of nur?[nur]:[...gehalten.keys()]){if(!gehalten.has(k)||nur&&rasten)continue;
+    if(nur&&teile)bleib(k,teile.includes(k)&&!teile.every(x=>gehalten.has(x))?4000:800);else lasse(k);
+    if(nur&&!teile&&nur===G.soll&&G.p.ring==null&&!G.p.ziel&&performance.now()-seitTipp<300&&++kurzTipp===2)$('wink').textContent=Ü('Gedrückt halten, bis der Balken voll ist.')}
+  setzTasten();
+}
+/* Jedes Bild: Wechselt die Aufgabe, fällt ab, was nicht mehr dazugehört */
+function tastenTakt(){
+  const s=$('auftrag').hidden?null:G.soll;if(s===sollVor)return;sollVor=s;kurzTipp=0;if(mitGesicht())return;
+  const teile=(s||'').split('+');for(const k of[...gehalten.keys()])if((rasten||haengt.has(k))&&!teile.includes(k))lasse(k);setzTasten();
+  if(teile.length>1&&kombiTipp<3){merke('kombitipp',++kombiTipp);$('wink').textContent=Ü('Nacheinander tippen reicht.')}
 }
 function markiere(w){for(const b of $('tasten').children)b.classList.toggle('an',(w||'').split('+').includes(b.dataset.w))}
 const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach der Lage der Taste, sonst fehlen auf französischen Tastaturen die Ziffern
-addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte('links');else if(e.key==='ArrowRight')halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
+addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')e.repeat||halte('links');else if(e.key==='ArrowRight')e.repeat||halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
 Post.binde({F,Z,bis,knopf,fx,ruhe:()=>ruhe,titel,frei:()=>G.kap<0&&!belegt()&&!laeuft,annehmen:p=>{forderung=p;modus('minute')},kamera:f=>NAMENSAUGE.start(f),kameraAus:()=>{if(Post.offen())NAMENSAUGE.stopp()}});
