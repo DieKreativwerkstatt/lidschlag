@@ -822,13 +822,13 @@ let sendungAus=null;function sendungZu(){sendungAus?.();sendungAus=null}
 const filmFoto=()=>{try{const f=G.bild||JSON.parse(lese('filmfoto','null'));return f&&typeof f==='object'?Object.fromEntries(Object.keys(leer()).map(k=>[k,Math.max(-1,Math.min(1,+f[k]||0))])):null}catch{return null}};
 async function sendung(kurz=false){
   kurz=kurz===true;if(!Film.da())return;sendungZu();const spur=Musik.spur(),f=document.createElement('div'),c=document.createElement('canvas'),r=document.createElement('div');f.id='sendung';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',Ü('Deine Sendung'));c.width=Film.W;c.height=Film.H;c.setAttribute('role','img');c.setAttribute('aria-label',Ü('Mina: „Guck mal. Das bist du.“'));r.className='reihe';f.append(c,r);document.body.append(f);
-  let auf=null,zu=false,wache=setInterval(()=>{const h=G.pause||document.hidden;const war=f.hidden;f.hidden=!!G.pause;if(war&&!f.hidden)r.lastElementChild?.focus({preventScroll:true});auf?.halt(h)},150);sendungAus=()=>{zu=true;clearInterval(wache);auf?.weg();auf=null;f.remove()};
+  let auf=null,zu=false;void Musik.hole('abspann');let wache=setInterval(()=>{const h=G.pause||document.hidden;const war=f.hidden;f.hidden=!!G.pause;if(war&&!f.hidden)r.lastElementChild?.focus({preventScroll:true});auf?.halt(h)},150);sendungAus=()=>{zu=true;clearInterval(wache);auf?.weg();auf=null;f.remove()};
   f.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')r.lastElementChild.click()};f.onkeyup=e=>e.stopPropagation();
   const ablauf=Film.ablauf(kurz),lang=Film.dauer(ablauf),foto=filmFoto();c.getContext('2d',{willReadFrequently:true});await Promise.all([document.fonts?.load('20px VT323').catch(()=>{}),Film.bereit()]);
   for(;;){
     if(zu)return;let t=0,bild=0,je=1/30,last=0,weiter=false;const weg=knopf('Überspringen',()=>weiter=true);r.replaceChildren(weg);weg.focus({preventScroll:true});Film.male(c,ablauf,0,foto,ruhe);Musik.spiele('stille');Musik.spiele('weg');auf=Film.aufnahme(c);
     await bis(dt=>{t+=dt;if(t>=bild){bild=Math.max(bild+je,t-je/2);const a=performance.now();Film.male(c,ablauf,Math.min(t,lang-.01),foto,ruhe);last+=(performance.now()-a-last)*.1;if(last>18)je=1/20} /* 30 Bilder in der Sekunde, schwache Geräte bekommen 20 gleichmäßige */if(!kurz&&t>lang-6.4&&Musik.spur()==='weg')Musik.spiele('morgen');return weiter||t>=lang});
-    if(zu)return;let datei=null;if(weiter){auf?.weg();auf=null;break}if(auf){const a=auf;auf=null;datei=await a.fertig();if(zu)return}
+    if(zu)return;let datei=null;if(weiter){auf?.weg();auf=null;break}if(auf){const a=auf;auf=null;datei=await a.fertig().catch(()=>null);if(zu)return}
     const noch=await new Promise(ok=>{const l=[knopf('Noch mal',()=>ok(true)),knopf('Weiter',()=>ok(false))];if(datei)l.unshift(Object.assign(knopf('Film mitnehmen',e=>gibDatei(datei,e.currentTarget)),{className:'haupt'}));r.replaceChildren(...l);r.firstElementChild.focus({preventScroll:true})});if(!noch)break}
   sendungZu();if(G.kap<0)[...$('mehr').children].find(b=>b.dataset.p==='film')?.focus({preventScroll:true});if(G.kap>=0||spur==='titel')Musik.spiele(spur);postDa()}
 /* Auf dem Handy teilen, sonst speichern */
@@ -854,7 +854,7 @@ async function spiegel(){
     const b=v.videoWidth,k=v.videoHeight;if(b){const a=Math.min(b,k*q),e=a/q;g.setTransform(-1,0,0,1,n,0);g.drawImage(v,(b-a)/2,(k-e)/2,a,e,0,0,n,h);g.setTransform(1,0,0,1,0,0);if(n<=160)B.raster(g,n,h)}
     if(satz<3&&t>saetze[satz][0])setze('Mina',saetze[satz++][1]);
     if(lid()<.45)offenWar=true;zu=mitGesicht()&&t>13&&offenWar&&ist('zu')?zu+dt:0;
-    return id!==G.lauf||t>8&&(getippt||G.flug)||zu>.35||t>120});
+    return id!==G.lauf||v.srcObject?.active===false&&!G.pause||t>8&&(getippt||G.flug)||zu>.35||t>120});
   if(id!==G.lauf)return;
   const d=$('deckel');d.hidden=false;d.className='zu';fx.gong();setze('','');await warte(1.1);echtWeg();G.name='dunkel';G.p.prog=0;await warte(.8);
 }
@@ -1016,16 +1016,16 @@ $('mehr').addEventListener('click',e=>{const b=e.target.closest('[data-p=neu]');
    Beim Einmessen und in Läufen mit Bestenliste beginnt es wie bisher von vorn, denn dort zählt, womit man spielt */
 const imLauf=()=>!G.dauer&&!G.misst;
 function messend(f){return async(...a)=>{const id=G.lauf;G.misst=true;try{return await f(...a)}finally{if(id===G.lauf)G.misst=false}}}
-function zeigeSteuerung(){zuletzt=Z.modus;merke('art',zuletzt);const g=mitGesicht();$('tasten').hidden=g;document.body.classList.toggle('frei',g);document.body.classList.toggle('tastend',!g);if($('wahl').hidden)$('wink').textContent=G.p.zeiger?Ü(g?'Anschauen, tragen, blinzeln':'Antippen, tragen, loslassen'):!g&&!G.soll&&$('satz').textContent?Ü('Tippen: weiter'):''}
+function zeigeSteuerung(){G.leih=false;zuletzt=Z.modus;merke('art',zuletzt);const g=mitGesicht();$('tasten').hidden=g;document.body.classList.toggle('frei',g);document.body.classList.toggle('tastend',!g);if($('wahl').hidden)$('wink').textContent=G.p.zeiger?Ü(g?'Anschauen, tragen, blinzeln':'Antippen, tragen, loslassen'):!g&&!G.soll&&$('satz').textContent?Ü('Tippen: weiter'):''}
 function aufTasten(){const n=G.kap;melde('');Eingabe.stopp();if(!imLauf())return G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n);zeigeSteuerung();if(G.pause)void G.weiter();else G.pausen=(G.pausen||0)+1}
 /* Kennt das Spiel das Gesicht noch nicht, reicht ein ruhiger Blick in der Pause. Den Rest lernt es nebenbei */
 async function aufGesicht(){const id=G.lauf,da=()=>id===G.lauf&&G.pause&&!document.hidden;
   if(!Eingabe.messen.hat()){melde('Guck kurz ganz normal.');for(let v=0;da()&&!Eingabe.messen.hat();v++){Eingabe.messen.start();for(let i=0;da()&&(i<12||Eingabe.messen.anzahl()<6);i++)await new Promise(ok=>setTimeout(ok,100));Eingabe.messen.ende('ruhig')}if(Eingabe.messen.hat())Eingabe.messen.sichere()}
-  if(id!==G.lauf)return;if(!G.pause)return;if(!Eingabe.messen.hat()){Eingabe.stopp();melde('Pause');return}zeigeSteuerung();await G.weiter()}
+  if(id!==G.lauf)return;if(!Eingabe.messen.hat())Eingabe.stopp();zeigeSteuerung();if(!G.pause)return;if(!mitGesicht()){melde('Pause');return}await G.weiter()}
 $('wegTasten').onclick=aufTasten;
 $('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();codeFach?.kameraWeg();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>void wiederDa())});
 /* Kamera abgezogen, entzogen, eingefroren oder von einem Anruf unterbrochen: anhalten, sagen, was los ist, und von selbst wieder nach ihr sehen */
-Z.beiEnde=grund=>{if(laeuft)return;if(G.kap<0){if(grund!=='weg')Eingabe.stopp();if(Post.offen())titel();else if(codeFach){codeZu();titel()}else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();
+Z.beiEnde=grund=>{if(laeuft)return;if(G.kap<0){if(grund!=='weg'||Post.offen())Eingabe.stopp();if(Post.offen())return;if(codeFach)codeFach.kameraWeg();else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();
   melde(grund==='weg'?'Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.':'Die Kamera steht gerade still. Vielleicht braucht sie eine andere App. Ich guck immer wieder nach ihr.');void wiederDa()};
 /* Immer seltener nachsehen. Hat jemand die Erlaubnis entzogen, fragt das Spiel nicht von selbst noch mal. Weiter geht es erst auf Knopfdruck */
 let sucht=0,suchStufe=0,suchZeit=0;async function wiederDa(){if(performance.now()-suchZeit>60000)suchStufe=0;const nr=++sucht,id=G.lauf,gilt=()=>nr===sucht&&id===G.lauf&&G.pause&&!laeuft&&!document.hidden&&(mitGesicht()||G.leih);
@@ -1102,7 +1102,7 @@ function zeigeMenue(){
 let kamRuhe=0,pausRuhe=0;const kameraAus=()=>{const y=$('start').scrollTop;Eingabe.stopp();titel();$('start').scrollTop=y};$('kamAus').onclick=kameraAus;
 let sel=0,warZu=true,kopfFrei=true,druecke=0,mundFrei=false,gewaehlt=false; // gewaehlt: Am Titel drückt der Mund erst nach einer Kopfbewegung, sonst startet ein Gähnen das Spiel
 function menue(dt){
-  const an=G.kap<0&&Eingabe.an()&&!laeuft&&!belegt();$('kamAus').hidden=!an;kamRuhe=an&&(!Z.da||Math.abs(F.steer)<.45)&&performance.now()-letzte>1000?kamRuhe+dt:0;if(kamRuhe>60){kamRuhe=0;return kameraAus()} // niemand wählt etwas aus: Kamera aus
+  const an=G.kap<0&&Eingabe.an()&&!laeuft&&!Name.offen()&&!codeFach;$('kamAus').hidden=!an;kamRuhe=an&&(!Z.da||Math.abs(F.steer)<.45)&&performance.now()-letzte>1000?kamRuhe+dt:0;if(kamRuhe>60){kamRuhe=0;return belegt()?Eingabe.stopp():kameraAus()} // niemand wählt etwas aus: Kamera aus
   pausRuhe=G.pause&&mitGesicht()&&Eingabe.an()&&!laeuft&&performance.now()-letzte>1000&&(!Z.da||Eingabe.regung()<.15)?pausRuhe+dt:0;if(pausRuhe>180){pausRuhe=0;Eingabe.ruh()} // lange Pause: Kamera aus, „Weiterspielen“ holt sie zurück
   offen=F.mund>.55&&mitGesicht()&&Z.da?offen+dt:0;const druck=geht('mund')?'mund':['staunen','freundlich','boese'].find(geht),drueckt=druck==='mund'?F.mund>.55:ist(druck);
   const zu=belegt()||$('start').hidden||!mitGesicht()||laeuft||!hinweis.hidden;$('sehe').hidden=zu;
@@ -1154,7 +1154,7 @@ const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach
 addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')e.repeat||halte('links');else if(e.key==='ArrowRight')e.repeat||halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
-Abspann.binde({bis,knopf,ruhe:()=>ruhe,pause:()=>G.pause,gesicht:()=>mitGesicht(),name:()=>Name.von(0),stern:()=>!!G.held.stern});
+Abspann.binde({danach:()=>postDa(),bis,knopf,ruhe:()=>ruhe,pause:()=>G.pause,gesicht:()=>mitGesicht(),name:()=>Name.von(0),stern:()=>!!G.held.stern});
 Post.binde({F,Z,bis,knopf,fx,ruhe:()=>ruhe,titel,frei:()=>G.kap<0&&!belegt()&&!laeuft,annehmen:p=>{forderung=p;modus('minute')},kamera:f=>NAMENSAUGE.start(f),kameraAus:()=>{if(Post.offen())NAMENSAUGE.stopp()},an:()=>Eingabe.an()});
 alles();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);setTimeout(anmachen,250);if(Sprung.hole()==='code')codeAuf('koop.html');
 /* Kam jemand über einen Blickpost-Link, geht die Post nach dem ersten Tipp auf */

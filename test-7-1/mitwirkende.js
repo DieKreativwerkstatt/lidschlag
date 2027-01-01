@@ -40,5 +40,5 @@ const Abspann=(()=>{
         else{strecke=himmel.clientHeight+rolleEl.scrollHeight;rolleEl.style.transform=`translateY(${Math.round(himmel.clientHeight-x*strecke)}px)`}}
       if(t-bild>=.045){bild=t;const[n,p]=t<Z.titel?['nacht',{fahrt:1}]:t<Z.schluss?['nacht',{oben:1,stern:H.stern()}]:['halde',{an:1,ruht:1,mina:1,rost:1,stern:H.stern()}];B.male(g,n,t,{hp:1,hit:0,talk:0,F:Film.leer,ruhe,...p})}
       f.classList.toggle('hell',t>Z.hell&&t<Z.schluss);f.classList.toggle('aus',t>Z.ende-1.4);return weiter||t>=Z.ende});
-    if(id!==lauf)return;zu();if(spur)Musik.spiele(spur)}
+    if(id!==lauf)return;zu();if(spur)Musik.spiele(spur);H.danach?.()}
   return{binde(h){H=h},zeig,zu,offen:()=>!!fach,Z}})();

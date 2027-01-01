@@ -58,6 +58,7 @@ async function kamera(){
   stopp();const r=runde,s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});
   // Inzwischen abgebrochen oder neu gestartet? Dann geht ein spät eintreffendes Kamerabild sofort wieder aus
   if(r!==runde){s.getTracks().forEach(t=>t.stop());return false}
+  if(document.hidden){s.getTracks().forEach(t=>t.stop());await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));return r===runde?kamera():false} // App gewechselt, während gefragt wurde
   strom=s;wache.an(s);s.getVideoTracks()[0].onended=()=>{if(strom===s){stopp();Z.beiEnde?.()}};
   video=document.getElementById('kamera');video.srcObject=strom;await video.play();if(r!==runde)return false;Z.modus='kamera';return true
 }
