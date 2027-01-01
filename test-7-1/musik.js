@@ -91,6 +91,12 @@ function orTakt(s){ // vor jedem Schritt: starten, Tempo nachziehen oder anhalte
     const q=ac.createBufferSource(),g=ac.createGain();q.buffer=o.p;q.loop=true;q.loopStart=o.ab;q.loopEnd=o.ab+lang;q.playbackRate.value=eile;g.gain.setValueAtTime(0,due);g.gain.linearRampToValueAtTime(1,due+.04);q.connect(g);g.connect(or);q.start(due,o.ab+pos*S%lang);orLauf={q,g,eile}}
   else if(orLauf.eile!==eile){orLauf.q.playbackRate.setValueAtTime(eile,due);orLauf.eile=eile}
 }
+/* Ein eingespieltes Stück genau einmal, ohne Takt und Schleife: der Abspann. ab ist die Startsekunde */
+let einzeln=null;
+function einmalAus(){if(!einzeln)return;const{q,g}=einzeln,t=ac.currentTime;einzeln=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08);try{q.stop(t+.5)}catch{}}
+async function einmal(n,ab=0){
+  if(!ac||ac.state!=='running')return false;if(!orch.has(n))await hole(n);const o=orch.get(n);if(!o)return false;if(ab>=o.p.duration)return true;
+  einmalAus();const q=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.04;q.buffer=o.p;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(ab?.25:.02));q.connect(g);g.connect(or);q.start(t,ab);einzeln={q,g};return true}
 const stelle=()=>{if(klang==='synth'||!TAKTE[spur])return pos;const p=pos%(TAKTE[spur]*16);return spur==='morgen'&&p>=64?p-64:p}; // gleiche Reihenfolge der Akkorde wie das Orchester
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const t=ac.currentTime;
@@ -101,7 +107,7 @@ setInterval(()=>{
 const F=(f1,f2,d,typ='triangle',v=.16,w=0)=>{if(!ac)return;const t=ac.currentTime+.01+w;stimme(t,d,f1,typ,v,[fx],{nach:f2})};
 const lauf=(n,d,typ='puls',v=.1)=>n.forEach((k,i)=>F(hz(k),hz(k),d*1.7,typ,v,i*d));
 let presse;
-return{wecke,/* Für den Film am Ende: derselbe Ton noch einmal als Strom */mitschnitt(){if(!presse||!ac.createMediaStreamDestination)return null;const d=ac.createMediaStreamDestination();presse.connect(d);return{strom:d.stream,weg(){try{presse.disconnect(d)}catch{}}}},laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,mimik:v=>mi=v,
+return{wecke,einmal,einmalAus,hole:n=>ac?hole(n):Promise.resolve(),/* Für den Film am Ende: derselbe Ton noch einmal als Strom */mitschnitt(){if(!presse||!ac.createMediaStreamDestination)return null;const d=ac.createMediaStreamDestination();presse.connect(d);return{strom:d.stream,weg(){try{presse.disconnect(d)}catch{}}}},laeuft:()=>ac?.state==='running',beiWechsel:f=>wechsel=f,spur:()=>spur,druck:v=>v===undefined?druck:druck=v,eile:v=>eile=v,mimik:v=>mi=v,
  /* Sekunden bis zum ersten Viertelschlag, der frühestens in min Sekunden kommt */
  schlag(min){if(!ac||ac.state!=='running'||!spur||!due)return null;const st=60/STUECK[spur].bpm/4/eile;let p=Math.ceil(pos/4)*4,t=due+(p-pos)*st-ac.currentTime;while(t-4*st>=min)t-=4*st;while(t<min)t+=4*st;return t},/* 0 aus, 1 nur Musik, 2 nur Geräusche, 3 beides */
  ton:v=>{art=v;an=v>0;if(!ac)return;const t=ac.currentTime;aus.gain.setTargetAtTime(an?.9:0,t,.05);if(an){muTor.gain.setTargetAtTime((v&1)*lautM*leiser,t,.05);fxTor.gain.setTargetAtTime((v>>1)*lautF,t,.05)}},

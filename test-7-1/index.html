@@ -179,6 +179,19 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 #tasten button{overflow:hidden}
 @media(max-width:360px),(orientation:landscape) and (max-width:740px){#tasten{gap:4px}#tasten button{font-size:15px;padding:4px 0}}
 </style>
+<style>#abspann{position:fixed;inset:0;z-index:19;background:#0b0712;color:#fff3cf;overflow:hidden;transition:opacity 1.3s}#abspann[hidden]{display:none}#abspann.aus{opacity:0}
+#abspann canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(56%,75vw);min-height:42%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;-webkit-mask-image:linear-gradient(transparent,#000 26%);mask-image:linear-gradient(transparent,#000 26%)}
+#abspann .himmel{position:absolute;inset:0 0 34%;overflow:hidden;padding:0 max(18px,env(safe-area-inset-left));-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 82%,transparent)}
+#abspann .rolle{position:absolute;left:0;right:0;top:0;margin:auto;max-width:620px;padding:0 20px;text-align:center;font:26px/1.2 VT323,monospace;will-change:transform}#abspann .rolle[hidden],#abspann section[hidden]{display:none}
+#abspann .rolle.steht{top:0;bottom:0;display:grid;align-content:center}
+#abspann section{margin:0 0 42px}#abspann h3{margin:0 0 10px;font:400 24px/1.1 'Jersey 15',monospace;color:#f0a062;letter-spacing:.04em}#abspann p{margin:0 0 6px;text-wrap:balance}
+#abspann .wer{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:right}#abspann .wer span{text-align:left;color:#b4e6c6}#abspann .wer b{font-weight:400}
+#abspann .karte{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:0 20px;text-align:center;opacity:0;transform:translateY(10px)}#abspann .karte.da{opacity:1;transform:none;transition:opacity 1.1s,transform 1.4s}
+#abspann .karte small{font:24px/1.2 'Jersey 15',monospace;color:#f0a062;text-wrap:balance}#abspann .karte strong{font:400 clamp(34px,9vw,58px)/1.05 VT323,monospace;text-wrap:balance}
+#abspann .karte.titel strong{font:400 clamp(30px,10.5vw,92px)/1.1 Sixtyfour,monospace;text-shadow:0 0 26px #f0a062aa}#abspann .karte.titel.da{transition:opacity .12s,transform .12s}#abspann .karte.letzte strong{color:#fbd28a}
+#abspann canvas{filter:none;transition:filter 3s}#abspann.hell canvas{filter:brightness(1.18) saturate(1.1)}
+#abspann .reihe{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}#abspann .reihe button{min-height:46px;padding:6px 12px;background:#170d22b8;border-color:#f0a06299}
+@media(orientation:landscape){#abspann canvas{right:auto;width:52%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent)}#abspann .himmel{inset:0 0 0 50%}#abspann .karte.titel strong{font-size:clamp(28px,4.9vw,76px)}}@media(orientation:landscape) and (max-height:480px){#abspann .rolle{font-size:22px}#abspann .karte strong{font-size:36px}}@media(prefers-reduced-motion:reduce){#abspann *{transition:none!important}}</style>
 </head>
 <body>
 <main id="spiel">
@@ -246,27 +259,29 @@ body:not(.frei) #oben{flex-direction:column-reverse;justify-content:flex-end}bod
 <video id="wachfilm" playsinline muted aria-hidden="true"></video>
 <video id="kamera" playsinline muted aria-hidden="true"></video>
 </main>
-<script src="sprachen.js?v=758e224e" integrity="sha256-dY4iThO7Ql2UQppmerx/9SNbl2BiDMVB9uE9zw3Zt+w="></script>
-<script src="geschichte-texte.js?v=b04a9156" integrity="sha256-sEqRVrGjeSasqTUTdnBnqjDOsFAuNovcBaiO+ZXE0J4="></script>
+<script src="sprachen.js?v=77c6ad06" integrity="sha256-d8atBopKfpfv+51yhaY1IRrU1nx6oSi+YxQKE/Ysxe4="></script>
+<script src="geschichte-texte.js?v=585fe04b" integrity="sha256-WF/gS+XkUiCUO8UyxsOjjv/QmNJllE2H7kbW/QqsTRY="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
-<script src="bilder.js?v=058a4a2a" integrity="sha256-BYpKKidBNmTJYZWVG7kRdGPdjiL4X5eTGoNXS1cgqAg="></script>
-<script src="musik.js?v=ce83521d" integrity="sha256-zoNSHUYbv+Xvjt9PQPZ3ytBt7Uxcdlce+gj6cB+OMTw="></script>
+<script src="bilder.js?v=8f630aae" integrity="sha256-j2MKrr40Jy7OpMdfAAIGOuPqciYO0JDen1aRFXWeFgA="></script>
+<script src="musik.js?v=8f7d2dbc" integrity="sha256-j30tvLe6z/CvXEmxhk4VNpEzYPSB/njMHRafVrD1eVk="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
-<script src="echt.js?v=ee5b3698" integrity="sha256-7ls2mGJehUJ2K0fmOKuQ9JZzAHdC6doWNQJCNrqRb0A="></script>
-<script src="lader.js?v=8a633595" integrity="sha256-imM1lbDy1Xf7GKcyna6tA0NV+of5mje5NN5lpLl8uHw="></script>
-<script src="helfer.js?v=bbf50cad" integrity="sha256-u/UMrfGGSeGg6UrrE411+M1Zfgsb+GgjEHZV5wZAIWc="></script>
-<script src="gesicht.js?v=970b0480" integrity="sha256-lwsEgJ7hSQzqkyRaPfAM4IN6020AfePhD83HIUPgQqI="></script>
-<script src="geschichte.js?v=29f8055d" integrity="sha256-KfgFXWCkxK3zaBsISCxP4gE+s1KyMS7M+NzDRWPqVzY="></script>
-<script src="hinweise.js?v=9b8f8448" integrity="sha256-m4+ESEaLOH1v+SU416j7EnraxDkk7+tZUqYPFGp31EU="></script>
-<script src="name-texte.js?v=1d67573d" integrity="sha256-HWdXPceudbBYb/snmatBKyy0md6n7CCtPnlt7cNn9wg="></script>
-<script src="name.js?v=732813c9" integrity="sha256-cygTyQEFaV9HUuq5Grlv2fob9Ckd/v5YXWmuCKAei08="></script>
-<script src="nachtlicht-texte.js?v=f89c12bf" integrity="sha256-+JwSv14JXDPoDZVePf29Etqf68AbKsyHrOMrdj1Nqng="></script>
+<script src="echt.js?v=a3b58c04" integrity="sha256-o7WMBGGL37oBRr+Y3191XTNr6n7Pn7YEHlM3Py3wTcM="></script>
+<script src="lader.js?v=122dfb96" integrity="sha256-Ei37lhKXEFHwWZ+Bv3O5WWnQVe/QpJtjGSs48ILOr5g="></script>
+<script src="helfer.js?v=158fc394" integrity="sha256-FY/DlMNteZJOnzDEsGPMfzsusJhPzq+KTKJ9D6Dbtzs="></script>
+<script src="gesicht.js?v=4b09fd1c" integrity="sha256-Swn9HPsce7G8/rrnKCXFGrC4AHIJoZaUJ3fdLqR/H6A="></script>
+<script src="geschichte.js?v=a9aabc1e" integrity="sha256-qaq8HqJitO52wj50Ahbpwjd0W83rHUDnvVwj8uSzNI0="></script>
+<script src="hinweise.js?v=0288e589" integrity="sha256-AojlicB9rImq2bUfdLOKWwxI4LYqFMTGqQSrZbKZhf0="></script>
+<script src="name-texte.js?v=2bbd30b3" integrity="sha256-K70ws8OY2136mgf5r8jBXgaeVJaMCKIoTCzNc4eTaKI="></script>
+<script src="name.js?v=cd112d38" integrity="sha256-zREtOBlF14QRY/DF+Nzvw4apmzniiyE4N6DtQsdduBo="></script>
+<script src="nachtlicht-texte.js?v=ac02792d" integrity="sha256-rAJ5LW6huQrkA/6eNuLUA7GlbPBcKvAa1wJladJgRaY="></script>
 <script src="nachtlicht.js?v=023e79e0" integrity="sha256-Aj554He8vJ98nGa55M3AWxKFI4A0bkPzcWVbzd5KazI="></script>
-<script src="pikto.js?v=8c643e4a" integrity="sha256-jGQ+Sm8t4gGwTGH996NoHg3wTZv/A/+GdkFaRdtfZ1E="></script>
-<script src="film.js?v=a2d96ade" integrity="sha256-otlq3hhnSwSzGWwuEBBDPv818PdHyRpqGQ5YckK/0I0="></script>
-<script src="blickpost.js?v=f165a184" integrity="sha256-8WWhhPlOIGS8loJXmMfIMCGJMjxY8AAadIFundL/FDk="></script>
-<script src="startkarte.js?v=ef91cfb4" integrity="sha256-75HPtLKsalb3n6WaACNr+a296s3ZdYxadyWU9UB1D5Q="></script>
-<script src="spiel.js?v=d3686456" integrity="sha256-02hkVlRLaUFgNV07cLIuhAc3oN+gozCHawtO7Mbcqd8="></script>
-<script src="start.js?v=6e3fbf77" integrity="sha256-bj+/d0Xr02HjmeRhc76mbDOZnySL/NR64tcjK1guZYs="></script>
+<script src="pikto.js?v=d939dcf5" integrity="sha256-2Tnc9coo2r+qgElig3l0E7R3MFxxSOwvW8sGk6/KAas="></script>
+<script src="film.js?v=bc0c9624" integrity="sha256-vAyWJN7ltianJT0HK2Xp1aKFQmCAnPMAw7XqyZ2jEA8="></script>
+<script src="blickpost.js?v=a4bee0ad" integrity="sha256-pL7grUdq8INcDhhAmKmtJkHavXQKvVbN/inuRAL3sSw="></script>
+<script src="mitwirkende-texte.js?v=5c29c5a3" integrity="sha256-XCnFo3R6pKrik2QSNOAEsTOY+a1EgZ6sPJmxDp5yrSM="></script>
+<script src="mitwirkende.js?v=f80df96e" integrity="sha256-+A35bpN3FXH8My5O9QGsrnrnUaL/2vhyfFv+CGqj7e8="></script>
+<script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
+<script src="spiel.js?v=78a28ccc" integrity="sha256-eKKMzCn6RS1f9fJZQceXvgxWVRQXh5n9mpzFZuipuRY="></script>
+<script src="start.js?v=452f5444" integrity="sha256-RS9URFiGlp839HLQ5b2WgnmSxaj5MrDsBKvXQKc7aKc="></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),kl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mit
 const leer=()=>({boese:0,freundlich:0,staunen:0,mund:0,spuck:0,lidL:0,lidR:0,steer:0}),fern=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const flaeche=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';return g};
 const V={P:[],fest:false,an:false,hell:255,dunkel:false,ms:0,rate:4,durchgang:0,worker:null,fehler:null,seite:'user',beiWerten:null,beiEnde:null};
-let video,strom,lauf=0,rahmen,mosaik,kachel,letzte=-1,naechste=0,busy=false,leute=[],raus=[],raster=[],rast=0,dran=0,lose=0,plan=null,uhr=0,arbeiter,rechner,antwort,bereit=null,fertig=false,nr=0,messe=false,zahl=MAX;
+const wache=Bildwache();let video,strom,lauf=0,rahmen,mosaik,kachel,letzte=-1,naechste=0,busy=false,leute=[],raus=[],raster=[],rast=0,dran=0,lose=0,plan=null,uhr=0,arbeiter,rechner,antwort,bereit=null,fertig=false,nr=0,messe=false,zahl=MAX;
 /* ---------- Laden ---------- */
 function lade(fort=()=>{}){return bereit??=(async()=>{
   const skript=[...document.scripts].find(s=>/(^|\/)lader\.js/.test(s.getAttribute('src')||''));
@@ -40,13 +40,17 @@ function lade(fort=()=>{}){return bereit??=(async()=>{
   V.worker=false;const r=VieleRechner();await r.lade(Lader,fort);rechner=r})().then(()=>{fertig=true},e=>{bereit=null;throw e})}
 function rechne(a,weg=[]){return arbeiter?new Promise((ok,nein)=>{antwort=d=>{antwort=null;d.fehler?nein(Error(d.fehler)):ok(d)};arbeiter.postMessage(a,weg)}):(async()=>{const t=performance.now(),r=await rechner.rechne(a);return{...r,ms:performance.now()-t}})()}
 /* ---------- Kamera ---------- */
-function stopp(){lauf++;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;if(video)video.srcObject=null;V.an=false}
+function stopp(){lauf++;ruht=false;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;if(video)video.srcObject=null;V.an=false}
 async function kamera(wunsch={facingMode:{ideal:V.seite}}){
   if(!navigator.mediaDevices?.getUserMedia)throw Error('keine Kamera');stopp();const ich=lauf;
   const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...wunsch,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
   if(ich!==lauf){s.getTracks().forEach(t=>t.stop());return false}
-  strom=s;const t=s.getVideoTracks()[0];t.onended=()=>{stopp();V.beiEnde?.()};const f=t.getSettings?.().facingMode;if(f)V.seite=f;V.geraet=t.getSettings?.().deviceId;
+  strom=s;wache.an(s);const t=s.getVideoTracks()[0];t.onended=()=>{stopp();V.beiEnde?.()};const f=t.getSettings?.().facingMode;if(f)V.seite=f;V.geraet=t.getSettings?.().deviceId;
   video=document.getElementById('kamera');video.srcObject=s;await video.play();if(ich!==lauf)return false;neu();V.an=true;return true}
+/* App gewechselt: Die Kamera geht wirklich aus, die Leute und ihre Plätze bleiben gemerkt. weiter() holt sie wieder */
+let ruht=false,ruhNr=0;function ruh(){if(!V.an)return;ruht=true;ruhNr++;strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});strom=null;if(video)video.srcObject=null}
+async function weiter(){if(!ruht)return false;ruht=false;const ich=lauf,nr=ruhNr,alt=()=>ich!==lauf||nr!==ruhNr,s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(V.geraet?{deviceId:{ideal:V.geraet}}:{facingMode:{ideal:V.seite}}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+  if(alt()){s.getTracks().forEach(t=>t.stop());return false}strom=s;s.getVideoTracks()[0].onended=()=>{stopp();V.beiEnde?.()};video.srcObject=s;try{await video.play()}catch(e){if(alt())return false;throw e}letzte=-1;return true}
 /* Vorne oder hinten. Webcams am Rechner kennen kein vorne und hinten, dort geht es reihum */
 async function wechsel(){
   const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(l.length<2)return'eine';
@@ -108,7 +112,7 @@ function bildHolen(){
   const W=video.videoWidth,H=video.videoHeight;if(!rahmen||rahmen.canvas.width!==W||rahmen.canvas.height!==H){rahmen=flaeche(W,H);raster=kacheln(W,H)}
   rahmen.globalAlpha=V.dunkel?.4:1;rahmen.drawImage(video,0,0);rahmen.globalAlpha=1} // bei wenig Licht gleitend rund 4 Bilder mitteln
 function takt(dt){
-  uhr+=dt;for(const p of leute)p.weg+=dt;if(!fertig||!V.an||!video||video.readyState<2||!video.videoWidth)return;
+  uhr+=dt;for(const p of leute)p.weg+=dt;if(V.an&&strom&&wache.schau(video,leute.some(p=>p.weg<.5))){stopp();return void V.beiEnde?.()}if(!fertig||!V.an||!video||video.readyState<2||!video.videoWidth)return;
   const frisch=video.currentTime!==letzte;if(!frisch)return;const jetzt=performance.now();if((busy||jetzt<naechste)&&!V.dunkel)return;letzte=video.currentTime;bildHolen();if(busy||jetzt<naechste)return;schritt(jetzt)}
 async function schritt(t0){
   busy=true;const ich=lauf;try{
@@ -142,5 +146,5 @@ const messen={start(i){messe=true;V.P[i].proben=[]},anzahl:i=>V.P[i].proben?.len
 function vorschau(g){const{width:w,height:h}=g.canvas;g.fillStyle='#08161c';g.fillRect(0,0,w,h);if(!V.an||!video?.videoWidth)return;const vw=video.videoWidth,vh=video.videoHeight,s=Math.min(w/vw,h/vh);
   g.save();g.translate(w/2+vw*s/2,h/2-vh*s/2);g.scale(-s,s);g.drawImage(video,0,0);g.restore();g.lineWidth=2;g.textAlign='center';g.textBaseline='middle';g.font="22px 'Jersey 15',monospace";
   V.P.forEach((p,i)=>{const x=w/2+vw*s/2-p.x*s,y=h/2-vh*s/2+p.y*s,r=Math.max(9,p.g*s*.8);g.strokeStyle='#9fd53a';g.strokeRect(x-r,y-r*1.2,r*2,r*2.4);g.fillStyle='#241333';g.fillRect(x-8,y+r*1.2,16,18);g.fillStyle='#fff3cf';g.fillText(i+1,x,y+r*1.2+10)})}
-return{V,lade,kamera,wechsel,stopp,takt,festhalten,messen,vorschau,lassWeg,neu,werte,regung,leute:()=>leute};
+return{V,lade,kamera,wechsel,stopp,ruh,weiter,takt,festhalten,messen,vorschau,lassWeg,neu,werte,regung,leute:()=>leute};
 })();

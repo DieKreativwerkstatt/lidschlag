@@ -1,3 +1,12 @@
+/* Lebt die Kamera noch? Echte Bilder rauschen immer, zwei gleiche hintereinander gibt es nicht. Ein Anruf oder eine andere App schaltet die Spur stumm.
+   schau() sagt einmal 'stumm' oder 'steht', sonst nichts. da: Ist gerade ein Gesicht zu sehen? Ohne Gesicht kann auch jemand die Linse zuhalten, das meldet das Spiel schon selbst */
+function Bildwache(){let strom=null,stumm=0,gesagt=false,geguckt=0,gleich=0,alt='',g=null,frisch=0;return{
+  an(s){strom=s;stumm=geguckt=frisch=0;gesagt=false;alt='';const t=s.getVideoTracks()[0];t.onmute=()=>{if(strom===s)stumm=performance.now()};t.onunmute=()=>{if(strom===s){stumm=0;gesagt=false}}},
+  stumm:()=>stumm>0,lebt:()=>!stumm&&frisch>2,
+  schau(video,da){const jetzt=performance.now();if(stumm)return!gesagt&&jetzt-stumm>1200&&(gesagt=true)?'stumm':'';
+    if(jetzt-geguckt<450)return'';if(jetzt-geguckt>2500)gleich=jetzt;geguckt=jetzt;if(video.paused&&strom?.active)video.play().catch(()=>{});if(video.readyState<2)return'';
+    if(!g){const c=document.createElement('canvas');c.width=24;c.height=18;g=c.getContext('2d',{willReadFrequently:true})}
+    g.drawImage(video,0,0,24,18);const neu=g.getImageData(0,0,24,18).data.join();if(neu!==alt){alt=neu;gleich=jetzt;frisch++;return''}return da&&jetzt-gleich>2500?'steht':''}}}
 /* Gesichtserkennung für mehrere Personen laden. Jede Datei muss ihrer Prüfsumme in echt.js entsprechen */
 const Lader=(()=>{
 const MERK=[['browDownLeft','browDownRight'],['browInnerUp'],['browOuterUpLeft','browOuterUpRight'],['jawOpen'],['mouthSmileLeft','mouthSmileRight'],['mouthFrownLeft','mouthFrownRight'],['mouthPressLeft','mouthPressRight'],['eyeSquintLeft','eyeSquintRight'],['mouthPucker'],['mouthShrugLower','mouthShrugUpper'],['noseSneerLeft','noseSneerRight']];

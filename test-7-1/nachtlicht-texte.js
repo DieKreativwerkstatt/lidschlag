@@ -1,7 +1,7 @@
 /* Übersetzungen für das Nachtlicht. Reihenfolge: Deutsch, dann en, fr, nl, pl, ro, it, es, pt */
 for(const[d,...u]of[
 ["Nachtlicht: {0}","Night light: {0}","Veilleuse : {0}","Nachtlampje: {0}","Lampka nocna: {0}","Lampă de veghe: {0}","Luce notturna: {0}","Luz de noche: {0}","Luz de presença: {0}"],
-["Automatisch","Automatic","Automatique","Automatisch","Automatycznie","Automat","Automatica","Automática","Automática"],
+["Automatisch","Automatic","Automatique","Automatisch","Auto","Automat","Automatica","Automática","Automática"],
 ["Immer an","Always on","Toujours allumée","Altijd aan","Zawsze włączona","Mereu aprinsă","Sempre accesa","Siempre encendida","Sempre ligada"],
 ["Aus","Off","Éteinte","Uit","Wyłączona","Stinsă","Spenta","Apagada","Desligada"],
 ["Mina: „Mach uns ein Licht an, ich seh dich kaum.“","Mina: “Turn a light on for us, I can hardly see you.”","Mina : « Allume-nous une lumière, je te vois à peine. »","Mina: “Doe een lichtje voor ons aan, ik zie je haast niet.”","Mina: „Zapal nam światło, ledwo cię widzę.”","Mina: „Aprinde-ne o lumină, abia te văd.”","Mina: «Accendici una luce, ti vedo appena.»","Mina: «Enciéndenos una luz, apenas te veo.»","Mina: «Acende-nos uma luz, mal te vejo.»"],

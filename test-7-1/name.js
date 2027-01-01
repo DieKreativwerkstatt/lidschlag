@@ -2,7 +2,7 @@
    Namen bleiben auf diesem Gerät und werden immer als reiner Text angezeigt */
 const Name=(()=>{
 const LEITER=[62,65,67,69,72,74,77,79,81]; // d-Moll ohne schiefe Nachbarn, passt zur Musik des Spiels
-const sauber=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12).trim();
+const sauber=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12).replace(/[\uD800-\uDBFF]$/,'').trim();
 const zahl=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 let namen=[];try{const l=JSON.parse(localStorage.getItem('lidschlag6-namen')||'[]');if(Array.isArray(l))namen=l.slice(0,10).map(sauber)}catch{}
 const von=i=>namen[i]||'';
@@ -56,7 +56,7 @@ function oeffne({plaetze=[''],ab=0,auge=null,danach=()=>{}}={}){
       h.onclick=()=>{Musik.wecke();const n=sauber(e.value);e.value=n;if(n){const w=Musik.anschluss()?.ac;w?.state==='running'?spiele(n):setTimeout(()=>spiele(n),250)}else e.focus()};e.onkeydown=x=>{if(x.key==='Enter'){h.focus({preventScroll:true});h.click();x.preventDefault()}};
       if(p)z.append(el('label',p,{for:'name'+i}));z.append(e,h);if(auge){const m=el('button',Ü('Mit den Augen morsen'),{class:'augen'});m.onclick=()=>{for(const x of feld.querySelectorAll('input'))setze(+x.dataset.i,x.value);morsen(i)};z.append(m)}teile.push(z)});
     const k=el('div','',{class:'knoepfe'}),f=el('button',Ü('Fertig'),{class:'haupt'});f.onclick=fertig;k.append(f);
-    teile.push(k,el('small',Ü('Einsprechen geht mit dem Mikrofon auf deiner Tastatur. Das macht dein Gerät, nicht das Spiel. Der Name wird nur hier gespeichert.')));feld.replaceChildren(...teile);feld.scrollTop=0;feld.onkeydown=e=>{if(e.key==='Escape')fertig()};(fokus<0?f:feld.querySelector(`#name${fokus}`)).focus({preventScroll:true})}
+    teile.push(k,el('small',Ü('Einsprechen geht mit dem Mikrofon auf deiner Tastatur. Das macht dein Gerät, nicht das Spiel. Der Name bleibt hier, außer du verschickst eine Blickpost.')));feld.replaceChildren(...teile);feld.scrollTop=0;feld.onkeydown=e=>{if(e.key==='Escape')fertig()};(fokus<0?f:feld.querySelector(`#name${fokus}`)).focus({preventScroll:true})}
   async function morsen(i){const ich=++lauf,h=el('h2',Ü('Kamera startet')),p=el('p',Ü('Einen Moment.')),k=el('div','',{class:'knoepfe'}),ab=el('button',Ü('Zurück'));let an=false;
     const aus=()=>{summ(0);if(an){an=false;auge.stopp()}};ab.onclick=()=>{aus();liste(i)};feld.onkeydown=e=>{if(e.key==='Escape')ab.click()};k.append(ab);feld.replaceChildren(h,p,k);ab.focus({preventScroll:true});
     try{an=true;await auge.start(x=>{if(ich===lauf)p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(x*100))})}catch(e){if(ich!==lauf)return;aus();h.textContent=Ü('Das hat nicht geklappt');p.textContent=Ü(e?.name==='NotAllowedError'||e?.name==='SecurityError'?'Die Kamera ist nicht erlaubt.':'Kamera oder Gesichtserkennung lassen sich nicht starten.');return}

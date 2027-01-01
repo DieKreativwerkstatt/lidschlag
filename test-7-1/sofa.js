@@ -365,13 +365,13 @@ let malT=0;function tick(z){requestAnimationFrame(tick);const dt=Math.min(.05,(z
   if(zustand==='suche'||zustand==='spiel'){anzeige();if(uhr>=malT||malT>uhr+1){malT=uhr+(BW*BH>62000?.03:0);male()}}}
 /* ---------- Karten ---------- */
 function reihe(knoepfe){const r=el('div','',{class:'reihe'});for(const[t,tun,leise]of knoepfe)r.append(Pikto(el('button',Ü(t),{onclick:tun,...(leise?{class:'leise'}:{})}),t));$('karte').append(r);return r}
-function karte(teile,...knoepfe){const k=$('karte');k.hidden=false;k.innerHTML='';k.className='';for(const t of teile)k.append(Array.isArray(t)?el(t[0],t[1]):t);if(knoepfe.length)reihe(knoepfe).querySelector('button').focus({preventScroll:true});k.scrollTop=0;return k}
+function karte(teile,...knoepfe){echtWeg();const k=$('karte');k.hidden=false;k.innerHTML='';k.className='';for(const t of teile)k.append(Array.isArray(t)?el(t[0],t[1]):t);if(knoepfe.length)reihe(knoepfe).querySelector('button').focus({preventScroll:true});k.scrollTop=0;return k}
 /* ruhWahl ist die gespeicherte Wahl, ruhe gilt gerade: Solange das Nachtlicht leuchtet, sind Blitze und Wackeln gedämpft */
 let ruhWahl=ruhe;const ruheNeu=()=>{ruhe=ruhWahl||Nachtlicht.leuchtet()};
 Nachtlicht.start({gesichter:()=>{const v=$('kamera');return V.P.filter(p=>p.weg<1).map(p=>({x:p.x/v.videoWidth,y:p.y/v.videoHeight,g:p.g/v.videoWidth}))},viele:()=>true,beiWechsel:ruheNeu});
 const einstellungen=()=>({titel:'Einstellungen',zu:true,knoepfe:[['Ohne Wackeln und Blitze',()=>{ruhWahl=!ruhWahl;merke('ruhe',ruhWahl?'1':'0');ruheNeu()},'still',()=>ruhWahl],['ASMR-Geräusche',()=>Asmr.setze(!Asmr.an()),'still',()=>Asmr.an()],[NACHTLICHT,()=>Nachtlicht.weiter(),'still breit']]});
 function rand(...teile){const a=$('rand');a.innerHTML='';a.hidden=!teile.length;$('alles').classList.toggle('seite',!!teile.length);a.append(...teile);masse()}
-function stelle(z){zustand=z;haelt=false;$('halt').hidden=z!=='spiel';$('alles').classList.toggle('suche',z==='suche');eng()}
+function stelle(z){echtWeg();zustand=z;haelt=false;$('halt').hidden=z!=='spiel';$('alles').classList.toggle('suche',z==='suche');eng()}
 const eng=()=>{masse();$('alles').classList.toggle('eng',innerWidth-$('bild').getBoundingClientRect().right<104)};
 addEventListener('resize',eng);document.fonts?.ready.then(eng);
 function titel(){gang++;stelle('titel');Viele.stopp();V.modus='';lass();rand();ruf('');Musik.eile(1);Musik.spiele('titel');
@@ -381,7 +381,7 @@ function titel(){gang++;stelle('titel');Viele.stopp();V.modus='';lass();rand();r
   gruppen:[{knoepfe:[['Los, alle aufs Sofa',()=>suche(),'haupt'],['Probieren ohne Kamera',probieren,'gift'],['Zurück zum Hauptmenü',()=>location.href='./','still']]},
   {titel:'Dauer und Laune',knoepfe:[wahl('Kurz','lang',false),wahl('Lang','lang',true),wahl('Gemütlich','frech',false),wahl('Frech','frech',true)]},
   einstellungen()],
-  fuss:['Lang dauert gut zwei Minuten, kurz eine.','Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert.','Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.']})}
+  fuss:['Lang dauert gut zwei Minuten, kurz eine.','Nur filmen, wer einverstanden ist. Bei Kindern fragt ihr die Eltern. Die Bilder bleiben auf dem Gerät und werden nicht gespeichert, außer ihr nehmt am Ende das Schlussfoto selbst mit.','Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck.']})}
 let titelbild=null;
 /* Leute fürs Titelbild: jeder mit eigener Miene */
 function besetze(n){G=Sofa.neu({n,bot:'echt',reihen:null});G.akt=0;F=[];setzeHin(n);G.P.forEach((p,i)=>{p.weg=0;Object.assign(p.W,leer(),[{freundlich:.9},{staunen:.8},{freundlich:.7,mund:.5},{boese:.8},{freundlich:1},{staunen:.9,mund:.6},{boese:.5},{freundlich:.8}][i%8])})}
@@ -447,21 +447,56 @@ const TITEL={freundlich:'Sonnenschein vom Dienst',boese:'Bester Wachhund nach Ro
 /* Welche Bilder kleben im Album? Das Gruppenbild zuerst, dann der Reihe nach. Von den verwackelten nur die zwei letzten, mehr wären geprahlt */
 function auswahl(){const gut=bilder.filter(b=>b.gut&&b.a!=='schluss'),fehl=bilder.filter(b=>!b.gut),max=lang?9:7,k=new Set([...gut.sort((a,b)=>b.alle-a.alle).slice(0,max-Math.min(2,fehl.length)),...fehl.slice(-(gut.length?2:4))]);return[...bilder.filter(b=>b.a==='schluss'&&b.gut),...bilder.filter(b=>k.has(b))]}
 function schluss(){stelle('album');const ziel=G.ende==='ziel',ich=++gang,S=Sprache();Musik.eile(1);ziel?fx.sieg():fx.aus();Musik.spiele(ziel?'oma':'stille');rand();ruf('');const pkt=G.punkte.toLocaleString(S);
-  const b=auswahl(),f=el('div','',{id:'fotos'});b.forEach((x,i)=>{const o=el('figure','',{class:(x.a==='schluss'&&x.gut?'gross ':'')+(x.gut?'':'fehl'),style:`--r:${((i*37%7)-3)*.55}deg;--n:${i}`}),t=Ü(...x.t);o.append(el('img','',{src:x.bild.toDataURL(),alt:Ü('Familienfoto')+': '+t}),el('figcaption',t));f.append(o)});
+  const b=auswahl(),f=el('div','',{id:'fotos'});b.forEach((x,i)=>{const o=el('figure','',{class:(x.a==='schluss'&&x.gut?'gross ':'')+(x.gut?x.alle?'gold':'':'fehl'),style:`--r:${((i*37%7)-3)*.55}deg;--n:${i}`}),t=Ü(...x.t);o.append(el('img','',{src:x.bild.toDataURL(),alt:Ü('Familienfoto')+': '+t}),el('figcaption',t));f.append(o)});
   const t=[['h2',Ü(ziel?'Album voll!':'Sendeschluss')],['p',ziel?Ü(G.fotos===1?'1 Foto, {1} Punkte. Oma Edda hängt es in den Flur.':'{0} Fotos, {1} Punkte. Oma Edda hängt sie alle in den Flur.',G.fotos,pkt):G.fotos?Ü(G.fotos===1?'1 Foto ist trotzdem was geworden. {1} Punkte.':'{0} Fotos sind trotzdem was geworden. {1} Punkte.',G.fotos,pkt):Ü('Das Auge hat nur Sofa fotografiert. Es war ein schönes Sofa.')]];
   if(!ziel&&probe)t.push(['p',Ü('Kissen 1 hält den Auslöser. Kissen 1 bist du.')]);
+  if(ziel){const gold=bilder.filter(x=>x.gut&&x.alle).length,p=el('p',gold<G.alle?Ü('{0} von {1} Fotos mit allen drauf. Schafft ihr {1}?',gold,G.alle):Ü('Alle {0} Fotos mit allen drauf. Jedes bekommt einen Goldrand.',gold),{class:'gold'});t.push(p)}
   if(ziel){const k=`sofa-best-${G.o.n}-${lang?1:0}${frech?1:0}${probe?'p':''}`,alt=+lese(k,0);if(G.punkte>alt)merke(k,G.punkte);if(G.punkte>alt&&alt)t.push(['p',Ü('Neuer Rekord!')]);else if(alt)t.push(['p',Ü('Rekord: {0}',alt.toLocaleString(S))])}
   if(b.length)t.push(f);
-  if(ziel){const l=el('div','',{id:'orden'}),o=Sofa.orden(G);l.append(el('h2',Ü('Orden des Abends')));o.forEach((a,i)=>{const z=el('div'),k=el('canvas');k.width=44;k.height=46;const q={...leer(),...(Sofa.POSE.includes(a)?{[a]:1}:a==='dreh'?{steer:.9}:a==='fleiss'||a==='schnell'?{freundlich:1}:a==='eigen'?{staunen:1}:{})};gesichtchen(k,q,a==='weg',i);const s=el('span');s.append(el('b',nenne(i)),' '+Ü(TITEL[a]));z.append(k,s);l.append(z)});t.push(l)}
+  const o=ziel?Sofa.orden(G):[],orden1=(a,i)=>{const z=el('div'),k=el('canvas');k.width=44;k.height=46;const q={...leer(),...(Sofa.POSE.includes(a)?{[a]:1}:a==='dreh'?{steer:.9}:a==='fleiss'||a==='schnell'?{freundlich:1}:a==='eigen'?{staunen:1}:{})};gesichtchen(k,q,a==='weg',i);const s=el('span');s.append(el('b',nenne(i)),' '+Ü(TITEL[a]));z.append(k,s);return z};
+  if(ziel){const l=el('div','',{id:'orden'});l.append(el('h2',Ü('Orden des Abends')));o.forEach((a,i)=>l.append(orden1(a,i)));t.push(l)}
   const neu=new Set(motive()),vorher=neu.size;for(const x of bilder)if(x.gut&&Sofa.MOTIVE.includes(x.a))neu.add(x.a);merke('sofa-motive',JSON.stringify([...neu]));const fehlt=Sofa.MOTIVE.length-neu.size;rache=Sofa.revanche(G)||'';
   const mehr=[];if(rache)mehr.push(Ü('{0} will eine Revanche.',Ü(NAME[rache])));if(neu.size)mehr.push(fehlt?Ü('Motive im Album: {0} von {1}.',neu.size,Sofa.MOTIVE.length):neu.size>vorher?Ü('Alle {0} Motive gesammelt! Das Auge weint ein bisschen.',neu.size):'');if(mehr.some(Boolean))t.push(['p',mehr.filter(Boolean).join(' ')]);
-  karte(t,['Nochmal',()=>probe?start(true):V.an?start(false):suche()],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1]).classList.add('album');
-  (async()=>{for(let i=0;i<b.length;i++){await warte(i?.28:.5);if(ich!==gang)return;fx.klick()}})()}
+  /* Ein echtes Foto gibt es nur, wenn die Kamera läuft und jemand ausdrücklich darauf tippt */
+  const kann=ziel&&!probe&&V.an&&$('kamera')?.videoWidth>0;if(kann){const z=el('div','',{id:'echtfrage'});z.append(el('p',Ü('Mina: „Darf es noch ein echtes Foto sein? Nur wenn alle wollen.“')),Pikto(el('button',Ü('Echtes Schlussfoto'),{class:'leise',onclick:()=>echtFoto(album)}),'Echtes Schlussfoto'));t.push(z)}
+  const album=(still)=>{if(still)f.classList.add('still');karte(t,['Noch mal',()=>probe?start(true):V.an?start(false):suche()],...(probe?[]:[['Andere Leute',()=>{for(let i=0;i<8;i++)Name.setze(AB+i,'');if(!V.an)return suche();Viele.neu();bereite()},1]]),['Zum Titel',titel,1]).classList.add('album');if(!still)(async()=>{const ich=++gang;for(let i=0;i<b.length;i++){await warte(i?.28:.5);if(ich!==gang)return;fx.klick()}})()};
+  if(ziel&&b.length)feier(b,o,orden1,()=>album(true));else album()}
+/* Die Feier: jedes Foto einzeln groß, das Gruppenbild zuletzt, dann jeder Orden für sich. Tippen geht einen Schritt weiter */
+async function feier(b,o,orden1,album){const ich=++gang,k=karte([]),gr=el('div','',{id:'gross'}),wo=el('p','',{class:'wo','aria-hidden':'true'});k.className='feier';k.append(gr,wo);let jetzt=()=>{};
+  const halt=s=>new Promise(r=>{const t=setTimeout(r,s*1000);jetzt=()=>{clearTimeout(t);r()}});gr.onclick=()=>jetzt();k.append(el('button',Ü('Zum Album'),{class:'leise ueber',onclick:()=>{if(ich===gang){gang++;album()}}}));
+  const gruppe=b.filter(x=>x.a==='schluss'&&x.gut).slice(0,1),l=b.filter(x=>!gruppe.includes(x)).slice(0,6),n=l.length+o.length+gruppe.length;let nr=0;
+  const zeig=async(x,g)=>{const fig=el('figure','',{class:(x.gut?x.alle?'gold':'':'fehl')+(g?' gruppe':''),style:`--r:${g?-1:((nr*37%7)-3)*.5}deg`}),t=Ü(...x.t);fig.append(el('img','',{src:x.bild.toDataURL(),alt:Ü('Familienfoto')+': '+t}),el('figcaption',t));gr.replaceChildren(fig);
+    if(g&&!ruhe)for(let i=0;i<28;i++)gr.append(el('i','',{class:'konfetti',style:`left:${(i*37+11)%100}%;background:${['#fbd28a','#f0a062','#67bfa6','#b04e5e','#fff3cf'][i%5]};animation-delay:${(i*.13%1.6).toFixed(2)}s;animation-duration:${(1.9+i%4*.3).toFixed(1)}s`}));setze(wo,++nr+'/'+n);g?fx.sieg():fx.klick();await halt(g?4:1.7)};
+  for(const x of l){await zeig(x);if(ich!==gang)return}
+  for(const[i,a]of o.entries()){const z=orden1(a,i);z.className='orden1';gr.replaceChildren(el('h2',Ü('Orden des Abends')),z);setze(wo,++nr+'/'+n);fx.perfekt(Math.min(7,i));await halt(o.length>5?1.3:1.7);if(ich!==gang)return}
+  // Zum Schluss das Bild, auf dem alle sind, auch das Auge
+  for(const x of gruppe){await zeig(x,true);if(ich!==gang)return}
+  gang++;album()}
+/* ---------- Echtes Schlussfoto: nur auf Knopfdruck, ein einziges Standbild, nur im Arbeitsspeicher ----------
+   Das scharfe Original liegt allein in echtO. Gezeigt und mitgenommen wird nur das grob verpixelte Bild mit Pixelgesichtern. Echt wird ein Gesicht erst, wenn es selbst angetippt wird.
+   Beim Verlassen der Karte, bei jedem Neustart und beim Schließen der Seite wird das Original geleert */
+let echtO=null;const echtWeg=()=>{if(!echtO)return;for(const c of[echtO.bild,echtO.grob,echtO.schau])if(c)c.width=c.height=1;echtO=null};addEventListener('pagehide',echtWeg);
+function echtMale(){const{bild:o,grob:k,schau:c,koepfe}=echtO,W=o.width,H=o.height,g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(k,0,0,W,H);
+  for(const q of koepfe)if(q.echt){g.save();g.beginPath();g.ellipse(q.x,q.y,q.g*.6,q.g*.78,0,0,7);g.clip();g.drawImage(o,0,0);g.restore()}
+  // Zugedeckte zuletzt: Sie gewinnen immer, auch wenn der Nachbar sich zeigt
+  for(const q of koepfe)if(!q.echt){const h=q.g*1.5;g.save();g.beginPath();g.ellipse(q.x,q.y,q.g*.8,q.g,0,0,7);g.clip();g.drawImage(k,0,0,W,H);g.restore();kopf(g,q.x,q.y+h*.04,h,{...leer(),freundlich:.8},q.i,1)}}
+async function echtFoto(zurueck){const ich=++gang,v=$('kamera'),h=el('h2','3',{class:'zahl'});karte([['p',Ü('Echtes Schlussfoto')],h],['Zurück zum Album',()=>{gang++;zurueck(true)},1]);
+  for(const n of[3,2,1]){setze(h,String(n));fx.tick(.2);await warte(.9);if(ich!==gang)return}
+  if(!V.an||!v?.videoWidth)return zurueck(true);fx.klick();const W=v.videoWidth,H=v.videoHeight,fl=(w,h)=>{const c=el('canvas');c.width=w;c.height=h;return c},o=fl(W,H),og=o.getContext('2d');og.translate(W,0);og.scale(-1,1);og.drawImage(v,0,0); // wie im Spiegel
+  // Grob: höchstens 32 Felder breit, und das größte erkannte Gesicht ist nie breiter als vier Felder. So bleibt auch ein übersehenes Gesicht nur eine Handvoll Farbflecken
+  const gmax=Math.max(0,...V.P.filter(p=>p&&p.weg<2).map(p=>p.g)),kw=gmax?Math.max(12,Math.min(32,Math.round(4*W/gmax))):24,kh=Math.max(1,Math.round(kw*H/W)),mitte=fl(kw*4,kh*4),grob=fl(kw,kh);mitte.getContext('2d').drawImage(o,0,0,kw*4,kh*4);grob.getContext('2d').drawImage(mitte,0,0,kw,kh);mitte.width=mitte.height=1;
+  const koepfe=V.P.map((p,i)=>p&&p.weg<2?{i,x:W-p.x,y:p.y,g:p.g,echt:false}:null).filter(Boolean),c=fl(W,H);c.id='echt';c.setAttribute('role','img');c.setAttribute('aria-label',Ü('Echtes Schlussfoto'));
+  const wahl=el('div','',{id:'echtwahl'}),kn=koepfe.map(q=>{const b=el('button','',{class:'leise','aria-pressed':'false'});b.onclick=()=>{q.echt=!q.echt;zeige()};wahl.append(b);return b}),zeige=()=>{if(!echtO)return;echtMale();koepfe.forEach((q,j)=>{kn[j].textContent=Ü(q.echt?'{0}, echt':'{0}, zugedeckt',nenne(q.i));kn[j].setAttribute('aria-pressed',q.echt)})};
+  c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=koepfe.map(q=>[Math.hypot(q.x-x,q.y-y)/q.g,q]).sort((a,b)=>a[0]-b[0])[0];if(q&&q[0]<1.1){q[1].echt=!q[1].echt;fx.klick();zeige()}};
+  const nimm=()=>c.toBlob(b=>{if(!b)return;const f=new File([b],'lidschlag-sofa.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=el('a','',{href:URL.createObjectURL(b),download:'lidschlag-sofa.png'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}},'image/png');
+  karte([['h2',Ü('Echtes Schlussfoto')],c,['p',Ü('Wer echt drauf will, tippt auf den eigenen Kopf. Kinder nur, wenn die Eltern Ja sagen.')],wahl,['small',Ü('Das Bild liegt nur auf diesem Bildschirm und verschwindet, sobald ihr weitergeht. Mitgenommen wird es genau so, wie es gerade zu sehen ist.')]],['Foto mitnehmen',nimm],['Zurück zum Album',()=>{gang++;zurueck(true)},1]).classList.add('echt');
+  echtO={bild:o,grob,schau:c,koepfe};zeige()}
 /* ---------- Ton, Bildschirm anlassen, Tab gewechselt, Kamera weg ---------- */
 $('halt').onclick=()=>haelt?weiter():pause();$('ton').onclick=()=>{ton=ton?0:3;Musik.wecke();Musik.ton(ton);$('ton').setAttribute('aria-pressed',!!ton);try{sessionStorage.setItem('tonwahl',ton)}catch{}};try{if(sessionStorage.getItem('tonwahl')==='0'){ton=0;Musik.ton(0);$('ton').setAttribute('aria-pressed',false)}}catch{}
 {const z=k=>{const v=+lese(k,100);return v>=0&&v<=100?v/100:1};Musik.laut(z('lautM'),z('lautF'));const k=lese('klang','synth');Musik.klang(['beides','akustik'].includes(k)?k:'synth')}
 const wach=()=>Wach.an(),lass=()=>Wach.aus();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{if(zustand!=='titel')wach();if(V.an)$('kamera').play().catch(()=>{})}});
+/* App gewechselt: Pause, und die Kamera geht wirklich aus. Beim Zurückkommen geht sie wieder an, die Plätze bleiben */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Viele.ruh()}else{if(zustand!=='titel')wach();if(V.an)Viele.weiter().catch(()=>V.beiEnde?.())}});
 V.beiEnde=()=>{if(zustand!=='titel')panne({name:'AbortError'})};
 document.documentElement.lang=Sprache();document.title='Lidschlag: '+Ü('Das ganze Sofa');uebersetze(document.body);
 window.sofa={g:()=>G,bilder:()=>bilder,plaetze:()=>plaetze,masse:()=>[BW,BH],Viele,Sofa,start,titel,suche,einrichten,pause,weiter,taste,zustand:()=>({zustand,haelt,probe,ruhe,uhr}),setze:n=>{zahl=n},schluss};titel();requestAnimationFrame(tick)})();

@@ -45,5 +45,5 @@ for(const[d,...u]of[
 ["Dauer und Laune", "Length and mood", "Durée et humeur", "Duur en sfeer", "Czas i nastrój", "Durată și dispoziție", "Durata e umore", "Duración y humor", "Duração e disposição"],
 ["Tempo", "Speed", "Vitesse", "Snelheid", "Tempo", "Viteză", "Velocità", "Velocidad", "Velocidade"],
 ["Code eingeben", "Enter code", "Entrer un code", "Code invoeren", "Wpisz kod", "Introdu codul", "Inserisci codice", "Introducir código", "Introduzir código"],
-["Allein mit Mina", "Alone with Mina", "Seul avec Mina", "Alleen met Mina", "Sam na sam z Miną", "Singur cu Mina", "Da soli con Mina", "A solas con Mina", "Sozinho com a Mina"]
+["Allein mit Mina", "Alone with Mina", "Solo avec Mina", "Alleen met Mina", "Sam na sam z Miną", "Doar cu Mina", "Da soli con Mina", "A solas con Mina", "Só com a Mina"]
 ])['en','fr','nl','pl','ro','it','es','pt'].forEach((k,i)=>{TEXTE[k][d]??=u[i]});

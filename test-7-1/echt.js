@@ -9,6 +9,7 @@ const ECHT={
 "gesicht/vision_wasm_internal.js": "sha256-aSP7gc0ynMF4v2QxgQsHWlMY7YLUcn7QwUuZtGVxWbs=",
 "gesicht/vision_wasm_internal.wasm": "sha256-9XbI61Hv1BnnALE8WALPud8dFQ4a2kQqc+sRlLsmg+M=",
 "ton/LICENSE.txt": "sha256-ouxvIjsAIUfQqlaOrxCHV/xowqfOI97Pc0Kt5xniRbw=",
+"ton/abspann.mp3": "sha256-hZvXg0+9lUlP9Q2I/OB4tAuJJNBQ20x/Rg4xU92eDwA=",
 "ton/auge.mp3": "sha256-BI8/o2rccCvkTvGyOWLyoRAIM3cp05vkZbrnZqe674U=",
 "ton/kampf.mp3": "sha256-fSGgJnot9KKbzZMHiJmwiisR+jzRb8YVCflqIZyaDBU=",
 "ton/knister.mp3": "sha256-v2qePx1WdHT6RGQa+v1TN1u5WCdn4SeQSLaSdZjs0Ig=",

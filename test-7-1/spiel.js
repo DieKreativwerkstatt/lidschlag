@@ -329,7 +329,7 @@ let kanaele=texte('kanaele').filter(x=>KANAELE[x]);
 async function zapp(D,wunsch){
   const alle=Object.keys(KANAELE);D.gesehen??=G.dauer?[]:G.gesehen??=[];
   if(alle.every(k=>D.gesehen.includes(k)))D.gesehen.length=0;
-  const war=lese('kanalzuletzt','').split(','),id=wunsch||zufall((l=>l.some(k=>!war.includes(k))?l.filter(k=>!war.includes(k)):l)(alle.filter(k=>!D.gesehen.includes(k)))),c=KANAELE[id];D.gesehen.push(id);if(!wunsch)merke('kanalzuletzt',[...war,id].filter(Boolean).slice(-6).join(','));
+  const fest=G.dauer==='minute'||G.dauer==='tag',war=fest?[]:lese('kanalzuletzt','').split(','),id=wunsch||zufall((l=>l.some(k=>!war.includes(k))?l.filter(k=>!war.includes(k)):l)(alle.filter(k=>!D.gesehen.includes(k)))),c=KANAELE[id];D.gesehen.push(id);if(!wunsch&&!fest)merke('kanalzuletzt',[...war,id].filter(Boolean).slice(-6).join(','));
   if(!kanaele.includes(id)){kanaele.push(id);merke('kanaele',JSON.stringify(kanaele));if(kanaele.length===alle.length)erfolg('zapp')}
   const alt={n:G.name,p:G.p,wer:$('wer').textContent,satz:$('satz').textContent,spur:Musik.spur(),druck:Musik.druck()},stand=$('stufen').hidden;
   banner();fx.aus();G.p.rausch=ruhe?.15:1.1;await warte(.28);
@@ -447,7 +447,7 @@ async function fernrohr(sek,was='klar'){
 /* Optokinese: ein Licht anschauen, bis es abhebt, mit dem Blick tragen, mit einem Lidschlag loslassen.
    Gezeigt wird mit Augen und Kopf zusammen, die Augen allein sind auf kleinen Bildschirmen zu ungenau. Ohne Kamera: Finger, Maus oder Pfeiltasten.
    Scheitern geht nicht: Blinzeln zählt nur nah am Ziel, und wer lange braucht, dem hilft die Zauberin */
-const Zeiger=()=>{let m=null,n=0;return dt=>{const r=Z.roh;if(!r||!Z.da)return null;const v=[r.kopf,r.nick||0,r.blickX||0,r.blickY||0];if(n<1){m=m?m.map((a,i)=>a+(v[i]-a)*.15):v;n+=dt;return null}
+const Zeiger=()=>{let m=null,n=0,t=0,nick=null;const redet=Kiefer();return dt=>{t+=dt;const r=Z.roh;if(!r||!Z.da)return null;if(nick===null||!redet(r,t))nick=r.nick||0;const v=[r.kopf,nick,r.blickX||0,r.blickY||0]; /* wer redet, dem rutscht der Blick nicht weg */if(n<1){m=m?m.map((a,i)=>a+(v[i]-a)*.15):v;n+=dt;return null}
   return{x:(v[0]-m[0])*620+(v[2]-m[2])*95,y:(v[1]-m[1])*1500+(v[3]-m[3])*80}}};
 async function zauber(){
   G.flug=false;const H=B.HERZ,l=[[60,150],[82,142],[104,153],[126,144],[148,153],[164,140],[72,128]].map(([x,y])=>({x,y,hx:x,hy:y})),frei=new Set(H.keys()),bild=$('szene').parentNode,pfeil={};
@@ -487,7 +487,11 @@ function stumm(d){const lies=d.schritte.find(q=>q[0]==='lesen'&&q[2].z[0].lern);
   return{...d,schritte:d.schritte.map(q=>{if(q[0]==='lesen')return['lesen',q[1],{...q[2],n:q[2].n+1,tempo:(q[2].tempo||3.1)*.86,z:ohne(q[2].z),los:q[2].los||'Den kennst du. Ich sag nichts.'}];
     if(lies&&erst&&q[0]==='parade'){erst=false;return['lesen',q[1],{n:3,tempo:3,z:ohne(lies[2].z),los:'Den kennst du. Ich sag nichts.'}]}return q})}}
 const BRIEFE=['Ist da wer? Ich hab hier ein altes Radio. Es rauscht so freundlich.','Ich hatte mal ein Mädchen mit einer orangen Jacke. Die war ihr viel zu groß.','Sie sollte reinwachsen. Das hat sie bestimmt längst.','Abends leuchtet etwas auf eurer Seite. Ganz klein. Seid ihr das?','Ich hab das Lied nicht vergessen. Ich summe es beim Abwasch. Falsch, wie immer.','Die Fähre fährt schon lange nicht mehr. Ich geh trotzdem jeden Abend ans Ufer.','Siehst du den kleinen Stern? Ich hab doch gesagt: Ich guck auch.'];
-async function brief(n){Musik.spiele('knister');fx.aus();G.p.rausch=ruhe?.15:.9;await warte(.7);await K.sag('','Zwischen zwei Sendern spricht jemand. Ganz leise.');await K.sag('Eine Stimme',BRIEFE[n]);fx.an();await warte(.5)}
+/* Nach jedem Brief schickt man ein Gesicht zurück. Ob es ankommt, hört man erst im nächsten: Sie merkt es am Radio */
+const ZWISCHEN=['Zwischen zwei Sendern spricht jemand. Ganz leise.','Da ist sie wieder, die Stimme im Rauschen.','Es knistert. Dann räuspert sich jemand.','Zwischen zwei Sendern, wie jeden Abend um diese Zeit.'],
+  ECHO={freundlich:'Eben war es kurz warm im Lautsprecher. Hat da wer gelächelt?',boese:'Das Radio hat geknurrt. Recht so. Ich bin auch manchmal böse auf den Fluss.',staunen:'Es hat gepiepst, ganz hoch. Als würde einer staunen. Doch nicht über mich?',mund:'Da hat einer gegähnt oder gesungen. Bei uns in der Familie ist das dasselbe.',zu:'Kurz war alles still. Nicht leer. Still wie bei einem, der zuhört.',ruhig:'Keine Antwort. Macht nichts. Ich rede einfach weiter, das kann ich gut.'};
+async function brief(n){Musik.spiele('knister');fx.aus();G.p.rausch=ruhe?.15:.9;await warte(.7);await K.sag('',ZWISCHEN[n?1+(n-1)%3:0]);if(n&&ECHO[G.held.post])await K.sag('Eine Stimme',ECHO[G.held.post]);await K.sag('Eine Stimme',BRIEFE[n]);
+  setze('',n?'Schick ihr ein Gesicht.':'Schick ihr ein Gesicht. Vielleicht kommt es drüben an.');G.held.post=await zeigen();fx.an();await warte(.5)}
 /* Ohne Eile: eine Miene oder Richtung halten, bis sie sitzt. Kein Falsch. Erst muss man selbst hinschauen, nach einer Weile zeigt die Ansage, was gemeint ist,
    und wer gar nichts tut, kommt trotzdem weiter. o.falsch: was als „andersrum“ zählt, dann sagt Mina einmal o.mina */
 async function gib(w,o={}){w=ersatz(w);const falsch=(o.falsch||[]).filter(q=>q!==w),spaet=o.hilfe??9,sek=lang(w,o.sek||.6);let h=0,x=0,t=0,fehl=0,frei=false;G.flug=false;fx.ansage();
@@ -498,6 +502,30 @@ async function gib(w,o={}){w=ersatz(w);const falsch=(o.falsch||[]).filter(q=>q!=
   const gut=h>.3;banner();if(gut)fx.gut();if(gut&&w.includes('zu')){fx.gong();await augenAuf()}return{gut,fehl}}
 /* Etwas im Bild weich bewegen, auch in verschachtelten Werten */
 const zieh=(o,k,nach,s=.6)=>{const von=o[k]||0;let q=0;return bis(dt=>{q=Math.min(1,q+dt/s);o[k]=von+(nach-von)*q*q*(3-2*q);return q>=1})};
+/* Morsen mit dem Lidschlag, ohne Eile: kurz ist ein Blinzeln, lang sind geschlossene Augen, bis es klingelt. Wer „Augen zu“ nicht kann, nimmt den Mund, mit Tasten zählt jede Taste.
+   Erst zeigt das Licht am anderen Ufer das Muster ('kk' oder 'l'), dann antwortet der Fernseher. Ein Blinzeln zu viel schadet nie, und wer nichts schickt, kommt nach kurzer Zeit trotzdem weiter */
+async function morsen(muster){const p=G.p,zu=geht('zu'),an=()=>!Z.da?false:mitGesicht()?zu?lid()>.55:F.mund>.5:!!Z.taste&&Z.taste!=='ruhig',lang=muster.includes('l');G.flug=false;
+  for(const c of muster){p.drueben=1;fx.note(c==='l'?1:3);await warte(c==='l'?1.2:.22);p.drueben=.12;await warte(.3)}
+  const text=mitGesicht()?zu?lang?'Augen zu, bis es klingelt':'Zweimal kurz blinzeln':lang?'Mund auf, bis es klingelt':'Mund zweimal kurz auf':lang?'Eine Taste halten, bis es klingelt':'Zweimal kurz tippen';
+  let war=false,dauer=0,pause=0,t=0,still=0,k=0,l=0,fehl=0,gut=false,geklingelt=false;fx.ansage();
+  await bis(dt=>{if(!Z.da)return false;t+=dt;const a=an();p.hier=a?1:Math.max(0,(p.hier||0)-dt*5);
+    if(a){dauer+=dt;pause=0;still=0;if(dauer>.8&&!geklingelt){geklingelt=true;fx.gong()}}
+    else{if(war){if(geklingelt)l++;else if(dauer>.04){k++;fx.note(3)}}dauer=0;geklingelt=false;pause+=dt;still+=dt}
+    war=a;banner(mitGesicht()?zu?'zu':'mund':'zu',lang?Math.min(1,dauer/.8):Math.min(1,k/2),true,a,text);G.soll=!mitGesicht()?(lang?!geklingelt&&!l:k<2&&t%1.1<.45)?'zu':'ruhig':null;if(mitGesicht())markiere(null);
+    if(!a&&pause>(lang?.3:1.1)&&(k||l)){const ok=lang?l>0:k>=2&&!l||fehl>1;if(ok){gut=true;return true}
+      if(lang||l){fehl++;setze('Mina',lang?'Das war kurz. Lass zu, bis es klingelt.':'Das war lang. Sie meint: kurz, kurz.');k=l=0}else if(pause>2.4){fehl++;setze('Mina','Einmal reicht nicht. Zweimal kurz!');k=0}}
+    return still>13||t>32});
+  banner();p.hier=0;if(mitGesicht()&&zu&&lid()>.55)await augenAuf();
+  if(gut){fx.gut();for(let i=0;i<3;i++){p.drueben=1;await warte(.12);p.drueben=.2;await warte(.1)}p.drueben=.6}return gut}
+/* Leuchten: den Schein des Fernsehers auf dem Boot halten, mit dem Kopf oder den Pfeiltasten. Nur im Licht kommt es voran. Verlieren geht nicht: Mina sagt, wohin, und zur Not reißt der Nebel auf */
+async function leuchten(sek=9){const p=G.p,mix=(a,b,k)=>a+(b-a)*k;let t=0,weg=0,gesagt=0,ton=0;p.boot=0;p.schein=128;p.licht=0;G.flug=false;fx.ansage();
+  await bis(dt=>{if(!Z.da)return false;t+=dt;const k=p.boot,bx=p.bx=mix(150,194,k)+Math.sin(t*.5)*46*(1-k)*(1-k);
+    p.schein=mitGesicht()?p.schein+(Math.max(40,Math.min(216,128+F.steer*150))-p.schein)*Math.min(1,dt*6):Math.max(40,Math.min(216,p.schein+((ist('rechts')?1:0)-(ist('links')?1:0))*95*dt));
+    const d=bx-p.schein,drauf=Math.abs(d)<20||t>38;p.licht=Math.max(0,Math.min(1,p.licht+(drauf?dt*3:-dt*3)));weg=drauf?0:weg+dt;
+    if(drauf){p.boot=Math.min(1,k+dt/sek);if((ton+=dt)>.8){ton=0;fx.laden(k)}}
+    if(weg>6&&gesagt<2){gesagt++;weg=0;setze('Mina',d<0?'Weiter links! Da, wo es knarrt.':'Weiter rechts! Da, wo es knarrt.')}
+    p.nebel=1-k*.8;p.hier=.5+.5*p.licht;const w=Math.abs(d)<9?'ruhig':d<0?'links':'rechts';banner(w,k,true,drauf,'Halt das Licht auf dem Boot');G.soll=w;if(mitGesicht())markiere(null);return p.boot>=1});
+  banner();p.schein=null;p.licht=1;fx.gong()}
 async function duell(d){
   G.imDuell=true;G.still=!!d.sanft;if(zweite&&!G.dauer)d=stumm(d);
   G.flug=false;$('vor').hidden=true;const N=d.schritte.length,D={d,R:neuWertung(),patzer:0},lachAb=G.lacher;G.p.hp=1;signal(100);Musik.spiele(d.musik);anzeige(D.R);let nieder=0;D.mina=d.sanft?0:2;helferAnzeige(D);
@@ -606,20 +634,20 @@ async function runden(D,{orte=ORTE,ende=Infinity,start=null,sammeln=true,sek=0})
 let forderung=null;
 /* Tagesglotzen an mehreren Tagen nacheinander */
 const tagZahl=nr=>Math.round(Date.UTC(nr/1e4|0,(nr/100|0)%100-1,nr%100)/864e5),serieRoh=()=>{try{const q=JSON.parse(lese('serie','null'));return q&&q.nr>0&&q.tage>0?q:null}catch{return null}},serie=()=>{const q=serieRoh();return q&&tagZahl(heute().nr)-tagZahl(q.nr)<=1?q.tage:0};
-function serieWeiter(nr){const q=serieRoh();if(q?.nr===nr)return;merke('serie',JSON.stringify({nr,tage:serie()+1}))}
+function serieWeiter(nr){const q=serieRoh();if(q?.nr===nr)return;merke('serie',JSON.stringify({nr,tage:q&&tagZahl(nr)-tagZahl(q.nr)===1?(+q.tage|0)+1:1}))}
 async function dauer(art='dauer'){$('anmachen').hidden=true;
   wiederMerken();raeume();const id=G.lauf;zuletzt=Z.modus;merke('art',zuletzt);G.kap=0;G.dauer=art;G.starr=0;
   $('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(art==='kali'){ // Gesicht einrichten: jeder Befehl wird gezeigt, gemessen und nachgeprüft
-    K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;ohneMiene=[];merke('ohne','[]');await einmessen();if(id!==G.lauf)return; // immer mit allen Mienen, vielleicht sitzt hier jemand Neues
+    K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;ohneMiene=[];merke('ohne','[]');await messend(einmessen)();if(id!==G.lauf)return; // immer mit allen Mienen, vielleicht sitzt hier jemand Neues
     const weg=['boese','freundlich','staunen','mund','spuck','zu'].filter(k=>!geht(k));fx.sieg();setze('Mina',weg.length?Ü('Fertig! Ohne: {0}. Im Menü kannst du das ändern.',weg.map(name).join(', ')):'Alles sitzt! Dein Gesicht ist eingerichtet.');await warte(weg.length?4:2.6);
     if(await wahl('Gleich losspielen?','Losspielen','Zum Titel')===0){G.blitz=true;starte(1)}else titel();return}
   if(art==='zwei'){await zweit();if(id===G.lauf)await wahl('Revanche?','Revanche','Zum Titel')===0?dauer('zwei'):titel();return}
-  if(mitGesicht()&&(!Eingabe.messen.hat()||G.messen)){K.szene('halde',{an:1,mina:1});await einmessen()}else await begruesse();if(id!==G.lauf)return;
+  if(mitGesicht()&&(!Eingabe.messen.hat()||G.messen)){K.szene('halde',{an:1,mina:1});await messend(einmessen)()}else await messend(begruesse)();if(id!==G.lauf)return;
   const D={d:{name:''},R:neuWertung(),patzer:0,fort(){}},tag=art==='tag'?heute():null;let orte=ORTE;
   const tagErst=()=>{try{const e=JSON.parse(lese('tagerst','null'));return e?.nr===tag.nr?e:null}catch{return null}},ersterLauf=tag&&!tagErst();if(ersterLauf)merke('tagerst',JSON.stringify({nr:tag.nr,p:0}));
   if(tag){saat(tag.nr);orte=mischeOrte();const k=zufall(Object.keys(ROEHREN));L[k]=true;Musik.spiele('kampf');K.szene('halde',{an:1,mina:1});await titelkarte('Tagesglotzen',`${tag.text}\n${Ü('Röhre des Tages: {0}. {1}',Ü(ROEHREN[k][0]),Ü(ROEHREN[k][1]))}`,3)}
-  const mini=art==='minute',rekordAlt=liste(art)[0]?.p||0,nr=Date.now();let mnr=0;if(mini){Post.frisch();mnr=forderung?.nr||1+Math.random()*9e8|0;saat(mnr)}if(!tag&&(rekordAlt||forderung))orte=mischeOrte();if(art==='dauer')G.sichere=()=>{const P=Math.round(D.R.punkte);if(D.R.tat>1&&P>0)eintrag('dauer',nr,P,D.runde||1)};
+  const mini=art==='minute',rekordAlt=liste(art)[0]?.p||0,nr=Date.now();let mnr=0;if(mini){Post.frisch();mnr=forderung?.nr||1+Math.random()*9e8|0;saat(mnr)}if(mini||!tag&&rekordAlt)orte=mischeOrte();if(art==='dauer')G.sichere=()=>{const P=Math.round(D.R.punkte);if(D.R.tat>1&&P>0)eintrag('dauer',nr,P,D.runde||1)};
   const e=await runden(D,{orte,ende:tag?6:Infinity,start:tag?tag.nr:mini?mnr:null,...(mini?{sek:60,sammeln:false}:{})});Musik.spiele('titel');
   const P=Math.round(D.R.punkte),alt=tag?heutiges()?.punkte||0:rekordAlt,neu=P>alt&&D.R.tat>1;G.sichere=null;
   if(neu||!e.tot)Name.spiele(0,{wann:.7});
@@ -670,17 +698,23 @@ const Pendel=ab=>{let hoch=null,tief=null,richt=0,zeiten=[],weite=0;return(v,t)=
   if(hoch===null)hoch=tief=v;hoch=Math.max(hoch,v);tief=Math.min(tief,v);
   if(richt<=0&&v-tief>ab){richt=1;zeiten.push(t);weite=v-tief;hoch=v}else if(richt>=0&&hoch-v>ab){richt=-1;zeiten.push(t);weite=hoch-v;tief=v}
   if(richt>0)tief=hoch;else if(richt<0)hoch=tief;zeiten=zeiten.filter(z=>t-z<2);return zeiten.length*(weite/ab>6?0:1)}}; // riesige Sprünge sind ein Erkennungsfehler, kein Nicken
-function Geste(){const ja=Pendel(.035),nein=Pendel(.15);let t=0,bild=-1;return dt=>{t+=dt;const r=Z.roh;if(!Z.da||!r||Z.bilder===bild&&Z.bilder>0)return null;bild=Z.bilder;const a=ja(r.nick||0,t),b=nein(r.kopf,t);return b>=3&&b>=a?'nein':a>=3&&b<2?'ja':null}}
+/* Der Kiefer zieht das Kinn nach unten, und das sähe aus wie Nicken. Solange sich der Mund bewegt und kurz danach zählt darum kein Ja */
+function Kiefer(){let m=null,bis=0;return(r,t)=>{const k=r.m?.[3]||0;if(m===null)m=k;if(Math.abs(k-m)>.1)bis=t+.5;m+=(k-m)*.2;return t<bis}}
+function Geste(){const nein=Pendel(.15),redet=Kiefer();let ja=Pendel(.035),t=0,bild=-1;return dt=>{t+=dt;const r=Z.roh;if(!Z.da||!r||Z.bilder===bild&&Z.bilder>0)return null;bild=Z.bilder;const still=!redet(r,t);if(!still)ja=Pendel(.035);const a=still?ja(r.nick||0,t):0,b=nein(r.kopf,t);return b>=3&&b>=a?'nein':a>=3&&b<2?'ja':null}}
 const wippe=async(ja)=>{let t=0;await bis(dt=>{t+=dt;G.nick=ja?Math.sin(t*13)*(1-t/.9):0;G.kopf=ja?0:Math.sin(t*13)*(1-t/.9);return t>.9});G.nick=G.kopf=0};
 /* Eine Frage von Mina: nicken oder Kopf schütteln, tippen geht auch. true heißt Ja */
 async function frage(text,ja='Ja',nein='Nein'){const r=await wahl(text,ja,nein,null,true)===0;await wippe(r);return r}
 /* Zwei Antworten: Kopf zur Seite halten oder tippen */
-async function wahl(frage,a,b,an,jn){const geste=jn&&mitGesicht()?Geste():null;
+/* Stille ist nie eine Antwort: Nach 40 Sekunden fragt das Spiel noch mal leise nach, nach 65 macht es Pause und wartet */
+async function wahl(frage,a,b,an,jn){let geste=null,art=null,gefragt=false;
   G.flug=false;
-  setze('',frage);const el=$('wahl'),bs=[...el.children];bs.forEach((x,i)=>{x.firstChild.textContent=Ü([a,b][i]);x.style.setProperty('--k',0)});el.hidden=false;
-  let r=null,k=[0,0],frei=false,n=0;bs.forEach((x,i)=>x.onclick=()=>r=i);
-  $('wink').textContent=geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):'';markiere('wahl');
-  await bis(dt=>{const gs=geste?.(dt);if(gs){r=gs==='ja'?0:1;return true}if(Math.abs(F.steer)<.35)frei=true;[['links',0],['rechts',1]].forEach(([w,i])=>{k[i]=Math.max(0,k[i]+(frei&&ist(w)?dt/1.3:-dt*2));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});an?.(k[0]>k[1]?0:k[1]>0?1:-1);if(mitGesicht()&&Z.da&&(n+=dt)>40)r=b==='Zum Titel'?1:0;return r!==null});
+  setze('',frage);const el=$('wahl'),bs=[...el.children];bs.forEach((x,i)=>{x.firstChild.textContent=Ü([a,b][i]);x.style.setProperty('--k',0)});el.setAttribute('role','group');el.setAttribute('aria-label',$('satz').textContent);el.hidden=false;
+  let r=null,k=[0,0],frei=false,n=0,t=0;bs.forEach((x,i)=>x.onclick=()=>r=i);
+  /* Die Tastatur steht gleich auf der ersten Antwort. Wer noch vom Weitertippen auf Enter drückt, antwortet damit nicht */
+  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&(e.repeat||t<.7))e.preventDefault()};bs[0].focus({preventScroll:true});
+  const wink=()=>{art=Z.modus;geste=jn&&mitGesicht()?Geste():null;n=0;gefragt=false;$('wink').textContent=geste?Ü('Nicken heißt Ja, Kopfschütteln heißt Nein'):mitGesicht()?Ü('Kopf zur Seite und kurz halten'):''};wink();markiere('wahl');
+  await bis(dt=>{t+=dt;if(art!==Z.modus){wink();frei=false}const gs=geste?.(dt);if(gs){r=gs==='ja'?0:1;return true}if(Math.abs(F.steer)<.35)frei=true;[['links',0],['rechts',1]].forEach(([w,i])=>{k[i]=Math.max(0,k[i]+(frei&&ist(w)?dt/1.3:-dt*2));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});an?.(k[0]>k[1]?0:k[1]>0?1:-1);if(k[0]||k[1])n=Math.min(n,30);else if(mitGesicht()&&Z.da)n+=dt;
+    if(r===null&&n>40&&!gefragt){gefragt=true;$('wink').textContent=$('ansage').textContent=Ü('Bist du noch da? Ich warte auf dich.');fx.ansage()}if(r===null&&n>65){wink();pausiere();melde('Lass dir Zeit. Die Frage läuft nicht weg.')}return r!==null});
   el.hidden=true;fx.gong();$('wink').textContent='';return r;
 }
 /* Entscheidung mit dem Blick selbst */
@@ -808,13 +842,13 @@ async function sendung(kurz=false){
   kurz=kurz===true;if(!Film.da())return;sendungZu();const spur=Musik.spur(),f=document.createElement('div'),c=document.createElement('canvas'),r=document.createElement('div');f.id='sendung';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',Ü('Deine Sendung'));c.width=Film.W;c.height=Film.H;c.setAttribute('role','img');c.setAttribute('aria-label',Ü('Mina: „Guck mal. Das bist du.“'));r.className='reihe';f.append(c,r);document.body.append(f);
   let auf=null,zu=false,wache=setInterval(()=>{const h=G.pause||document.hidden;const war=f.hidden;f.hidden=!!G.pause;if(war&&!f.hidden)r.lastElementChild?.focus({preventScroll:true});auf?.halt(h)},150);sendungAus=()=>{zu=true;clearInterval(wache);auf?.weg();auf=null;f.remove()};
   f.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')r.lastElementChild.click()};f.onkeyup=e=>e.stopPropagation();
-  const ablauf=Film.ablauf(kurz),lang=Film.dauer(ablauf),foto=filmFoto();await document.fonts?.load('20px VT323').catch(()=>{});
+  const ablauf=Film.ablauf(kurz),lang=Film.dauer(ablauf),foto=filmFoto();c.getContext('2d',{willReadFrequently:true});await Promise.all([document.fonts?.load('20px VT323').catch(()=>{}),Film.bereit()]);
   for(;;){
-    if(zu)return;let t=0,bild=-1,weiter=false;const weg=knopf('Überspringen',()=>weiter=true);r.replaceChildren(weg);weg.focus({preventScroll:true});Film.male(c,ablauf,0,foto,ruhe);Musik.spiele('stille');Musik.spiele('weg');auf=Film.aufnahme(c);
-    await bis(dt=>{t+=dt;if(t-bild>=.045){bild=t;Film.male(c,ablauf,Math.min(t,lang-.01),foto,ruhe)}if(!kurz&&t>lang-6.4&&Musik.spur()==='weg')Musik.spiele('morgen');return weiter||t>=lang});
+    if(zu)return;let t=0,bild=0,je=1/30,last=0,weiter=false;const weg=knopf('Überspringen',()=>weiter=true);r.replaceChildren(weg);weg.focus({preventScroll:true});Film.male(c,ablauf,0,foto,ruhe);Musik.spiele('stille');Musik.spiele('weg');auf=Film.aufnahme(c);
+    await bis(dt=>{t+=dt;if(t>=bild){bild=Math.max(bild+je,t-je/2);const a=performance.now();Film.male(c,ablauf,Math.min(t,lang-.01),foto,ruhe);last+=(performance.now()-a-last)*.1;if(last>18)je=1/20} /* 30 Bilder in der Sekunde, schwache Geräte bekommen 20 gleichmäßige */if(!kurz&&t>lang-6.4&&Musik.spur()==='weg')Musik.spiele('morgen');return weiter||t>=lang});
     if(zu)return;let datei=null;if(weiter){auf?.weg();auf=null;break}if(auf){const a=auf;auf=null;datei=await a.fertig();if(zu)return}
     const noch=await new Promise(ok=>{const l=[knopf('Noch mal',()=>ok(true)),knopf('Weiter',()=>ok(false))];if(datei)l.unshift(Object.assign(knopf('Film mitnehmen',e=>gibDatei(datei,e.currentTarget)),{className:'haupt'}));r.replaceChildren(...l);r.firstElementChild.focus({preventScroll:true})});if(!noch)break}
-  sendungZu();if(G.kap>=0||spur==='titel')Musik.spiele(spur)}
+  sendungZu();if(G.kap<0)[...$('mehr').children].find(b=>b.dataset.p==='film')?.focus({preventScroll:true});if(G.kap>=0||spur==='titel')Musik.spiele(spur);postDa()}
 /* Auf dem Handy teilen, sonst speichern */
 async function gibDatei(d,b){
   try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[d]})){await navigator.share({files:[d]});return}}catch(e){if(e.name==='AbortError')return}
@@ -824,6 +858,7 @@ const echt=$('echt');
 function echtWeg(){echt.hidden=true;$('deckel').hidden=true;$('deckel').className='';const c=$('echtbild');c.width=c.height=1;if(G.leih){G.leih=false;Eingabe.stopp()}}
 async function spiegel(){
   G.flug=false;const id=G.lauf;
+  /* Hier zählt nur ein Ja, das jemand wirklich gegeben hat: nicken, Kopf halten oder tippen. wahl() nimmt Stille nie als Antwort */
   if(!await frage('Und in echt? Traust du dich, dich selber anzugucken?','Ja, zeig mich','Heute nicht'))return sag('Mina','Auch gut. Im Bad hängt noch einer. Der hat Zeit.');
   const eigene=Eingabe.an();try{await Eingabe.kamera()}catch{return sag('Mina','Die Kamera will nicht. Dann nimm den Spiegel im Bad. Der kann das schon länger.')}
   if(id!==G.lauf){if(!eigene&&!mitGesicht())Eingabe.stopp();return}G.leih=!eigene&&!mitGesicht();
@@ -841,7 +876,7 @@ async function spiegel(){
   if(id!==G.lauf)return;
   const d=$('deckel');d.hidden=false;d.className='zu';fx.gong();setze('','');await warte(1.1);echtWeg();G.name='dunkel';G.p.prog=0;await warte(.8);
 }
-const K={p:null,held:G.held,gib,zieh,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen,fx:n=>fx[n](),musik:n=>Musik.spiele(n),
+const K={p:null,held:G.held,gib,zieh,morsen,leuchten,kann:k=>geht(k),zauber,frage,zeigen,vertrauen,fernrohr,gleite:(was,nach,s)=>{const von=G.p[was]||0;let k=0;return bis(dt=>{k=Math.min(1,k+dt/s);G.p[was]=von+(nach-von)*k*k*(3-2*k);return k>=1})},auf:augenAuf,tasten:()=>!mitGesicht(),foto,spiegel,sag,warte,auftrag,duell,wahl,blickwahl,schlaf,gedanke,einmessen:messend(einmessen),fx:n=>fx[n](),musik:n=>Musik.spiele(n),
  szene(n,p={}){document.body.classList.toggle('weit',n==='halde');G.name=n;G.p=K.p={hp:1,hit:0,talk:0,...p}},
  async rang(){const f=G.rangSpaeter;G.rangSpaeter=null;if(f&&!kurz)await f()},
  zweite:()=>zweite,
@@ -849,33 +884,34 @@ const K={p:null,held:G.held,gib,zieh,kann:k=>geht(k),zauber,frage,zeigen,vertrau
   if(G.held.krall)erfolg('seele');
   const m=G.zeit/60|0,s=String(G.zeit%60|0).padStart(2,'0');
   if(!enden.includes(G.held.ende))enden.push(G.held.ende);merke('enden',JSON.stringify(enden));if(enden.length===3)erfolg('enden');await titelkarte('Ende','Bis zum nächsten Lidschlag',4);
-  merke('kapitel','0');Film.sichere();if(G.bild)merke('filmfoto',JSON.stringify(G.bild));await sendung();
+  merke('kapitel','0');Film.sichere();if(G.bild)merke('filmfoto',JSON.stringify(G.bild));await sendung();await Abspann.zeig();
   setze('',mitGesicht()?Ü('Gespielt {0}. Geblinzelt: {1}x. Längster Blick {2} Sekunden. Gesamtrang {3}. Enden gesehen: {4} von 3.',m+':'+s,G.geblinzelt,dez(G.rekord,1),gesamt(),enden.length):Ü('Gespielt {0}. Gesamtrang {1}. Enden gesehen: {2} von 3.',m+':'+s,gesamt(),enden.length));
   fotoKnopf();await warte(2);const neu=!zweite;merke('zweiteAuf','1');await wahl(neu?Ü('Neu: die Zweite Sendung. Keiner sagt mehr an. Dafür spricht jemand zwischen den Sendern. Code: ZWO'):$('satz').textContent,neu?'Zweite Sendung':'Noch mal von vorn','Zum Titel').then(r=>{setzeZweite(r===0&&neu);if(r===0)starte(0);else titel()});
   await bis(()=>false);
  }};
 /* Nach jedem Kapitel der Code fürs nächste */
-async function codeKarte(n){merke('weit',Math.max(n,+lese('weit',0)));setze('','');const k=$('kapitel'),b=document.createElement('b'),o=document.createElement('small'),u=document.createElement('small');o.textContent=Ü('Dein Code für Kapitel {0}',n+1);b.textContent=CODES[n];b.className='S';b.style.fontFamily='VT323,monospace';b.style.fontSize='clamp(84px,28vw,150px)';b.style.letterSpacing='.08em';u.textContent=Ü('Damit geht es hier weiter, auch auf einem anderen Gerät.');k.replaceChildren(o,b,u);k.hidden=false;fx.faden();await warte(3.2);k.hidden=true}
+function weitBis(){return Math.max(0,Math.min(7,+lese('weit',0)|0))}
+async function codeKarte(n){merke('weit',Math.max(n,weitBis()));setze('','');const k=$('kapitel'),b=document.createElement('b'),o=document.createElement('small'),u=document.createElement('small');o.textContent=Ü('Dein Code für Kapitel {0}',n+1);b.textContent=CODES[n];b.className='S';b.style.fontFamily='VT323,monospace';b.style.fontSize='clamp(84px,28vw,150px)';b.style.letterSpacing='.08em';u.textContent=Ü('Damit geht es hier weiter, auch auf einem anderen Gerät.');k.replaceChildren(o,b,u);k.hidden=false;fx.faden();await warte(3.2);k.hidden=true}
 async function titelkarte(gross,klein,s=2.4){setze('','');const k=$('kapitel');k.replaceChildren(Ü(gross),Object.assign(document.createElement('small'),{textContent:Ü(klein)}));k.hidden=false;await warte(s);k.hidden=true}
 addEventListener('pagehide',()=>{G.sichere?.();Film.sichere()});
-function raeume(){Post.zu();G.imDuell=G.still=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
+function raeume(){Post.zu();Abspann.zu();G.imDuell=G.still=G.misst=false;S=STUFEN[stufe];sanft=stufe===0;codeZu();sendungZu();Film.sichere();$('feld').classList.remove('blick');helferAnzeige();echtWeg();G.sichere?.();G.sichere=null;G.pausen=0;G.nach=0;G.lacher=0;wuerfel=Math.random;L={};G.regel=null;G.haerte=1;G.eng=1;G.enge=0;G.uhr=null;G.spurt=false;G.eile=1;Musik.eile(1);Eingabe.emp(EMP[emp][1]);if(G.eigen){Eingabe.messen.setze(G.eigen);G.eigen=null}aufraeumen();G.p.ring=null;G.funken=[];G.stopp=0;G.flug=false;$('vor').hidden=true;$('kombo').hidden=true;$('punkte').textContent='';G.lauf++;G.rangSpaeter=null;G.warte=[];G.aus=0;G.nick=G.kopf=0;G.pause=false;for(const i of['wahl','auftrag','stufen','kapitel','fotoKnopf'])$(i).hidden=true;$('marken').textContent='';setze('','');signal(100)}
 async function starte(n,nurMessen){$('anmachen').hidden=true;
   wiederMerken();G.dauer=false;raeume();zuletzt=Z.modus;merke('art',zuletzt);if(zweite)L.blind=true;const id=G.lauf;$('start').hidden=true;$('titel').hidden=true;$('pause').hidden=false;$('tasten').hidden=mitGesicht();document.body.classList.toggle('frei',mitGesicht());document.body.classList.toggle('tastend',!mitGesicht());
   if(n===0)G.blitz=false;const vonVorn=n===0;
   if(n===0||G.blitz&&n===1){G.geblinzelt=0;G.zeit=0;G.rekord=0;for(const k in G.held)delete G.held[k];Film.leeren()}
   G.starr=0;
   G.punkte=[];const vorher=[['ich','mina','iris'],['rost'],['krall'],['lampe'],['knister'],['oma']].slice(0,n).flat();for(const i of vorher)G.punkte.push({id:i,...GEDANKEN[i]});
-  if(n>0&&(nurMessen||mitGesicht()&&!Eingabe.messen.hat())){G.kap=n;K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;await einmessen()}
-  else if(n>0&&mitGesicht()){G.kap=n;await begruesse()}
+  if(n>0&&(nurMessen||mitGesicht()&&!Eingabe.messen.hat())){G.kap=n;K.szene('halde',{an:1,mina:1});Musik.spiele('titel');G.messen=true;await messend(einmessen)()}
+  else if(n>0&&mitGesicht()){G.kap=n;await messend(begruesse)()}
   if(id!==G.lauf)return;G.messen=!!nurMessen&&n===0;
   for(;n<KAPITEL.length&&id===G.lauf;n++){
-    G.kap=n;merke('kapitel',n);merke('weit',Math.max(n,+lese('weit',0)));
+    G.kap=n;merke('kapitel',n);merke('weit',Math.max(n,weitBis()));
     if(n>0)K.szene(['halde','tor','bruecke','laterne','sender','kueche','treppe','auge'][n]);else K.szene('halde',{an:0});
     Musik.spiele(n?'weg':'titel');
     G.flug=false;const eilig=kurz||G.blitz,nachholen=G.blitz;$('vor').hidden=eilig;await titelkarte(KAPITEL[n].t,G.blitz?'':Ü('Kapitel {0}',n+1),eilig?1:2.4);await KAPITEL[n].lauf(K);if(id!==G.lauf)return;await K.rang();if(id!==G.lauf)return;G.blitz=false;if(id===G.lauf&&(nachholen||vonVorn&&n===1))await ANFANG(K,G.punkte.some(p=>p.id==='mina'));if(id!==G.lauf)return;if(n===1&&Film.da()&&!G.held.gefilmt){G.held.gefilmt=1;G.name==='tor'||K.szene('tor');G.p.hp=0;if(await wahl('Mina: „Ich hab dich gefilmt. Willst du mal gucken?“','Zeig her','Weiter')===0){if(id!==G.lauf)return;await sendung(true)}if(id!==G.lauf)return}if(zweite&&n<7){await brief(n);if(id!==G.lauf)return}if(n<7)await codeKarte(n+1); // der Schnellstart holt nach, wer Mina ist und was das Auge tut
   }
 }
-function kapitelBau(){const w=+lese('weit',0);
+function kapitelBau(){const w=weitBis();
   $('kapitelwahl').replaceChildren(...(w>0?KAPITEL.slice(0,Math.min(w,7)+1).map((x,i)=>{const b=knopf(`${i+1} `,()=>{setzeZweite(false);modus(i)});b.setAttribute('aria-label',Ü('Kapitel {0}',i+1)+': '+Ü(x.t)+(raenge[rk(i)]?', '+raenge[rk(i)]:''));b.title=Ü(x.t);const r=document.createElement('b');r.textContent=raenge[rk(i)]||'';b.append(r);return b}):[]));}
 let artenAuf=false;
 const zeigeMehr=()=>{$('mehrFach').classList.toggle('auf',artenAuf);$('mehrAuf').setAttribute('aria-expanded',artenAuf)};
@@ -885,16 +921,18 @@ function titel(){
   forderung=null;$('toast').hidden=true;
   raeume();document.body.classList.remove('frei','tastend');G.kap=-1;$('einstellungen').hidden=true;K.szene('titel');G.punkte=[];$('start').hidden=false;$('sprachen').hidden=false;$('titel').hidden=false;$('pause').hidden=true;$('tasten').hidden=true;$('worum').hidden=false;
   gewaehlt=false;G.blitz=false;$('mitGesicht').dataset.u=Ü('gleich zum Kettenhund');$('mitStory').dataset.u=Ü('von Anfang an');{$('mitGesicht').textContent=Ü('Sofort loslegen');delete $('mitGesicht').dataset.nur;$('mitGesicht').title='';}$('mitStory').hidden=false;$('mitStory').onclick=()=>{setzeZweite(false);gesicht(0)};$('mitTasten').hidden=false;$('mitTasten').textContent=Ü('Mit Tasten spielen');$('mitGesicht').onclick=()=>{setzeZweite(false);gesicht(1,false,true)};$('mitTasten').onclick=()=>{setzeZweite(false);melde('');Eingabe.stopp();wach();Musik.wecke();Name.spiele(0,{wann:.6});starte(0)};
-  $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=+lese('weit',0);zeigeMenue();
+  $('start').scrollTop=0;$('kapitelwahl').hidden=false;Musik.spiele('titel');const w=weitBis();zeigeMenue();
   $('arten').hidden=false;zeigeMehr();$('weiterKap')?.remove();if(w>0){const b=knopf(Ü('Weiter: {0}',Ü(KAPITEL[Math.min(w,7)].t))+(zweite?' ②':''),()=>modus(Math.min(w,7)));b.id='weiterKap';Pikto(b,'play');$('neben').prepend(b)}
   $('codeKnopf')?.remove();{const b=knopf('Code eingeben',()=>codeAuf());b.id='codeKnopf';$('mehrAuf').after(b)}
-  $('mehr').replaceChildren(knopf('Blickpost',()=>Post.neu()),...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',sendung)]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):'')+(serie()>1?' · '+Ü('{0} Tage',serie()):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei')),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
+  $('mehr').replaceChildren(knopf('Blickpost',()=>Post.neu()),...(zweiteAuf()?[knopf('Zweite Sendung',starteZweite)]:[]),...(Film.da()&&lese('filmfoto','')?[knopf('Deine Sendung',sendung)]:[]),...(enden.length?[knopf('Mitwirkende',()=>Abspann.zeig())]:[]),knopf('Eine Minute',()=>modus('minute')),knopf('Gesicht einrichten',()=>gesicht('kali')),knopf('Dauerglotzen',()=>modus('dauer')),knopf(Ü('Tagesglotzen')+(heutiges()?': '+zahl(heutiges().punkte):'')+(serie()>1?' · '+Ü('{0} Tage',serie()):''),()=>modus('tag')),knopf('Duell zu zweit',()=>modus('zwei')),...(heutiges()?[knopf('Ergebnis kopieren',async e=>{const b=e.currentTarget,t=heutiges()?.text;try{await navigator.clipboard.writeText(t);b.textContent=Ü('Kopiert')}catch{melde(t)}})]:[]),knopf(Name.von(0)?Ü('Name: {0}',Name.von(0)):'Dein Name',()=>Name.oeffne({auge:NAMENSAUGE,danach:()=>{const y=$('start').scrollTop;titel();$('start').scrollTop=y}})),...(Eingabe.an()?[knopf('Kamera aus',()=>{Eingabe.stopp();titel()})]:[]));
   kapitelBau();
-  Eingabe.Z.da=true;
+  Eingabe.Z.da=true;postDa();
 }
+/* Ein Brief, der während eines Spiels ankam, geht auf, sobald nichts anderes mehr offen ist */
+function postDa(){if(Post.wartet())setTimeout(()=>{if(Post.wartet()&&G.kap<0&&!belegt()&&!laeuft&&$('anmachen')?.hidden!==false)Post.oeffne()},400)}
 /* Namen mit den Augen morsen: Kamera an, solange das Fenster offen ist. Lief sie vorher schon, bleibt sie an */
 let morseNr=0,morseVorher=false;
-const NAMENSAUGE={async start(fort){const nr=++morseNr,ab=()=>{if(nr!==morseNr)throw Object.assign(Error('abgebrochen'),{name:'AbortError'})};morseVorher=Eingabe.an();Musik.wecke();wach();await Eingabe.kamera();ab();await Eingabe.lade(fort);ab();await Eingabe.kamera();ab();Z.modus='gesicht'},
+const NAMENSAUGE={async start(fort){const nr=++morseNr,ab=()=>{if(nr!==morseNr)throw Object.assign(Error('abgebrochen'),{name:'AbortError'})};morseVorher=Eingabe.an();Musik.wecke();wach();await Eingabe.kamera();ab();await Eingabe.lade(fort);ab();while(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));ab();await Eingabe.kamera();ab();Z.modus='gesicht'},
   lid:()=>{const r=Z.da&&Z.roh,a=Eingabe.mass().auge;return r?a!=null?[r.lidL,r.lidR][a]:(r.lidL+r.lidR)/2:null},stopp(){morseNr++;if(!morseVorher)Eingabe.stopp()}};
 const knopf=(t,f)=>Pikto(Object.assign(document.createElement('button'),{textContent:Ü(t),onclick:f}),t);
 const melde=(t,k)=>{const m=$('meldung');if(G.kap<0)$('mitTasten').hidden=false;m.classList.toggle('laedt',k!=null);m.style.setProperty('--k',(k||0)*100+'%');m.hidden=!t;m.textContent=t?Ü(t):'';if(t)m.scrollIntoView({block:'nearest'})};
@@ -922,10 +960,10 @@ async function verbinde(n,neu,blitz){
   if(weg())return;
   try{await kameraHolen(id)}catch{if(weg())return;Eingabe.stopp();melde('Die Kamera ist nicht erreichbar. Tipp bitte noch mal.');return}
   if(weg())return;
-  melde('');Z.modus='gesicht';wach();Musik.wecke();if(n!=='kali'&&n!=='zwei')Name.spiele(0,{wann:.6});G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
+  melde('');Z.modus='gesicht';wach();Musik.wecke();if(typeof n==='function')return n();if(n!=='kali'&&n!=='zwei')Name.spiele(0,{wann:.6});G.blitz=blitz;if(typeof n==='string')dauer(n);else starte(n,neu);
 }
 /* ---------- Code eingeben: tippen, mit dem Blick zeigen oder morsen ---------- */
-let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus||Post.offen();
+let codeFach=null,codeLauf=0;const belegt=()=>Name.offen()||!!codeFach||!!sendungAus||Post.offen()||Abspann.offen();
 function codeZu(){if(!codeFach)return;codeLauf++;if(codeFach.dataset.kamera)NAMENSAUGE.stopp();codeFach.remove();codeFach=null}
 function codeAuf(von=''){
   if(codeFach)return;const el=(art,text,k)=>{const e=document.createElement(art);if(text)e.textContent=text;if(k)e.className=k;return e},f=codeFach=el('div','','');f.id='codeFach';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',Ü('Code eingeben'));
@@ -937,12 +975,14 @@ function codeAuf(von=''){
   function nacht(n){fertig=true;codeLauf++;for(let i=0;i<n%3;i++)if(!+lese('koop-kabel-'+i,0))merke('koop-kabel-'+i,1);Sprung.setze('nacht'+n);fx.sieg();h.textContent=Ü(n>2?'Allein mit Mina':'Zu zweit auf der Rolle');p.textContent=Ü('Nacht {0}',n%3+1);gitter.remove();reihe.remove();setTimeout(()=>{Eingabe.stopp();location.href='koop.html'},1100)}
   function zwo(){fertig=true;codeLauf++;merke('zweiteAuf','1');fx.sieg();h.textContent=Ü('Zweite Sendung');p.textContent=Ü('Dieselbe Geschichte, aber keiner sagt mehr an. Dafür spricht jemand zwischen den Sendern.');gitter.remove();const los=knopf('Losspielen',()=>{codeZu();starteZweite()}),t=knopf('Zum Titel',()=>{codeZu();titel()});los.className='haupt';reihe.replaceChildren(los,t);los.focus({preventScroll:true});if(f.dataset.kamera){NAMENSAUGE.stopp();delete f.dataset.kamera}}
   function pruefe(){const k=CODES.indexOf(text),n=NACHTCODES.indexOf(text);if(n>=0)return nacht(n);if(text==='ZWO')return zwo();if(k<0){fx.autsch();p.textContent=Ü('Den kenne ich nicht. Guck noch mal nach.');aus.classList.add('falsch');setTimeout(()=>{if(codeFach!==f||fertig)return;text='';aus.classList.remove('falsch');zeigeText()},900);return}
-    fertig=true;codeLauf++;merke('weit',Math.max(k,+lese('weit',0)));fx.sieg();h.textContent=Ü('Kapitel {0}',k+1)+': '+Ü(KAPITEL[k].t);p.textContent=Ü('Alles bis hierhin ist jetzt offen.');gitter.remove();
+    fertig=true;codeLauf++;merke('weit',Math.max(k,weitBis()));fx.sieg();h.textContent=Ü('Kapitel {0}',k+1)+': '+Ü(KAPITEL[k].t);p.textContent=Ü('Alles bis hierhin ist jetzt offen.');gitter.remove();
     const los=knopf('Losspielen',()=>{codeZu();setzeZweite(false);modus(k)}),t=knopf('Zum Titel',()=>{codeZu();artenAuf=true;titel();$('mehrFach').scrollIntoView({block:'nearest'})});los.className='haupt';reihe.replaceChildren(los,t);los.focus({preventScroll:true});if(f.dataset.kamera){NAMENSAUGE.stopp();delete f.dataset.kamera}}
   for(const c of[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','⌫']){const b=el('button',c);b.type='button';b.dataset.c=c;if(morse[c])b.append(el('small',morse[c]));else b.setAttribute('aria-label',Ü('Löschen'));b.onclick=()=>dazu(c);gitter.append(b)}
-  const zurueck=knopf('Zurück',()=>{codeZu();if(von){Eingabe.stopp();location.href=von;return}const y=$('start').scrollTop;titel();$('start').scrollTop=y}),blick=knopf('Mit dem Blick',()=>kamera('blick')),mors=knopf('Mit den Augen morsen',()=>kamera('morsen'));reihe.append(blick,mors,zurueck);
+  const zurueck=knopf('Zurück',()=>{codeZu();if(von){Eingabe.stopp();location.href=von;return}const y=$('start').scrollTop;titel();$('start').scrollTop=y;$('codeKnopf')?.focus({preventScroll:true})}),blick=knopf('Mit dem Blick',()=>kamera('blick')),mors=knopf('Mit den Augen morsen',()=>kamera('morsen'));reihe.append(blick,mors,zurueck);
   f.addEventListener('pointerdown',()=>Musik.wecke(),{once:true});f.append(h,p,aus,gitter,reihe);document.body.append(f);zeigeText();zurueck.focus({preventScroll:true});
   f.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')zurueck.click();else if(e.key==='Backspace')dazu('⌫');else if(/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)dazu(e.key.toUpperCase())};f.onkeyup=e=>e.stopPropagation();
+  /* App gewechselt: Die Kamera ist aus, also stehen beide Wege wieder zur Wahl */
+  f.kameraWeg=()=>{if(!f.dataset.kamera||fertig)return;codeLauf++;NAMENSAUGE.stopp();delete f.dataset.kamera;f.classList.remove('zeigt','morst','blind');blick.disabled=mors.disabled=false;p.textContent=Ü('Drei Buchstaben. Den Code gibt es nach jedem Kapitel und nach jeder Nacht zu zweit.')};
   async function kamera(wie){
     const ich=++codeLauf;blick.disabled=mors.disabled=true;
     if(!f.dataset.kamera){p.textContent=Ü('Kamera startet');try{f.dataset.kamera=1;await NAMENSAUGE.start(x=>{if(ich===codeLauf)p.textContent=Ü('Gesichtserkennung lädt: {0} %',Math.round(x*100))})}catch(e){if(ich!==codeLauf)return;NAMENSAUGE.stopp();delete f.dataset.kamera;blick.disabled=mors.disabled=false;p.textContent=Ü('Die Kamera will nicht. Tippen geht immer.');return}
@@ -979,18 +1019,41 @@ for(const n of['pointerup','keydown'])addEventListener(n,()=>wach());
 $('link').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$('link').textContent='Kopiert'}catch{melde(LINK)}};
 function pausiere(){
   if(G.kap<0||G.pause)return;G.pause=true;G.pausen=(G.pausen||0)+1;const spur=Musik.spur(),druck=Musik.druck();Musik.spiele('stille');$('start').hidden=false;$('worum').hidden=true;$('start').scrollTop=0;melde(G.kap>0&&!G.dauer?Ü('Pause. Dein Code: {0}',CODES[G.kap]):'Pause');
-  {$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}$('mitGesicht').onclick=async()=>{const id=G.lauf;if(mitGesicht()||G.leih){try{await Eingabe.kamera();wach()}catch{if(id!==G.lauf||!G.pause)return;melde('Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.');return}}if(id!==G.lauf||!G.pause){unnoetig();return}melde('');G.pause=false;G.nach=mitGesicht()?2:0;$('start').hidden=true;Musik.spiele(spur);Musik.eile(G.eile||1);Musik.druck(druck)};
+  if(!echt.hidden){const c=$('echtbild');c.width=c.height=1} // im Spiegel bleibt beim Anhalten kein Standbild stehen
+  {$('mitGesicht').textContent=$('mitGesicht').title=Ü('Weiterspielen');$('mitGesicht').dataset.nur='';}$('mitGesicht').onclick=G.weiter=async()=>{const id=G.lauf;if(mitGesicht()||G.leih){try{await Eingabe.kamera();wach()}catch{if(id!==G.lauf||!G.pause)return;melde('Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.');return}}if(id!==G.lauf||!G.pause){unnoetig();return}melde('');G.pause=false;G.nach=mitGesicht()?2:0;$('start').hidden=true;Musik.spiele(spur);Musik.eile(G.eile||1);Musik.druck(druck);
+    if(!$('wahl').hidden&&!$('feld').classList.contains('blick'))$('wahl').firstElementChild.focus({preventScroll:true});else if($('start').contains(document.activeElement))document.activeElement.blur()};
   const n=G.kap,neuN=G.dauer||n;$('mitTasten').hidden=true;$('mitStory').hidden=true;$('sprachen').hidden=true;$('kapitelwahl').hidden=true;zeigeMenue();
-  $('mehr').replaceChildren(knopf(G.dauer?'Von vorn':'Kapitel neu',()=>{melde('');G.dauer?dauer(G.dauer):starte(n)}),mitGesicht()?knopf('Gesicht neu einmessen',()=>{melde('');if(G.dauer){G.messen=G.dauer!=='zwei';dauer(G.dauer)}else starte(n,true)}):knopf('Mit Gesicht spielen',()=>gesicht(neuN)),...(mitGesicht()?[knopf('Mit Tasten spielen',()=>{melde('');Eingabe.stopp();G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n)})]:[]),knopf('Zum Titel',()=>{melde('');titel()}));
+  $('mehr').replaceChildren(knopf(G.dauer?'Von vorn':'Kapitel neu',()=>{melde('');G.dauer?dauer(G.dauer):starte(n)}),mitGesicht()?knopf('Gesicht neu einmessen',()=>{melde('');if(G.dauer){G.messen=G.dauer!=='zwei';dauer(G.dauer)}else starte(n,true)}):knopf('Mit Gesicht spielen',()=>gesicht(imLauf()?aufGesicht:neuN)),...(mitGesicht()?[knopf('Mit Tasten spielen',aufTasten)]:[]),knopf('Zum Titel',()=>{melde('');titel();$('mitGesicht').focus({preventScroll:true})}));
+  $('mitGesicht').focus({preventScroll:true});
 }
 /* „Kapitel neu“ und „Von vorn“ fragen kurz nach: Der zweite Tipp gilt, nach 5 Sekunden ist die Frage wieder weg */
 $('mehr').addEventListener('click',e=>{const b=e.target.closest('[data-p=neu]');if(!b||b.dataset.sicher)return;e.stopImmediatePropagation();
   const t=b.textContent;b.dataset.sicher=1;delete b.dataset.nur;b.textContent=Ü('Wirklich von vorn?');b.classList.add('haupt');fx.klick();
   setTimeout(()=>{delete b.dataset.sicher;b.dataset.nur='';b.textContent=t;b.classList.remove('haupt')},5000)},true);
-$('wegTasten').onclick=()=>{const n=G.kap;melde('');Eingabe.stopp();G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n)};
-$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>{})});
-/* Kamera abgezogen oder entzogen: anhalten und sagen, was los ist */
-Z.beiEnde=()=>{if(laeuft)return;if(G.kap<0){if(Post.offen())titel();else if(codeFach){codeZu();titel()}else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();melde('Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.')};
+/* Mitten im Kapitel zwischen Gesicht und Tasten wechseln: Es geht an derselben Stelle weiter, nur der laufende Angriff holt neu aus.
+   Beim Einmessen und in Läufen mit Bestenliste beginnt es wie bisher von vorn, denn dort zählt, womit man spielt */
+const imLauf=()=>!G.dauer&&!G.misst;
+function messend(f){return async(...a)=>{const id=G.lauf;G.misst=true;try{return await f(...a)}finally{if(id===G.lauf)G.misst=false}}}
+function zeigeSteuerung(){zuletzt=Z.modus;merke('art',zuletzt);const g=mitGesicht();$('tasten').hidden=g;document.body.classList.toggle('frei',g);document.body.classList.toggle('tastend',!g);if($('wahl').hidden)$('wink').textContent=G.p.zeiger?Ü(g?'Anschauen, tragen, blinzeln':'Antippen, tragen, loslassen'):!g&&!G.soll&&$('satz').textContent?Ü('Tippen: weiter'):''}
+function aufTasten(){const n=G.kap;melde('');Eingabe.stopp();if(!imLauf())return G.dauer==='kali'?titel():G.dauer?dauer(G.dauer):starte(n);zeigeSteuerung();if(G.pause)void G.weiter();else G.pausen=(G.pausen||0)+1}
+/* Kennt das Spiel das Gesicht noch nicht, reicht ein ruhiger Blick in der Pause. Den Rest lernt es nebenbei */
+async function aufGesicht(){const id=G.lauf,da=()=>id===G.lauf&&G.pause&&!document.hidden;
+  if(!Eingabe.messen.hat()){melde('Guck kurz ganz normal.');for(let v=0;da()&&!Eingabe.messen.hat();v++){Eingabe.messen.start();for(let i=0;da()&&(i<12||Eingabe.messen.anzahl()<6);i++)await new Promise(ok=>setTimeout(ok,100));Eingabe.messen.ende('ruhig')}if(Eingabe.messen.hat())Eingabe.messen.sichere()}
+  if(id!==G.lauf)return;if(!G.pause)return;if(!Eingabe.messen.hat()){Eingabe.stopp();melde('Pause');return}zeigeSteuerung();await G.weiter()}
+$('wegTasten').onclick=aufTasten;
+$('pause').onclick=pausiere;$('vor').onclick=()=>{if(!G.pause)G.flug=true};addEventListener('blur',()=>halte(null));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.kap<0&&!laeuft&&Eingabe.an())Eingabe.stopp();codeFach?.kameraWeg();pausiere();Eingabe.ruh()}else if(G.kap>=0&&G.pause&&(mitGesicht()||G.leih))Eingabe.kamera().then(()=>{wach();unnoetig()}).catch(()=>void wiederDa())});
+/* Kamera abgezogen, entzogen, eingefroren oder von einem Anruf unterbrochen: anhalten, sagen, was los ist, und von selbst wieder nach ihr sehen */
+Z.beiEnde=grund=>{if(laeuft)return;if(G.kap<0){if(grund!=='weg')Eingabe.stopp();if(Post.offen())titel();else if(codeFach){codeZu();titel()}else if(!Name.offen())titel();return}if(!mitGesicht()&&!G.leih)return;pausiere();
+  melde(grund==='weg'?'Die Kamera ist nicht erreichbar. Tipp noch mal oder spiel mit Tasten weiter.':'Die Kamera steht gerade still. Vielleicht braucht sie eine andere App. Ich guck immer wieder nach ihr.');void wiederDa()};
+/* Immer seltener nachsehen. Hat jemand die Erlaubnis entzogen, fragt das Spiel nicht von selbst noch mal. Weiter geht es erst auf Knopfdruck */
+let sucht=0,suchStufe=0,suchZeit=0;async function wiederDa(){if(performance.now()-suchZeit>60000)suchStufe=0;const nr=++sucht,id=G.lauf,gilt=()=>nr===sucht&&id===G.lauf&&G.pause&&!laeuft&&!document.hidden&&(mitGesicht()||G.leih);
+  while(suchStufe<10){const s=[1,2,3,4,6,10,15,20,30,60][suchStufe++];suchZeit=performance.now()+s*1000;await new Promise(ok=>setTimeout(ok,s*1000));if(!gilt())return;if(Eingabe.stumm()&&s<4)continue;
+    if(!Eingabe.lebt())try{if(Eingabe.an()&&!Eingabe.stumm())Eingabe.ruh();await Eingabe.kamera()}catch(e){if(['NotAllowedError','SecurityError'].includes(e.name))return;continue}
+    for(let i=0;i<20&&gilt()&&!Eingabe.lebt();i++)await new Promise(ok=>setTimeout(ok,100));
+    if(!gilt()){unnoetig();return}if(Eingabe.lebt()){wach();melde('Da ist dein Bild wieder. Weiter geht es, wann du willst.');return}}}
+/* Fenster über dem Spiel: Tab bleibt darin, sonst landet man unsichtbar dahinter */
+addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...document.querySelectorAll('[aria-modal="true"]')].filter(x=>x.getClientRects().length).pop();if(!f)return;const l=[...f.querySelectorAll('button,input,a[href],[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length),i=l.indexOf(document.activeElement);if(!l.length)return;
+  if(i<0||i===(e.shiftKey?0:l.length-1)){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}},true);
 /* Kommt die Kamera erst, wenn man schon wieder im Menü ist, geht sie gleich wieder aus */
 function unnoetig(){if(G.kap<0&&!laeuft)Eingabe.stopp()}
 /* Vollbild und Größe: Auf großen Bildschirmen wachsen Schrift und Knöpfe mit */
@@ -1029,7 +1092,7 @@ $('stufe').onclick=()=>{if(G.kap>=0&&G.dauer&&G.dauer!=='kali'){melde('Mitten im
 $('emp').onclick=()=>{emp=(emp+1)%3;merke('emp',emp);zeigeMenue()};
 $('einst').onclick=()=>{$('einstellungen').hidden=!$('einstellungen').hidden;zeigeMenue();if(!$('einstellungen').hidden)$('einstellungen').scrollIntoView({block:'nearest'})};
 /* Am Titel öffnet das Zahnrad die Einstellungen anstelle des Menüs */
-$('zahn').onclick=()=>{$('einstellungen').hidden=!$('einstellungen').hidden;$('start').scrollTop=0;fx.klick();zeigeMenue();if($('einstellungen').hidden)$('zahn').blur();else $('einstZu').focus({preventScroll:true})};$('einstZu').onclick=$('zahn').onclick;addEventListener('keydown',e=>{if(e.key==='Escape'&&G.kap<0&&hinweis.hidden&&!$('einstellungen').hidden&&!belegt())$('zahn').click()});
+$('zahn').onclick=e=>{$('einstellungen').hidden=!$('einstellungen').hidden;$('start').scrollTop=0;fx.klick();zeigeMenue();if($('einstellungen').hidden)e?.detail?$('zahn').blur():$('zahn').focus({preventScroll:true});else $('einstZu').focus({preventScroll:true})};$('einstZu').onclick=$('zahn').onclick;addEventListener('keydown',e=>{if(e.key==='Escape'&&G.kap<0&&hinweis.hidden&&!$('einstellungen').hidden&&!belegt())$('zahn').click()});
 $('mienen').onclick=()=>{$('mienenwahl').hidden=!$('mienenwahl').hidden;zeigeMenue()};
 $('mienenwahl').replaceChildren(...['boese','freundlich','staunen','mund','spuck','zu'].map(k=>{const b=knopf(WAS[k],()=>{
   if(G.kap>=0&&G.dauer&&G.dauer!=='kali'){melde('Mitten im Lauf geht das nicht. Wäre ja geschummelt.');return}
@@ -1054,10 +1117,11 @@ function zeigeMenue(){
   const b=liste('dauer'),m=liste('minute')[0];$('erfolge').textContent=Ü('Erfolge {0} von {1}',erfolge.length,Object.keys(ERFOLGE).length)+(erfolge.length?': '+erfolge.filter(e=>ERFOLGE[e]).map(e=>Ü(ERFOLGE[e][0])).join(', '):'')+'.'+(b.length?`\n${Ü('Dauerglotzen')} (${Ü(S.n)}${artG()?'':', '+Ü('mit Tasten')}): `+b.slice(0,3).map((e,i)=>`${i+1}. ${zahl(e.p)}${e.r?` (${Ü('Runde {0}',e.r)})`:''}`).join(', ')+'.':'')+(m?`\n${Ü('Eine Minute')} (${Ü(S.n)}${artG()?'':', '+Ü('mit Tasten')}): ${zahl(m.p)}.`:'');$('einst').setAttribute('aria-pressed',!$('einstellungen').hidden);$('zahn').setAttribute('aria-expanded',!$('einstellungen').hidden);
 }
 /* Menü mit dem Gesicht: Kopf zur Seite wechselt den Knopf, Mund offen halten drückt ihn */
-let kamRuhe=0;const kameraAus=()=>{const y=$('start').scrollTop;Eingabe.stopp();titel();$('start').scrollTop=y};$('kamAus').onclick=kameraAus;
+let kamRuhe=0,pausRuhe=0;const kameraAus=()=>{const y=$('start').scrollTop;Eingabe.stopp();titel();$('start').scrollTop=y};$('kamAus').onclick=kameraAus;
 let sel=0,warZu=true,kopfFrei=true,druecke=0,mundFrei=false,gewaehlt=false; // gewaehlt: Am Titel drückt der Mund erst nach einer Kopfbewegung, sonst startet ein Gähnen das Spiel
 function menue(dt){
   const an=G.kap<0&&Eingabe.an()&&!laeuft&&!belegt();$('kamAus').hidden=!an;kamRuhe=an&&(!Z.da||Math.abs(F.steer)<.45)&&performance.now()-letzte>1000?kamRuhe+dt:0;if(kamRuhe>60){kamRuhe=0;return kameraAus()} // niemand wählt etwas aus: Kamera aus
+  pausRuhe=G.pause&&mitGesicht()&&Eingabe.an()&&!laeuft&&performance.now()-letzte>1000&&(!Z.da||Eingabe.regung()<.15)?pausRuhe+dt:0;if(pausRuhe>180){pausRuhe=0;Eingabe.ruh()} // lange Pause: Kamera aus, „Weiterspielen“ holt sie zurück
   offen=F.mund>.55&&mitGesicht()&&Z.da?offen+dt:0;const druck=geht('mund')?'mund':['staunen','freundlich','boese'].find(geht),drueckt=druck==='mund'?F.mund>.55:ist(druck);
   const zu=belegt()||$('start').hidden||!mitGesicht()||laeuft||!hinweis.hidden;$('sehe').hidden=zu;
   if(zu){warZu=true;if(document.querySelector('.sel'))for(const b of document.querySelectorAll('.sel'))b.classList.remove('sel');mundFrei=false;return}
@@ -1108,9 +1172,10 @@ const ziffer=e=>+(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]??e.key); // nach
 addEventListener('keydown',e=>{const n=ziffer(e);if(n>=1&&n<=9&&!e.repeat)halte(TASTEN[n-1][0]);else if(e.key==='ArrowLeft')e.repeat||halte('links');else if(e.key==='ArrowRight')e.repeat||halte('rechts');else if(e.key==='Escape')G.pause?$('mitGesicht').click():pausiere();else if((e.key===' '||e.key==='Enter')&&e.target===document.body)tipp=true});
 addEventListener('keyup',e=>{const n=ziffer(e);if(n>=1&&n<=9)halte(null,TASTEN[n-1][0]);else if(e.key==='ArrowLeft')halte(null,'links');else if(e.key==='ArrowRight')halte(null,'rechts')});
 
-Post.binde({F,Z,bis,knopf,fx,ruhe:()=>ruhe,titel,frei:()=>G.kap<0&&!belegt()&&!laeuft,annehmen:p=>{forderung=p;modus('minute')},kamera:f=>NAMENSAUGE.start(f),kameraAus:()=>{if(Post.offen())NAMENSAUGE.stopp()}});
+Abspann.binde({bis,knopf,ruhe:()=>ruhe,pause:()=>G.pause,gesicht:()=>mitGesicht(),name:()=>Name.von(0),stern:()=>!!G.held.stern});
+Post.binde({F,Z,bis,knopf,fx,ruhe:()=>ruhe,titel,frei:()=>G.kap<0&&!belegt()&&!laeuft,annehmen:p=>{forderung=p;modus('minute')},kamera:f=>NAMENSAUGE.start(f),kameraAus:()=>{if(Post.offen())NAMENSAUGE.stopp()},an:()=>Eingabe.an()});
 alles();Musik.wecke();zeigeTon();requestAnimationFrame(rahmen);setTimeout(anmachen,250);if(Sprung.hole()==='code')codeAuf('koop.html');
 /* Kam jemand über einen Blickpost-Link, geht die Post nach dem ersten Tipp auf */
 if(Post.wartet())setTimeout(()=>{const u=setInterval(()=>{if(!$('anmachen').hidden||belegt())return;clearInterval(u);Post.oeffne()},120)},600);
-window.lidschlag={tonArt:()=>tonArt,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
+window.lidschlag={belegt:()=>belegt()||Post.wartet(),tonArt:()=>tonArt,zapp,neuWertung,G,dauer,titel,Eingabe,starte,K,auftragJetzt:()=>$('auftrag').hidden?null:$('auftrag').dataset.w}; // zum Prüfen
 }

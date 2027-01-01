@@ -57,7 +57,6 @@ const KAPITEL=[
    ['parade','Oh! Schauen Sie mal, da fliegt eine Kuh! Oder doch nicht?',{n:3,m:['staunen','freundlich','boese'],tempo:1.7,finte:.3,sicher:1}],
    ['kuh','Sehen Sie? Aber mir glaubt ja keiner.',{}],
    ['parade','Mina: Sie stempelt dich ab! Ausweichen, aber weiterlächeln!',{n:3,m:['links+freundlich','rechts+freundlich'],tempo:2.1}],
-   ['spucken','Mina: Spuck auf die Stempel, dann verläuft die Tinte!',{n:3}],
    ['boese',2,'Und nun geben Sie es her, Ihr Lächeln. Ganz.']
   ]});
   await k.sag('Frau Krall','Das ... das hat mir noch nie einer verweigert.');
@@ -71,7 +70,7 @@ const KAPITEL=[
    ['Achthundert Stück','Eins davon ist klein und hat eine Zahnlücke. Mina erkennt es durch die Scheibe.']);
   // Der letzte Bus: kein Gegner, kein Falsch. Erst der Fahrer im Spiegel, dann das Kind über der Lehne. Mit jedem Gesicht hebt einer den Kopf
   k.szene('bus',{aussen:1});k.musik('weg');
-  await k.sag('','Hinter der Brücke wartet ein Nachtbus. Die Tür steht offen. Der Motor summt, als hätte er Geduld.');
+  await k.sag('','Am anderen Ende der Brücke wartet ein Nachtbus. Die Tür steht offen. Der Motor summt, als hätte er Geduld.');
   await k.sag('Mina','Linie 9. Die fährt immer dieselbe Runde. Aussteigen tut keiner, da müsste man ja aufgucken.');
   await k.sag('Mina','Komm, ein Stück fahren wir mit. Meine Arme sind schon ganz lang vom Ziehen.');
   const koepfe=[0,0,0,0],kind={w:'freundlich',da:0};k.szene('bus',{fahrt:1,koepfe});k.fx('an');
@@ -148,7 +147,7 @@ const KAPITEL=[
      {z:'lacht',w:'mund',lern:'Augen zugekniffen: Der lacht wirklich. Lach laut mit!',war:'Zugekniffene Augen: Das war echtes Lachen.'},
      {z:'traurig',w:'freundlich',lern:'Mund nach unten: Da hinten ist er traurig. Guck lieb!',war:'Mund nach unten heißt: Er ist traurig.'},
      {z:'staunt',w:'staunen',lern:'Augen wie Teller: Er hat was gehört. Staun mit!',war:'Augen wie Teller: Er hat gestaunt.'}]}],
-   ['spucken','Mina: Spuck ihm die Töne aus der Luft!',{n:3}]
+   ['echo','Zugabe! Dasselbe Lied, aber von hinten nach vorn!',{n:3,rueck:1}]
   ]});
   await k.sag('Onkel Funk','Tja. Das war dann wohl die letzte Sendung.');
   await k.sag('Onkel Funk','Unter uns: Mir hört seit elf Jahren keiner zu. Ich lache, damit es nicht so still ist.');
@@ -241,7 +240,7 @@ const KAPITEL=[
    ['parade','Weg von ihnen! Kopf zur anderen Seite!',{n:3,m:['links','rechts'],tempo:1.6}],
    ['spuck',2,'Spitz den Mund und puste sie weg!'],
    ['parade','Alle auf einmal? Dann Augen zu, dann sehen sie dich nicht!',{n:4,m:['links','rechts','zu'],tempo:1.5}],
-   ['spucken','Die Dicken da! Spuck sie ab!',{n:4}],
+   ['starr',4,'Die Dicken starren dich an. Starr zurück, bis sie abdrehen!'],
    ['parade','Ich seh gar nichts mehr! Schau selbst, woher sie kommen, und dreh dich weg!',{n:5,m:['links','rechts'],tempo:1.5,stumm:1}]
   ]});
   k.p.fort=1;
@@ -292,9 +291,11 @@ const KAPITEL=[
   else{await k.sag('','Das Auge schläft. Unten in der Stadt gehen die Lampen aus, eine nach der anderen. Dann gehen die Vorhänge auf.');await k.sag('Oma Edda','Es schnarcht. Hört ihr das?');await k.sag('Mina','Morgen früh sag ich ihm Hallo. Einer muss ja.')}
   if(k.held.krall){await k.sag('','Auf der Brücke steht Frau Krall und gibt Leuten ihr Lächeln zurück. Sie irrt sich oft. Keiner beschwert sich.');await k.sag('','Ein ganz kleines hält sie bis zum Schluss fest, eins mit Zahnlücke. Mina setzt es auf. Es passt noch.')}
   if(k.held.fenster>2)await k.sag('','Vier Fenster in der Stadt stehen offen. Aus einem hängt ein Hemd. Aus einem riecht es nach Suppe.');
+  if(k.held.bus)await k.sag('','An der Endhaltestelle steht die Neun, leer. Alle sind irgendwo ausgestiegen. Der Fahrer auch.');
   await k.sag('Mina','Und du? Zurück auf die Halde? Oder kommst du mit nach Hause?');
   await k.sag('','Mina schaut dich an. Und du schaust zurück.');
-  if(await k.frage('Kommst du mit?'))await k.sag('','Mina nickt auch. Zweimal, damit es gilt.');else await k.sag('Mina','Doch. Das war gar keine richtige Frage.');
+  const mit=await k.frage('Kommst du mit?');k.held.heim=mit?1:0;
+  if(mit)await k.sag('','Mina nickt auch. Zweimal, damit es gilt.');else await k.sag('Mina','Dann komm ich eben jeden Abend zu dir. Das war gar keine richtige Frage.');
   k.szene('foto');k.musik('morgen');
   await k.sag('Oma Edda','Halt! Erst ein Foto. Alle hinstellen. Rost, der Auslöser ist kein Knochen.');
   const m=await k.foto(),bild=k.p.foto;
@@ -306,13 +307,49 @@ const KAPITEL=[
   await k.sag('Mina',s===0?'Stimmt. Aber einen, der an ist.':'Den seh ich auch. Schon die ganze Zeit.');
   await k.spiegel();
   k.szene('foto',{foto:bild});k.musik('morgen');
-  await k.sag('Mina','Mach es gut. War ja nur ein Lidschlag.');
-  k.szene('halde',{an:1,ruht:1,stern:k.held.stern,mina:1});k.musik('stille');k.fx('an');await k.warte(1.4);
+  await k.sag('Mina',mit?'Das Foto kommt an die Wand. Gleich neben die Uhr, die steht.':'Das Foto kleb ich dir hinten drauf. Dann weißt du, wer alles zu dir gehört.');
+  // Das Schlussbild richtet sich nach der Antwort: zu Hause auf der Fensterbank oder auf der Halde, mit Besuch
+  if(mit){k.szene('heim',{stern:k.held.stern});k.musik('stille');k.fx('an');await k.warte(1.4);
+    await k.sag('','Abends stellt Mina dich auf die Fensterbank. Von hier sieht man die Halde, den Schlot und das Auge, das schläft.');
+    await k.sag('','Rost liegt vor dem Ofen. Im Traum läuft er noch ein Stück weiter.')}
+  else{k.szene('halde',{an:1,ruht:1,stern:k.held.stern,mina:1,rost:1});k.musik('stille');k.fx('an');await k.warte(1.4);
+    await k.sag('','Abends liegst du wieder auf Halde 9. Nur ist es jetzt ein Platz mit Aussicht. Und mit Besuch.');
+    await k.sag('','Rost ist mitgekommen. Er bewacht jetzt die Halde, sagt er. Er schläft dabei.')}
   if(k.held.stern){await k.sag('','Über der Halde steht ein kleiner Stern. Du weißt, welcher.');await k.sag('Oma Edda','Wer gegangen ist, passt von da oben weiter auf. Hat meine Mutter immer gesagt.');await k.warte(1.5)}
   await k.sag('Mina','Ich bleib noch ein bisschen bei dir.');
+  await k.warte(1.2);k.p.blick=1;
+  await k.sag('',mit?'Dann dreht sie sich um. Sie schaut nicht den Fernseher an. Sie schaut dich an.':'Dann schaut sie in die Scheibe. Nicht auf den Fernseher. Auf dich.');
+  await k.sag('Mina','Mach es gut. War ja nur ein Lidschlag.');
+  k.p.blick=0;await k.warte(1);
   await k.sag('','Später, als alle schlafen, rauscht es in dir. Ganz leise, zwischen zwei Sendern.');
   await k.sag('','Mina? Bist du das? Ich kann euer Licht sehen. Ich bin auf der anderen Seite vom Fluss.');
-  if(k.zweite()){await k.sag('Mina','Das ist Mama. Ich hab sie die ganze Zeit gehört. Jeden Abend ein Stück.');await k.sag('','Drüben am Ufer geht ein Licht an. Und gleich darauf noch eins, auf unserer Seite.')}
+  if(k.zweite()){await k.sag('Mina','Das ist Mama. Ich hab sie die ganze Zeit gehört. Jeden Abend ein Stück.');await k.sag('','Drüben am Ufer geht ein Licht an. Und gleich darauf noch eins, auf unserer Seite.');
+    // Das Ufer: morsen mit dem Lidschlag, dem Boot durch den Nebel leuchten, dann nur noch hinschauen. Hier kann nichts schiefgehen
+    k.szene('ufer',{drueben:.6});k.musik('oma');await k.warte(1.2);
+    await k.sag('','Mina zieht dich mitten in der Nacht ans Wasser. Rost trägt die Taschenlampe. Sie hat immer noch keine Batterie.');
+    await k.sag('Mina','Du bist das einzige Licht, das wir haben. Also musst du antworten.');
+    await k.sag('Mina','Zweimal kurz heißt: Ich bin da. Das haben wir früher mit der Nachttischlampe gemacht. Sag es ihr zurück!');
+    await k.morsen('kk');
+    await k.sag('','Drüben bleibt es einen Atemzug lang dunkel. Dann leuchtet es lang.');
+    await k.sag('Mina','Lang heißt: Ich komme. Sag ihr: Wir warten. Das ist auch lang.');
+    await k.morsen('l');
+    k.gleite('nebel',1,3);await k.sag('','Nebel steigt vom Fluss herauf. Irgendwo darin knarrt ein Ruder.');
+    await k.sag('Mina','Sie sieht das Ufer nicht! Leuchte ihr. Halt dein Licht auf das Boot, dann findet sie her.');
+    await k.leuchten();
+    await k.gleite('nebel',0,2);k.p.boot=null;k.p.da=1;k.p.drueben=.6;
+    await k.sag('','Das Boot stößt an den Steg. Eine Frau steigt aus. Ihre Jacke ist orange und passt genau.');
+    k.p.nah=1;k.fx('an');
+    await k.sag('Mama','Du bist ja reingewachsen.');
+    await k.sag('Mina','Nicht ganz. Die Ärmel sind noch zu lang.');
+    await k.sag('Mama','Rudern hat mir keiner verboten. Ich wusste bloß nicht, wohin. Bis bei euch ein Licht anging.');
+    k.gleite('froh',1,3);await k.auftrag('starr',4,'Nicht blinzeln. Das hier willst du ganz sehen.');
+    await k.sag('Mama','Und du bist der, der hingeschaut hat.');
+    k.p.zwinker=1;await k.sag('','Sie kneift ein Auge zu. Jetzt weißt du, von wem Mina das hat.');
+    await k.fernrohr(1.6,'zurueck');k.p.zwinker=0;await k.warte(.8);
+    k.p.nah=0;
+    await k.sag('','Rost kennt sie noch. Er tut, als müsste er erst überlegen. Dann wedelt er mit dem ganzen Hund.');
+    await k.sag('Mina','Komm. Oma hat Tee. Der ist immer heiß.');
+    await k.sag('','Drüben bleibt das Licht an. Falls noch jemand herüber will.')}
   await k.rang();
   await k.abspann();
 }}];

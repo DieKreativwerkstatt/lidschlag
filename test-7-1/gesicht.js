@@ -20,8 +20,9 @@ for(const k of['lidschlag6-gesicht3','lidschlag5-gesicht'])try{const m=JSON.pars
   for(const l of['drehL','drehR'])if(!(m[l]>0))m[l]=.22;if(!Number.isFinite(m.kopf))m.kopf=0;if(m.auge!==0&&m.auge!==1)m.auge=null;
   const u=m.muster||{},e=m.fest||u;m.muster=Object.fromEntries(M.map(q=>[q,brauchbar(u[q])?u[q]:STD[q]]));m.fest=Object.fromEntries(M.map(q=>[q,brauchbar(e[q])?e[q]:STD[q]]));if(!gut(m.ruhe0))m.ruhe0=m.ruhe;m.seite=[0,1].map(i=>{const q=m.seite?.[i];return q&&gut(q.d)&&q.h>.05?q:null});mass=m;break}}catch{}
 const mittel=l=>l[0].map((_,i)=>l.reduce((s,r)=>s+r[i],0)/l.length);
+const vertraut=Vertraut();
 function lies(res){
-  const b=res.faceBlendshapes?.[0]?.categories,p=res.faceLandmarks?.[0];if(!b||!p)return null;
+  const l0=res.faceLandmarks||[],nr=vertraut.wahl(l0.map(p=>({x:p[1].x,y:p[1].y,g:Math.abs(p[454].x-p[234].x)}))),b=res.faceBlendshapes?.[nr]?.categories,p=l0[nr];if(!b||!p)return null;
   const w={};for(const c of b)w[c.categoryName]=c.score;
   // Kopf: Drehen und Neigen zählen beide. Das Kamerabild ist ungespiegelt, links vom Spieler liegt im Bild rechts.
   const l=p[234],r=p[454],br=r.x-l.x||.01,dreh=(p[1].x-(l.x+r.x)/2)/Math.abs(br);
@@ -45,6 +46,9 @@ function werte(r,muster=mass.muster,ruh=mass.ruhe){
 const TASTE={boese:{boese:1},freundlich:{freundlich:1},staunen:{staunen:1},mund:{mund:1},spuck:{spuck:1},zu:{lidL:1,lidR:1},starr:{staunen:.3},links:{steer:-1},rechts:{steer:1}};
 let blinzel=0;
 let video,strom,lm,hilf=null,versucht=false,letzte=-1,weg=0,stumm=0,naechste=0;
+/* Steht die Kamera oder ist sie stumm, sagt es die Bildwache (lader.js), statt dass die letzte Miene ewig weiterzählt */
+const bildwache=Bildwache();
+function wache(){if(!strom||!video)return;const was=bildwache.schau(video,Z.da);if(was==='steht'){const s=strom;strom=null;s.getTracks().forEach(t=>t.stop())}if(was)Z.beiEnde?.(was)}
 function takt(dt){
   if(Z.modus==='tasten'){
     Z.da=true;const z=Object.assign({},...String(Z.taste).split('+').map(k=>TASTE[k]||{}));
@@ -54,9 +58,9 @@ function takt(dt){
     return;
   }
   stumm+=dt;if(stumm>1.5){Z.da=false;Z.roh=null}
-  const start=performance.now();if(!(lm||hilf)||hilf?.busy||video.readyState<2||video.currentTime===letzte||start<naechste)return;letzte=video.currentTime;if(!hilf)stumm=0;
+  const start=performance.now();wache();if(!(lm||hilf)||hilf?.busy||video.readyState<2||video.currentTime===letzte||start<naechste)return;letzte=video.currentTime;if(!hilf)stumm=0;
   Z.breit=video.videoWidth;Z.hoch=video.videoHeight;
-  if(hilf){const nr=runde;naechste=start+38;hilf.frage(video).then(e=>{if(nr!==runde||Z.modus!=='gesicht')return;stumm=0;Z.bilder++;nimm(lies(e))}).catch(e=>{Z.fehler=String(e);if(hilf?.tot){hilf=null;lade(()=>{}).catch(()=>{})}});return} // fällt der Helfer aus, rechnet die Seite selbst weiter
+  if(hilf){const nr=runde;naechste=start+38;hilf.frage(video,vertraut.ort(),vertraut.decke()).then(e=>{if(nr!==runde||Z.modus!=='gesicht')return;stumm=0;Z.bilder++;nimm(lies(e))}).catch(e=>{Z.fehler=String(e);if(hilf?.tot){hilf=null;lade(()=>{}).catch(()=>{})}});return} // fällt der Helfer aus, rechnet die Seite selbst weiter
   let r=null;try{r=lies(lm.detectForVideo(video,performance.now()))}catch(e){Z.fehler=String(e)}
   Z.bilder++;const ende=performance.now();naechste=ende+(ende-start)*.4;nimm(r);
 }
@@ -80,13 +84,13 @@ function packe(teile){ // unkomprimiertes Paket, Daten auf 4 Byte ausgerichtet
 const weg2=async u=>{try{for(const n of await caches.keys())await(await caches.open(n)).delete(new URL(u,document.baseURI).href)}catch{}};
 async function pruefe(u,b){if(!crypto.subtle)return b;const h=new Uint8Array(await crypto.subtle.digest('SHA-256',b));if('sha256-'+btoa(String.fromCharCode(...h))===ECHT[u])return b;await weg2(u);throw Error('Nicht echt: '+u)}
 async function lade(fort){
-  if(lm||hilf)return;if(!versucht){versucht=true;hilf=typeof Lader!=="undefined"?await Helfer.lade(1,fort):null;if(hilf)return}const ges=19.8e6;let n=0;const mehr=k=>{n+=k;fort(Math.min(.98,n/ges))};
+  if(lm||hilf)return;if(!versucht){versucht=true;hilf=typeof Lader!=="undefined"?await Helfer.lade(2,fort):null;if(hilf)return}const ges=19.8e6;let n=0;const mehr=k=>{n+=k;fort(Math.min(.98,n/ges))};
   const skript=(n,gross=0)=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=`gesicht/${n}.js`;s.integrity=ECHT[`gesicht/${n}.js`];s.onload=()=>{mehr(gross);ok()};s.onerror=()=>{weg2(`gesicht/${n}.js`);nein(Error('Laden: '+n))};document.head.append(s)});
   // Modellteile liegen als Base64 in Skriptdateien, damit sie auch über einen öffentlichen Link geladen werden
   const teil=async(n,gross)=>{if(!window.MODELL?.[n])await skript(n,gross);const t=atob(MODELL[n]),o=new Uint8Array(t.length);for(let i=0;i<t.length;i++)o[i]=t.charCodeAt(i);delete MODELL[n];return o};
   const[a,b,c,d]=await Promise.all([teil('face_detector',.3e6),teil('face_landmarks_detector',3.4e6),teil('geometry_pipeline_metadata_landmarks',3e4),teil('face_blendshapes',1.27e6),skript('vision_bundle'),...['wasm','js'].map(e=>`gesicht/vision_wasm_internal.${e}`).map(async u=>pruefe(u,await hole(u,mehr)))]);
   const modell=packe([['face_detector.tflite',a],['face_landmarks_detector.tflite',b],['geometry_pipeline_metadata_landmarks.binarypb',c],['face_blendshapes.tflite',d]]);
-  const o={baseOptions:{modelAssetBuffer:modell,delegate:'CPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true};
+  const o={baseOptions:{modelAssetBuffer:modell,delegate:'CPU'},runningMode:'VIDEO',numFaces:2,outputFaceBlendshapes:true};
   lm=await Vision.FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('gesicht/vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:new URL('gesicht/vision_wasm_internal.wasm',document.baseURI).href},o);
   fort(1);
 }
@@ -94,16 +98,16 @@ async function lade(fort){
 let anfrage=null,runde=0;
 function kamera(){if(anfrage?.runde===runde)return anfrage;const a=oeffne(runde);a.runde=runde;anfrage=a;const f=()=>{if(anfrage===a)anfrage=null};a.then(f,f);return a}
 async function oeffne(nr){
-  if(strom?.active&&strom.getVideoTracks()[0]?.readyState==='live'){if(video.paused)await video.play();return}
+  if(!bildwache.stumm()&&strom?.active&&strom.getVideoTracks()[0]?.readyState==='live'){if(video.paused)await video.play();return}
   strom?.getTracks().forEach(t=>t.stop());stumm=0;
   if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('keine Kamera'),{name:'NotAllowedError'});
   const neu=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}}});
   if(nr!==runde){neu.getTracks().forEach(t=>t.stop());throw Object.assign(Error('abgebrochen'),{name:'AbortError'})}
-  strom=neu;neu.getVideoTracks()[0].onended=()=>{if(strom===neu){strom=null;Z.beiEnde?.()}};video=document.getElementById('kamera');if(!/iPhone|iPad|iPod|Mac/.test(navigator.userAgent))video.style.opacity=0; // ganz unsichtbar spart außerhalb von Apple-Geräten viel Rechenzeit
+  strom=neu;bildwache.an(neu);neu.getVideoTracks()[0].onended=()=>{if(strom===neu){strom=null;Z.beiEnde?.('weg')}};video=document.getElementById('kamera');if(!/iPhone|iPad|iPod|Mac/.test(navigator.userAgent))video.style.opacity=0; // ganz unsichtbar spart außerhalb von Apple-Geräten viel Rechenzeit
   video.srcObject=strom;await video.play();
 }
 function ruh(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null} // Kamera aus, Steuerung bleibt auf Gesicht
-function stopp(){runde++;strom?.getTracks().forEach(t=>t.stop());strom=null;Z.modus='tasten';Z.taste=null;Z.da=true}
+function stopp(){Z.roh=null;runde++;strom?.getTracks().forEach(t=>t.stop());strom=null;vertraut.vergiss();Z.modus='tasten';Z.taste=null;Z.da=true}
 /* Einmessen: Proben sammeln, daraus Ruhewert oder persönliches Muster ableiten */
 const messen={
  start(){proben=[]},anzahl:()=>proben?.length||0,
@@ -127,7 +131,7 @@ const messen={
  },
  sichere(){if(window.geloescht)return;try{localStorage.setItem('lidschlag6-gesicht3',JSON.stringify(mass))}catch{}},fertig(){mass.geprueft=true;messen.sichere()},hat:()=>!!mass.ruhe,alt:()=>!!mass.ruhe&&!mass.geprueft,
  /* Für das Duell zu zweit: neutrale Vorlagen für jede Person, danach zurück zum eigenen Gesicht */
- leihe(){geliehen=true;const alt=mass;mass=festige({ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}});return alt},setze(m){mass=m;geliehen=false}};
+ leihe(){geliehen=true;vertraut.vergiss();const alt=mass;mass=festige({ruhe:null,lidAuf:[.1,.1],lidZu:[.6,.6],auge:null,kopf:0,drehL:.22,drehR:.22,muster:{...STD}});return alt},setze(m){mass=m;geliehen=false}};
 let emp=1;
 /* Ohne Üben lernt das Spiel nebenbei: Bleibt bei „Augen zu“ ein Auge offen und das andere länger geschlossen, gilt nur noch dieses */
 let einseitig=0,geliehen=false;
@@ -187,5 +191,12 @@ function pruef(w,F){
    case'zu':return lid()>.6;case'starr':return lid()<.55;case'links':return F.steer<-.55;case'rechts':return F.steer>.55;
    case'ruhig':return!re&&F.freundlich<.45&&F.staunen<.6&&F.mund<.45&&F.spuck<.6&&Math.abs(F.steer)<.6}
 }
-return{F,Z,emp:v=>emp=v,an:()=>!!strom?.active&&!!(lm||hilf),helfer:()=>!!hilf,takt,lade,kamera,ruh,stopp,messen,lerne,regung,staerke,ist,lid,mass:()=>mass};
+return{F,Z,emp:v=>emp=v,an:()=>!!strom?.active&&!!(lm||hilf),helfer:()=>!!hilf,stumm:bildwache.stumm,lebt:()=>!!strom?.active&&bildwache.lebt(), /* es kommen wirklich neue Bilder */ takt,lade,kamera,ruh,stopp,messen,lerne,regung,staerke,ist,lid,mass:()=>mass};
 })();
+/* Texte rund um Kamera und Stille. Reihenfolge: Deutsch, en, fr, nl, pl, ro, it, es, pt */
+for(const[d,...u]of[
+["Bist du noch da? Ich warte auf dich.","Are you still there? I'm waiting for you.","Tu es encore là ? Je t'attends.","Ben je er nog? Ik wacht op je.","Jesteś tam jeszcze? Czekam na ciebie.","Mai ești acolo? Te aștept.","Ci sei ancora? Ti aspetto.","¿Sigues ahí? Te espero.","Ainda estás aí? Eu espero por ti."],
+["Lass dir Zeit. Die Frage läuft nicht weg.","Take your time. The question won't run away.","Prends ton temps. La question ne va pas s'envoler.","Neem de tijd. De vraag loopt niet weg.","Nie spiesz się. Pytanie nie ucieknie.","Nu te grăbi. Întrebarea nu fuge.","Fai con calma. La domanda non scappa.","Tómate tu tiempo. La pregunta no se va a escapar.","Leva o teu tempo. A pergunta não foge."],
+["Die Kamera steht gerade still. Vielleicht braucht sie eine andere App. Ich guck immer wieder nach ihr.","The camera has frozen. Maybe another app needs it. I'll keep checking on it.","La caméra est figée. Une autre appli en a peut-être besoin. Je vais la voir de temps en temps.","De camera staat even stil. Misschien heeft een andere app haar nodig. Ik blijf naar haar kijken.","Kamera na chwilę zamarła. Może potrzebuje jej inna aplikacja. Będę do niej zaglądać.","Camera a înghețat puțin. Poate are nevoie de ea altă aplicație. Tot mă uit după ea.","La fotocamera si è fermata. Forse serve a un'altra app. Ogni tanto vado a vedere come sta.","La cámara se ha quedado quieta. Quizá la necesita otra app. Iré a verla de vez en cuando.","A câmara parou por agora. Talvez outra app precise dela. Vou espreitando como ela está."],
+["Da ist dein Bild wieder. Weiter geht es, wann du willst.","There's your picture again. We carry on whenever you like.","Ton image est revenue. On continue quand tu veux.","Daar is je beeld weer. We gaan verder wanneer jij wilt.","Twój obraz wrócił. Gramy dalej, kiedy zechcesz.","Imaginea ta s-a întors. Continuăm când vrei tu.","Ecco di nuovo la tua immagine. Si continua quando vuoi.","Ya ha vuelto tu imagen. Seguimos cuando quieras.","A tua imagem voltou. Continuamos quando quiseres."]
+])["en","fr","nl","pl","ro","it","es","pt"].forEach((k,i)=>TEXTE[k][d]??=u[i]);
