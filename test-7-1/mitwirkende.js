@@ -10,7 +10,7 @@ const Abspann=(()=>{
   const rolle=()=>[
     ['Es spielten',[['Mina','zieht den Bollerwagen'],['Rost','bellt, meint es aber nicht so'],['Oma Edda','klebt Pflaster auf Scheiben'],['Frau Krall','hat das Formular noch'],['Argus Sieben','hat alles gesehen'],['Onkel Funk','redet noch'],['Das Auge','blinzelt jetzt auch'],['Eine Kuh','Wirklich.']]],
     ['Gebaut von','Claude, einer KI von Anthropic, in vielen Rollen: Koordination, Geschichte, Zu zweit und Sofa, Technik, leichter Einstieg, Sprachen, Gegenprüfung, Trailer und Musik'],
-    ['Streng geprüft von','einem Scout, der selten lächelt, und einer Jury mit frischen Augen'],
+    ['Streng geprüft von','einem Scout, der selten lächelt, und einer Jury mit frischen Augen, beides Rollen von Claude'],
     ['Getestet von','der Kreativwerkstatt, mit echtem Gesicht. Und von dir.'],
     ['Danke an','MediaPipe von Google, die Schriften Jersey 15, VT323 und Sixtyfour und das Orchester aus FluidR3 GM'],
     ...(VERBRAUCH?[['Verbraucht wurden',Ü('rund {0} Tokens und ungefähr {1} Kilowattstunden Strom. Danke, ihr Tokens. Ihr wart viele.',...VERBRAUCH.map(z=>z.toLocaleString(Sprache())))]]:[]),

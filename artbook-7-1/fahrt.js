@@ -37,10 +37,13 @@ function baue(){
   for(const[typ,h,v]of[['lowpass',260,.032],['bandpass',620,.010]]){const b=ac.createBufferSource(),q=ac.createBiquadFilter();b.buffer=rausch;b.loop=true;q.type=typ;q.frequency.value=h;q.Q.value=.5;b.connect(q);q.connect(g(v,grund));b.start(0,h/300)}
 }
 const zu=(p,v,z=.3,t=ac.currentTime)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,z)};
+/* Beim Einspielen wurde der rechte Kanal verpolt: Über einen einzelnen Lautsprecher löschten sich links und rechts fast aus. Erst nach der Marke drehen, sie steht auf beiden Seiten richtig, genau wie in musik.js */
+const VERPOLT=new Set(['titel','weg','kampf','knister','oma','auge','stille','morgen']);
 /* Laden: höchstens drei entpackte Stücke zugleich, sonst wird es einem Handy zu viel */
 function lade(n){
   if(!puffer.has(n)){const p=(async()=>{const a=await fetch(ORT+n+'.mp3');if(!a.ok)throw Error(n+' '+a.status);const b=await a.arrayBuffer(),u=await new Promise((ok,nein)=>{const v=ac.decodeAudioData(b,ok,nein);v?.catch?.(nein)});
-    let m=0;if(STUECK[n].bpm){const d=u.getChannelData(0);for(let k=0,e=u.sampleRate*.095;k<e;k++)if(Math.abs(d[k])>Math.abs(d[m]))m=k;m=m/u.sampleRate+.07}return{u,ab:m}})(); // die Marke liegt 70 ms vor dem ersten Ton
+    let m=0;if(STUECK[n].bpm){const d=u.getChannelData(0);for(let k=0,e=u.sampleRate*.095;k<e;k++)if(Math.abs(d[k])>Math.abs(d[m]))m=k;m=m/u.sampleRate+.07}
+    if(VERPOLT.has(n)&&u.numberOfChannels>1){const r=u.getChannelData(1);for(let k=Math.ceil(u.sampleRate*.095);k<r.length;k++)r[k]=-r[k]}return{u,ab:m}})(); // die Marke liegt 70 ms vor dem ersten Ton
     p.catch(()=>puffer.delete(n));puffer.set(n,p)}
   const p=puffer.get(n);puffer.delete(n);puffer.set(n,p);for(const k of[...puffer.keys()])if(puffer.size>3&&k!==lauf?.n&&k!==n)puffer.delete(k);return p;
 }

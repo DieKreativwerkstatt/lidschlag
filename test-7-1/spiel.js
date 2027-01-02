@@ -917,9 +917,9 @@ async function blickwahl(a,b,ta,tb){
   G.flug=false;$('feld').classList.add('blick');
   let r=null,k=[0,0],n=0,still=0,weg=0;
   setze('','Kein Zurück. Schau es an, wie du willst, und bleib dabei.');const el=$('wahl'),bs=[...el.children];
-  bs.forEach((x,i)=>{x.firstChild.textContent=Ü([ta,tb][i]);x.style.setProperty('--k',0);x.onclick=()=>r=i});el.hidden=false;markiere('wahl');const seite=seiten([a,b]);
+  bs.forEach((x,i)=>{x.firstChild.textContent=Ü([ta,tb][i]);x.style.setProperty('--k',0);x.onclick=()=>r=i});el.hidden=false;$('wink').textContent=mitGesicht()?'':Ü('Gedrückt halten, bis der Balken voll ist.');markiere('wahl');const seite=seiten([a,b]);
   await bis(dt=>{if(!Z.da)return false;n+=dt;seite(dt).forEach((ja,i)=>{k[i]=Math.max(0,k[i]+(n>1&&ja?dt/3.2:-dt*.5));bs[i].style.setProperty('--k',Math.min(1,k[i]));if(k[i]>=1)r=i});{const ruhig=n>1&&ist('ruhig')&&ist('starr')&&(mitGesicht()||Z.taste==='starr');weg=ruhig?0:weg+dt;still=ruhig?still+dt:weg>.5?0:still}G.p.angst=still>2?0:1;if(still>7)r=2;return r!==null});
-  $('feld').classList.remove('blick');el.hidden=true;fx.gong();return r;
+  $('feld').classList.remove('blick');el.hidden=true;$('wink').textContent='';fx.gong();return r;
 }
 /* Augen zu, die Musik trägt den Moment */
 async function schlaf(sek){

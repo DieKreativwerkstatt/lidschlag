@@ -44,7 +44,7 @@ aside{padding:12px;display:flex;flex-direction:column;gap:.5em;max-height:100%;o
 @keyframes strahl{to{rotate:360deg}}.konfetti{position:absolute;top:-6%;width:.5em;height:.5em;animation:fall 2.2s linear infinite;pointer-events:none}@keyframes fall{to{translate:0 90vh;rotate:300deg}}
 #karte .ueber{font-size:.8em;padding:.35em .9em;min-height:0;opacity:.75;width:auto}@media(max-height:480px){#gross figcaption{font-size:1.05em}#gross{min-height:0}}
 #karte .wo{font-size:.9em;color:#a79ca0;margin:0}#karte h2.zahl{font-size:min(40vh,9em);line-height:1;margin:0}
-#echtfrage{display:grid;justify-items:center;gap:.4em;margin-top:.4em}#echt{width:min(94vw,44em,calc((100vh - 17em)*1.33));height:auto;border:4px solid var(--creme);cursor:pointer}#echtwahl{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}#echtwahl button[aria-pressed=true]{background:var(--glut);color:#241333}#karte.echt{align-content:start;background:#170d22}
+#echtfrage{display:grid;justify-items:center;gap:.4em;margin-top:.4em}#echt{width:min(94vw,44em,calc((100vh - 17em)*1.33));height:auto;border:4px solid var(--creme);cursor:pointer}#echtwahl{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}#echtwahl button[aria-pressed=true]{background:var(--glut);color:#241333}#karte.echt{align-content:start;background:#170d22;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){#gross figure,#gross .orden1{animation:none}}#fotos img{display:block;width:100%;image-rendering:pixelated}#fotos figcaption{font-size:.98em;line-height:1;padding:.4em .1em 0}#fotos .gross figcaption{font-size:1.2em}@media(min-width:900px){#fotos .gross{grid-column:span 2;grid-row:span 2;width:100%}}@keyframes kleb{from{opacity:0;transform:rotate(calc(var(--r)*4)) scale(1.35)}}@media(prefers-reduced-motion:reduce){#fotos figure{animation:none}}
 #orden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.45em;width:min(94vw,48em);text-align:left}#orden h2{grid-column:1/-1;text-align:center}#orden div{display:flex;align-items:center;gap:.5em;background:var(--pflaume);border:2px solid var(--rand)}#orden canvas{width:3.1em;flex:none}#orden b{display:block;font-weight:400;color:var(--glut);font-family:'Jersey 15',monospace}#orden span{line-height:1;padding:.2em .3em .2em 0}
 .album>.reihe{position:sticky;bottom:0;width:100vw;padding:.5em .5em max(.5em,env(safe-area-inset-bottom));background:#170d22f2;border-top:3px solid var(--rand);z-index:1}
@@ -52,16 +52,16 @@ aside{padding:12px;display:flex;flex-direction:column;gap:.5em;max-height:100%;o
 @media(orientation:portrait){#alles{grid-template:auto auto/minmax(0,1fr);align-content:center}#alles.seite{grid-template:auto minmax(0,1fr)/minmax(0,1fr);align-content:start}aside{justify-content:start;align-self:start;height:auto;padding:4px 10px 8px}#mienen+small{display:none}#buehne{display:block;height:auto}#alles #oben{right:108px;font-size:max(18px,3.6cqw)}#alles #ruf,#alles.seite #ruf,#alles.mitte #ruf,#alles.auftritt #ruf{position:static;transform:none;width:auto;height:5.1em;overflow:hidden;font-size:clamp(22px,6.1vw,62px);padding:.25em .4em 0;display:flex;flex-direction:column;justify-content:center}#alles #ruf.lang,#alles.seite #ruf.lang{font-size:clamp(22px,6.1vw,62px)}#alles #ruf small,#alles.seite #ruf small,#alles.auftritt #ruf small{font-size:max(17px,.72em)}#mienen{grid-template-columns:1fr 1fr 1fr}.nr{font-size:max(14px,3.4cqw)}#vor{max-height:30vh;width:auto;max-width:100%;align-self:center}}
 @media(orientation:landscape){#mienen button{min-height:clamp(44px,15vh,130px)}}
 @media(max-width:480px){#karte{padding-top:58px}}
-@media(orientation:landscape) and (max-height:480px){body{font-size:18px}aside{padding:56px 8px 6px;gap:6px;justify-content:start}#mienen+small{display:none}button{min-height:44px}#mienen{gap:5px}#karte{gap:.45em}#vor{max-height:32vh;width:auto;align-self:center;max-width:100%}.vorbild{width:auto;height:22vh}.stand canvas{width:44px}}
+@media(orientation:landscape) and (max-height:480px){body{font-size:18px}aside{padding:56px 8px 6px;gap:6px;justify-content:start}#mienen+small{display:none}button{min-height:44px}#mienen{gap:5px}#karte{gap:.45em}#vor{max-height:32vh;width:auto;align-self:center;max-width:100%}.vorbild{width:auto;height:22vh}.stand canvas{width:44px}#echt{width:calc((100vh - 6em)*1.33)}}
 #karte a{color:#b4e6c6;font-size:20px;padding:10px;display:inline-block}</style></head><body>
 <main id="alles"><div id="buehne"><div id="bild"><canvas id="c" width="256" height="192" role="img" aria-label="Ein Sofa voller Leute vor einem Fernseher mit Auge"></canvas><div id="oben"><span id="pkt"></span><i><i id="strom"></i></i><span id="uhr"></span></div><div id="nummern"></div></div><div id="ruf" aria-live="polite"></div></div>
 <aside id="rand" hidden></aside></main>
 <div id="karte"></div><div id="knoepfe"><button id="halt" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8v8M21 5v14"/></svg></button></div><video id="kamera" playsinline muted></video>
-<script src="sprachen.js?v=0bdcd76d" integrity="sha256-C9zXbVLPehJ4W1v+J0Vq9pOplyiJpDLX2SlRqbQPIJo="></script>
+<script src="sprachen.js?v=15210e12" integrity="sha256-FSEOEucbXIP4BpxFYJ2DYuRjTv9Ir68gh0YUPN5BuGA="></script>
 <script src="asmr-texte.js?v=4545e0c3" integrity="sha256-RUXgw46krxnu8v17KguZXJMeuysBzVNYjEPv7QzRI6w="></script>
 <script src="sofa-texte.js?v=b3614c34" integrity="sha256-s2FMNAnvo7V5RLjc0cPc9mnD20QVlBueOpUSc81vx4g="></script>
 <script src="bilder.js?v=b520cb28" integrity="sha256-tSDLKPe+K3/BChEakTFoG/HPj1ywBlnTnHTZXp4bU68="></script>
-<script src="musik.js?v=19d60891" integrity="sha256-GdYIkedHkR/vpJf43ZvCHukw9M97tAIsPVFUR+RZ8XY="></script>
+<script src="musik.js?v=79ff1d33" integrity="sha256-ef8dM5A2w96LdjxrGz1qOV4W9bxpasVjomrIbz7pl3w="></script>
 <script src="asmr.js?v=96877072" integrity="sha256-lodwcocjOeaSW8D0Ynfef2si9XwLwUar0AAgxbwtzKk="></script>
 <script src="echt.js?v=a3b58c04" integrity="sha256-o7WMBGGL37oBRr+Y3191XTNr6n7Pn7YEHlM3Py3wTcM="></script>
 <script src="lader.js?v=122dfb96" integrity="sha256-Ei37lhKXEFHwWZ+Bv3O5WWnQVe/QpJtjGSs48ILOr5g="></script>
@@ -73,8 +73,8 @@ aside{padding:12px;display:flex;flex-direction:column;gap:.5em;max-height:100%;o
 <script src="nachtlicht.js?v=023e79e0" integrity="sha256-Aj554He8vJ98nGa55M3AWxKFI4A0bkPzcWVbzd5KazI="></script>
 <script src="pikto.js?v=d739f777" integrity="sha256-1zn3dzd3gwaXR63i61n1VLaFzrybF+P74eQU71an9Bk="></script>
 <script src="startkarte.js?v=bcfd37bd" integrity="sha256-vP03vWmcgVo15kiXf25vjOh7wWZXqgc0NRve2cqxnKc="></script>
-<script src="kaefer-texte.js?v=98636699" integrity="sha256-mGNmmZKdX/0rl/EjeD0cP7MRnWAr0k9QpJH9RyS1G68="></script>
+<script src="kaefer-texte.js?v=fbe281f8" integrity="sha256-++KB+IHdWE6AlXugKMQW9NE9on78lPtg3rUEP59tw98="></script>
 <script src="fangnetz.js?v=3d4e20e8" integrity="sha256-PU4g6DxHBTmxFBmfqymdvxaelUiVVz08Oa/kMEXIjGA="></script>
-<script src="kaefer.js?v=f453522c" integrity="sha256-9FNSLM0ft/G0ncW+eVWI+qHw+RIgS8iNBuqFPWkvgwA="></script>
-<script src="sofa.js?v=e76449e0" integrity="sha256-52RJ4HKCVLnqxh3gtcN6TCYcUVk3xdatrDgJ/mMVirY="></script>
+<script src="kaefer.js?v=c209ef45" integrity="sha256-wgnvRVQjMjxF4/dWoPhPYhSHiKtqhc0BGSPpniX2eWE="></script>
+<script src="sofa.js?v=a1b12645" integrity="sha256-obEmRfUc2cCwiaS1OjsACYKJwkGGYjdiezkCFFJdfAQ="></script>
 <script src="anmachen.js?v=e3bc4264" integrity="sha256-47xCZFWwG2LF17pyX9q9J3JbzgVznpuKFMSQml+iPZs="></script></body></html>

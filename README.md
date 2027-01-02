@@ -63,6 +63,8 @@ Das Kamerabild wird nur auf deinem Gerät ausgewertet, nicht gespeichert und nic
 
 Etwas klemmt? Unten auf der Startseite krabbelt ein Käfer. Tipp ihn an, sag ihm, wo es zwickt, und er fliegt mit deiner Meldung los. Was drinsteht, siehst du vorher.
 
+Ab 6 Jahren (Angabe des Anbieters): leichter Grusel und Zeitdruck. Das gilt auch für die Offline-Dateien.
+
 Achtung: Das Spiel enthält Flackern und Bildrauschen. Bei Epilepsie bitte nicht ohne ärztlichen Rat spielen. Hinweise, Datenschutz und Lizenzen stehen bei jeder Fassung unter „Hinweise“, zum Beispiel in `volle-roehre-7/hinweise.html`.
 
 Gesichtserkennung: MediaPipe von Google (Apache-2.0, geändert: Nutzungsstatistik entfernt). Schriften: SIL Open Font License, siehe `volle-roehre-7/schriften/`. Instrumentenklänge: FluidR3 GM (MIT), siehe `volle-roehre-7/ton/LICENSE.txt`.

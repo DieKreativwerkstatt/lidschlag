@@ -86,6 +86,7 @@ async function hole(n){
     if(window.crypto?.subtle&&'sha256-'+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',b))))!==ECHT[u])throw Error('Nicht echt: '+u);
     const p=await new Promise((ok,nein)=>{const v=ac.decodeAudioData(b,ok,nein);v?.catch?.(nein)}),d=p.getChannelData(0);
     let m=0;for(let i=0,e=p.sampleRate*.095;i<e;i++)if(Math.abs(d[i])>Math.abs(d[m]))m=i; // die Marke liegt 70 ms vor dem ersten Ton
+    if(TAKTE[n]&&p.numberOfChannels>1){const r=p.getChannelData(1);for(let i=Math.ceil(p.sampleRate*.095);i<r.length;i++)r[i]=-r[i]} // Beim Einspielen wurde der rechte Kanal verpolt: Über einen einzelnen Lautsprecher löschten sich links und rechts fast aus. Erst nach der Marke drehen, sie steht auf beiden Seiten richtig. Der Abspann ist in Ordnung
     orch.set(n,{p,ab:m/p.sampleRate+.07});while(orch.size>2)orch.delete(orch.keys().next().value)
   }catch(e){console.error(e);gescheitert.set(n,performance.now())}finally{holt.delete(n)}
 }
